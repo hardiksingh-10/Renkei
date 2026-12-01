@@ -1,0 +1,538 @@
+{
+  "users": [
+    {
+      "id": "user-demo-1",
+      "name": "Demo Developer",
+      "email": "demo@renkei.dev",
+      "username": "demo",
+      "passwordHash": "f93090a602fa7259fc178adebeea227f:238249e6977d38cccfbc317fa697f97e92b382416081d3c0d52bf449f64455223c3b616d4a27afd8dcfd3d054ea8389d2737062d019525dfb9c0920ae46400b1",
+      "avatar": "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=demo",
+      "preferences": {
+        "theme": "vs-dark",
+        "fontSize": 14,
+        "tabSize": 2,
+        "keybindings": "standard"
+      },
+      "createdAt": "2026-11-25T18:35:23.300Z"
+    },
+    {
+      "id": "user-alex-2",
+      "name": "Alex Rivera",
+      "email": "alex@renkei.dev",
+      "username": "alex",
+      "passwordHash": "11c8c7f33b61cdd37989eb4f50d339bc:c64b4addcdb9a0f81019d3ce0c3e4dbfb029c1b80d74292721313e08b85dc94b937b1194e88231f5a3456c0ae9a05d095b12377a60e568b1f346aad15218ea89",
+      "avatar": "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=alex",
+      "preferences": {
+        "theme": "Dracula",
+        "fontSize": 14,
+        "tabSize": 2,
+        "keybindings": "standard"
+      },
+      "createdAt": "2026-11-25T18:35:23.300Z"
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-ed962675",
+      "name": "red_coder",
+      "description": "Collaborative Renkei workspace",
+      "ownerId": "user-demo-1",
+      "roomId": "BMUPEXMA",
+      "defaultLanguage": "cpp",
+      "createdAt": "2026-11-25T18:37:54.909Z",
+      "updatedAt": "2026-11-30T15:20:50.854Z",
+      "env": {
+        "runtimeVersions": {
+          "node": "20.x",
+          "python": "3.12",
+          "typescript": "5.7",
+          "go": "1.22"
+        },
+        "variables": [
+          {
+            "id": "env-376e91",
+            "key": "APP_ENV",
+            "value": "development",
+            "isSecret": false
+          }
+        ],
+        "packageManager": "npm",
+        "dependencies": {}
+      },
+      "git": {
+        "initialized": true,
+        "branch": "main",
+        "branches": [
+          "main"
+        ],
+        "stagedFiles": [],
+        "githubRepo": null,
+        "commits": [
+          {
+            "hash": "fa18cb2",
+            "message": "chore: create red_coder",
+            "authorName": "Demo Developer",
+            "authorEmail": "demo@renkei.dev",
+            "timestamp": "2026-11-25T18:37:54.909Z",
+            "branch": "main",
+            "files": [
+              {
+                "path": "main.cpp",
+                "status": "added",
+                "content": "#include <iostream>\nint main() {\n  std::cout << \"Hello from Renkei!\" << std::endl;\n  return 0;\n}\n",
+                "prevContent": ""
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "files": [
+    {
+      "id": "file-311e5c63",
+      "projectId": "proj-ed962675",
+      "path": "main.cpp",
+      "name": "main.cpp",
+      "type": "file",
+      "parentId": null,
+      "content": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad\"<<endl;\n}\n",
+      "language": "python",
+      "updatedAt": "2026-11-30T15:20:50.854Z",
+      "updatedBy": "user-demo-1"
+    },
+    {
+      "id": "file-2237a7a5",
+      "projectId": "proj-ed962675",
+      "path": "README.md",
+      "name": "README.md",
+      "type": "file",
+      "parentId": null,
+      "content": "# red_coder\n\nCollaborative Renkei workspace\n",
+      "language": "markdown",
+      "updatedAt": "2026-11-25T18:37:54.909Z",
+      "updatedBy": "user-demo-1"
+    }
+  ],
+  "memberships": [
+    {
+      "id": "mem-b068efa3",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "role": "OWNER",
+      "invitedBy": "user-demo-1",
+      "createdAt": "2026-11-25T18:37:54.909Z"
+    }
+  ],
+  "invites": [
+    {
+      "id": "inv-018a390e",
+      "projectId": "proj-ed962675",
+      "token": "5aff219d038fa974c58fb164",
+      "email": "dhengale.shiv3107@gmail.com",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-11-25T18:39:15.463Z"
+    },
+    {
+      "id": "inv-cfdc8986",
+      "projectId": "proj-ed962675",
+      "token": "44ded4f94a5a0f824f19c86e",
+      "email": "manas jha",
+      "role": "VIEWER",
+      "createdBy": "user-demo-1",
+      "status": "revoked",
+      "createdAt": "2026-11-25T21:25:35.591Z"
+    },
+    {
+      "id": "inv-25d84242",
+      "projectId": "proj-ed962675",
+      "token": "e5773c6396be616db7e24d9d",
+      "email": null,
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "revoked",
+      "createdAt": "2026-11-25T21:25:42.141Z"
+    },
+    {
+      "id": "inv-16597e1f",
+      "projectId": "proj-ed962675",
+      "token": "7df26f1775ff899448cc4499",
+      "email": "manas jha",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "revoked",
+      "createdAt": "2026-11-25T21:25:55.667Z"
+    },
+    {
+      "id": "inv-d322c38d",
+      "projectId": "proj-ed962675",
+      "token": "c0957559ebb21a0558c217a2",
+      "email": "manas jha",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-11-25T21:26:18.834Z"
+    },
+    {
+      "id": "inv-57ff3c02",
+      "projectId": "proj-ed962675",
+      "token": "dc0cb6c4a5166dd6b21c032c",
+      "email": "hardik singh",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-11-27T19:30:29.477Z"
+    },
+    {
+      "id": "inv-482eea9f",
+      "projectId": "proj-ed962675",
+      "token": "859d9a08b8944f2a5eb054ca",
+      "email": "manas jha",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-11-30T15:15:10.046Z"
+    }
+  ],
+  "executions": [
+    {
+      "id": "exec-a7780b68",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\ni love avanti  gaikwad\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 4332,
+      "status": "success",
+      "createdAt": "2026-11-30T15:19:35.447Z"
+    },
+    {
+      "id": "exec-a682f5d5",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: warning: missing terminating \" character\r\n   cout<<\"i love avanti  gaikwad<<endl;\r\n         ^\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: error: missing terminating \" character\r\n   cout<<\"i love avanti  gaikwad<<endl;\r\n         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:11:1: error: expected primary-expression before '}' token\r\n }\r\n ^\r\n",
+      "exitCode": 1,
+      "durationMs": 1889,
+      "status": "error",
+      "createdAt": "2026-11-30T15:19:20.701Z"
+    },
+    {
+      "id": "exec-64819447",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwD\"\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-lGBhm1\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-lGBhm1\\main.cpp:11:1: error: expected ';' before '}' token\r\n }\r\n ^\r\n",
+      "exitCode": 1,
+      "durationMs": 5000,
+      "status": "error",
+      "createdAt": "2026-11-30T15:18:59.463Z"
+    },
+    {
+      "id": "exec-7655c44b",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 5032,
+      "status": "success",
+      "createdAt": "2026-11-30T15:17:16.713Z"
+    },
+    {
+      "id": "exec-98d56aed",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1824,
+      "status": "success",
+      "createdAt": "2026-11-27T19:35:01.805Z"
+    },
+    {
+      "id": "exec-09da7dc6",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<\"i am shivam kumar sharma\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-ROt2wl\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-ROt2wl\\main.cpp:7:34: error: invalid operands of types 'const char [25]' and '<unresolved overloaded function type>' to binary 'operator<<'\r\n   cout<\"i am shivam kumar sharma\"<<endl;\r\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~\r\n",
+      "exitCode": 1,
+      "durationMs": 926,
+      "status": "error",
+      "createdAt": "2026-11-27T19:34:42.932Z"
+    },
+    {
+      "id": "exec-02aaa23c",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<\"i am shivam kumar sharma\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-RcR0zy\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-RcR0zy\\main.cpp:7:34: error: invalid operands of types 'const char [25]' and '<unresolved overloaded function type>' to binary 'operator<<'\r\n   cout<\"i am shivam kumar sharma\"<<endl;\r\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~\r\n",
+      "exitCode": 1,
+      "durationMs": 970,
+      "status": "error",
+      "createdAt": "2026-11-27T19:34:34.543Z"
+    },
+    {
+      "id": "exec-fbb7863c",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<\"i am shivam kumar sharma\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-9PSKUM\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-9PSKUM\\main.cpp:7:34: error: invalid operands of types 'const char [25]' and '<unresolved overloaded function type>' to binary 'operator<<'\r\n   cout<\"i am shivam kumar sharma\"<<endl;\r\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~\r\n",
+      "exitCode": 1,
+      "durationMs": 925,
+      "status": "error",
+      "createdAt": "2026-11-27T19:34:25.283Z"
+    },
+    {
+      "id": "exec-22540c75",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<\"i am shivam kumar sharma\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-EnnTSt\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-EnnTSt\\main.cpp:7:34: error: invalid operands of types 'const char [25]' and '<unresolved overloaded function type>' to binary 'operator<<'\r\n   cout<\"i am shivam kumar sharma\"<<endl;\r\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~\r\n",
+      "exitCode": 1,
+      "durationMs": 939,
+      "status": "error",
+      "createdAt": "2026-11-27T19:34:18.000Z"
+    },
+    {
+      "id": "exec-348f8270",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am hardik singh\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am hardik singh\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 2904,
+      "status": "success",
+      "createdAt": "2026-11-27T19:33:35.222Z"
+    },
+    {
+      "id": "exec-ac0bc085",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1994,
+      "status": "success",
+      "createdAt": "2026-11-25T19:46:19.239Z"
+    },
+    {
+      "id": "exec-dedb230e",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (9 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 5,
+      "status": "success",
+      "createdAt": "2026-11-25T19:28:44.553Z"
+    },
+    {
+      "id": "exec-1a66001d",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (9 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 114,
+      "status": "success",
+      "createdAt": "2026-11-25T19:28:11.987Z"
+    },
+    {
+      "id": "exec-1860cc2b",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (9 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1,
+      "status": "success",
+      "createdAt": "2026-11-25T19:21:35.184Z"
+    },
+    {
+      "id": "exec-44ec6216",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (8 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1,
+      "status": "success",
+      "createdAt": "2026-11-25T19:20:43.385Z"
+    },
+    {
+      "id": "exec-dfd763b1",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (8 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1,
+      "status": "success",
+      "createdAt": "2026-11-25T19:20:35.780Z"
+    },
+    {
+      "id": "exec-805ab632",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (8 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1,
+      "status": "success",
+      "createdAt": "2026-11-25T19:12:49.871Z"
+    },
+    {
+      "id": "exec-742dd81c",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  return 0;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "[Renkei Local Runner] Executed cpp snippet (8 lines) with exit code 0.\nTip: Set PISTON_API_URL in server/.env for full containerized multi-language execution.",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1,
+      "status": "success",
+      "createdAt": "2026-11-25T19:12:22.385Z"
+    }
+  ],
+  "debugStates": {
+    "proj-ed962675": {
+      "breakpoints": {},
+      "watchExpressions": [],
+      "activeError": {
+        "message": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: warning: missing terminating \" character\r",
+        "stack": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: warning: missing terminating \" character\r\n   cout<<\"i love avanti  gaikwad<<endl;\r\n         ^\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: error: missing terminating \" character\r\n   cout<<\"i love avanti  gaikwad<<endl;\r\n         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:11:1: error: expected primary-expression before '}' token\r\n }\r\n ^\r\n",
+        "line": 1,
+        "filePath": "main.cpp",
+        "timestamp": "2026-11-30T15:19:20.701Z"
+      }
+    }
+  }
+}
