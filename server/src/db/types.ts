@@ -34,9 +34,22 @@ export interface ProjectEnv {
 	dependencies: Record<string, string>;
 }
 
+export type ForgeProvider = "github" | "gitlab" | "gitea" | "custom";
+
+export interface GitForgeConnection {
+	provider: ForgeProvider;
+	remoteUrl: string;
+	apiBaseUrl: string;
+	webBaseUrl: string;
+	owner: string;
+	repo: string;
+	fullName: string;
+}
+
 export interface GitFileSnapshot {
 	path: string;
-	status: "added" | "modified" | "deleted";
+	status: "added" | "modified" | "deleted" | "renamed";
+	oldPath?: string;
 	content: string;
 	prevContent: string;
 }
@@ -48,6 +61,8 @@ export interface GitCommit {
 	authorEmail: string;
 	timestamp: string;
 	branch: string;
+	remoteSynced?: boolean;
+	remoteUrl?: string;
 	files: GitFileSnapshot[];
 }
 
@@ -58,6 +73,11 @@ export interface ProjectGit {
 	stagedFiles: string[];
 	commits: GitCommit[];
 	githubRepo: string | null;
+	forge?: GitForgeConnection | null;
+	remoteHeadSha?: string | null;
+	ahead?: number;
+	behind?: number;
+	lastFetchedAt?: string | null;
 }
 
 export interface ProjectRecord {
