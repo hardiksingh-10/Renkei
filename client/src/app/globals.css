@@ -191,12 +191,16 @@
 		@apply font-sans;
 		background-color: #090B10;
 		color: #F4EFE6;
+		max-width: 100%;
+		overflow-x: clip;
 	}
 
 	body {
 		@apply bg-background text-foreground font-sans;
 		background-color: #090B10;
 		color: #F4EFE6;
+		max-width: 100%;
+		overflow-x: clip;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
 	}

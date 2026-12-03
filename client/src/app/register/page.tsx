@@ -37,7 +37,7 @@ export default function RegisterPage() {
 	};
 
 	return (
-		<div className="relative flex min-h-screen items-center justify-center bg-[#090B10] p-4 text-[#E6DEC8] overflow-hidden selection:bg-[#D4AF37]/30 selection:text-[#F0CE68]">
+		<div className="relative flex min-h-screen items-center justify-center bg-[#090B10] p-3 sm:p-4 text-[#E6DEC8] overflow-x-hidden overflow-y-auto selection:bg-[#D4AF37]/30 selection:text-[#F0CE68]">
 			{/* Ambient Olympian Depth */}
 			<div
 				aria-hidden="true"
@@ -49,9 +49,9 @@ export default function RegisterPage() {
 			/>
 			<StarCanvas />
 
-			<div className="relative w-full max-w-md rounded-2xl border border-[#D4AF37]/35 bg-[#121620]/95 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.18)] backdrop-blur-2xl">
+			<div className="relative w-full max-w-md rounded-2xl border border-[#D4AF37]/35 bg-[#121620]/95 p-5 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.18)] backdrop-blur-2xl">
 				{/* Top Branding */}
-				<div className="mb-6 flex items-center justify-between border-b border-[#D4AF37]/15 pb-4">
+				<div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/15 pb-4">
 					<Link href="/" className="group flex items-center gap-2.5 transition">
 						<OlympusEmblem size={24} className="shrink-0 transition-transform group-hover:scale-105" />
 						<div className="flex items-center gap-1.5">

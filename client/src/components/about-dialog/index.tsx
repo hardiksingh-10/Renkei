@@ -88,7 +88,7 @@ const AboutDialog = forwardRef<AboutDialogRef, AboutDialogProps>(
 				>
 					<DialogContent
 						className={cn(
-							"max-w-4xl h-[90vh] overflow-scroll scrollbar-none my-2",
+							"max-w-4xl max-h-[90dvh] overflow-y-auto overflow-x-hidden",
 							forceDark && "dark",
 						)}
 					>
@@ -134,7 +134,7 @@ const AboutDialog = forwardRef<AboutDialogRef, AboutDialogProps>(
 							</p>
 							<nav
 								aria-label="External links"
-								className="grid grid-cols-4 gap-2"
+								className="grid grid-cols-2 gap-2 sm:grid-cols-4"
 							>
 								<ExternalLink forceDark={forceDark} />
 							</nav>
@@ -201,7 +201,7 @@ const AboutDialog = forwardRef<AboutDialogRef, AboutDialogProps>(
 						<p className="text-center">
 							Made with 💕 by <span className="font-medium">kunaldasx</span>
 						</p>
-						<nav aria-label="External links" className="grid grid-cols-2 gap-2">
+						<nav aria-label="External links" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 							<ExternalLink forceDark={forceDark} />
 						</nav>
 					</div>
