@@ -130,22 +130,22 @@ export function CollaborationDrawer({
 				</DialogHeader>
 
 				{/* RBAC Summary */}
-				<div className="rounded-xl border border-[#D4AF37]/20 bg-[#121620] p-3 text-[11px] text-[#E6DEC8]">
+				<div className="min-w-0 rounded-xl border border-[#D4AF37]/20 bg-[#121620] p-3 text-[11px] text-[#E6DEC8]">
 					<div className="mb-1.5 flex items-center gap-1.5 font-['Cinzel',serif] font-bold text-[#F0CE68]">
-						<Shield className="size-3.5 text-[#D4AF37]" />
+						<Shield className="size-3.5 shrink-0 text-[#D4AF37]" />
 						Olympian Role Permissions
 					</div>
-					<div className="grid grid-cols-2 gap-1.5 text-[#E6DEC8]/70">
-						<span>
+					<div className="grid grid-cols-1 gap-1.5 text-[#E6DEC8]/70 sm:grid-cols-2">
+						<span className="min-w-0 break-words">
 							<strong className="text-[#F0CE68]">✦ ZEUS (OWNER):</strong> Full control
 						</span>
-						<span>
+						<span className="min-w-0 break-words">
 							<strong className="text-[#F97316]">⚒ FORGE (EDITOR):</strong> Code, Run, Git
 						</span>
-						<span>
+						<span className="min-w-0 break-words">
 							<strong className="text-[#38BDF8]">⚡ EXECUTOR:</strong> View & Run Code
 						</span>
-						<span>
+						<span className="min-w-0 break-words">
 							<strong className="text-[#A78BFA]">👁 ORACLE (VIEWER):</strong> Read-only
 						</span>
 					</div>
@@ -153,46 +153,48 @@ export function CollaborationDrawer({
 
 				{/* Invite Form */}
 				{canManage && (
-					<form onSubmit={handleInvite} className="space-y-2 pt-1">
+					<form onSubmit={handleInvite} className="min-w-0 space-y-2 pt-1">
 						<div className="text-[11px] font-['Cinzel',serif] font-semibold text-[#F0CE68] uppercase tracking-wider">
 							Invite Collaborator or Generate Share Link:
 						</div>
-						<div className="flex gap-2">
+						<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 							<Input
 								placeholder="Invitee name, username, or email (e.g. Prakhar)"
 								value={identifier}
 								onChange={(e) => setIdentifier(e.target.value)}
-								className="border-[#D4AF37]/30 bg-[#121620] text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/40 focus:border-[#D4AF37]"
+								className="h-9 min-w-0 flex-1 border-[#D4AF37]/30 bg-[#121620] text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/40 focus:border-[#D4AF37]"
 							/>
-							<select
-								value={inviteRole}
-								onChange={(e) => setInviteRole(e.target.value as Role)}
-								className="rounded-md border border-[#D4AF37]/30 bg-[#121620] px-2 text-xs text-[#F0CE68] outline-none"
-							>
-								<option value="EDITOR">EDITOR</option>
-								<option value="EXECUTOR">EXECUTOR</option>
-								<option value="VIEWER">VIEWER</option>
-							</select>
-							<Button
-								type="submit"
-								size="sm"
-								disabled={busy}
-								className="bg-gradient-to-r from-[#D4AF37] to-[#F0CE68] font-['Cinzel',serif] font-bold text-[#0B0D12] hover:brightness-110 shadow-sm"
-							>
-								<UserPlus className="mr-1 size-3.5" />
-								Invite
-							</Button>
+							<div className="flex shrink-0 items-center gap-2">
+								<select
+									value={inviteRole}
+									onChange={(e) => setInviteRole(e.target.value as Role)}
+									className="h-9 flex-1 rounded-md border border-[#D4AF37]/30 bg-[#121620] px-2.5 text-xs text-[#F0CE68] outline-none sm:flex-initial"
+								>
+									<option value="EDITOR">EDITOR</option>
+									<option value="EXECUTOR">EXECUTOR</option>
+									<option value="VIEWER">VIEWER</option>
+								</select>
+								<Button
+									type="submit"
+									size="sm"
+									disabled={busy}
+									className="h-9 shrink-0 bg-gradient-to-r from-[#D4AF37] to-[#F0CE68] px-3 font-['Cinzel',serif] font-bold text-[#0B0D12] hover:brightness-110 shadow-sm"
+								>
+									<UserPlus className="mr-1.5 size-3.5 shrink-0" />
+									Invite
+								</Button>
+							</div>
 						</div>
 						{lastInviteLink && (
-							<div className="flex items-center justify-between rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-2 text-xs">
-								<span className="truncate font-mono text-[#F0CE68] mr-2">
+							<div className="flex min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-2 text-xs">
+								<span className="min-w-0 flex-1 truncate font-mono text-[#F0CE68]">
 									{lastInviteLink}
 								</span>
 								<Button
 									type="button"
 									size="sm"
 									variant="ghost"
-									className="h-6 px-2 text-xs font-mono text-[#F0CE68] hover:bg-[#D4AF37]/25 shrink-0"
+									className="h-7 shrink-0 px-2 text-xs font-mono text-[#F0CE68] hover:bg-[#D4AF37]/25"
 									onClick={() => {
 										void navigator.clipboard.writeText(lastInviteLink);
 										toast.success("Copied invite link to clipboard!");
@@ -207,7 +209,7 @@ export function CollaborationDrawer({
 				)}
 
 				{/* Members List */}
-				<div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+				<div className="max-h-56 min-w-0 space-y-2 overflow-y-auto pr-1">
 					<div className="text-xs font-semibold text-slate-400 uppercase">
 						Members ({members.length})
 					</div>
@@ -217,10 +219,10 @@ export function CollaborationDrawer({
 						return (
 							<div
 								key={m.id}
-								className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2"
+								className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2"
 							>
-								<div className="flex items-center gap-2.5">
-									<div className="relative">
+								<div className="flex min-w-0 flex-1 items-center gap-2.5">
+									<div className="relative shrink-0">
 										<img
 											src={
 												m.user?.avatar ||
@@ -235,18 +237,18 @@ export function CollaborationDrawer({
 											}`}
 										/>
 									</div>
-									<div>
-										<div className="text-xs font-medium text-white">
+									<div className="min-w-0 flex-1">
+										<div className="truncate text-xs font-medium text-white">
 											{name}
 										</div>
-										<div className="text-[11px] text-slate-400">
+										<div className="truncate text-[11px] text-slate-400">
 											{m.user?.email || m.userId} •{" "}
 											{isOnline ? "Online" : "Offline"}
 										</div>
 									</div>
 								</div>
 
-								<div className="flex items-center gap-1.5">
+								<div className="flex shrink-0 items-center gap-1.5">
 									{canManage && m.role !== "OWNER" ? (
 										<>
 											<select
@@ -268,14 +270,14 @@ export function CollaborationDrawer({
 											<Button
 												size="icon"
 												variant="ghost"
-												className="size-6"
+												className="size-6 shrink-0"
 												onClick={() => void handleRemoveMember(m.userId)}
 											>
 												<Trash2 className="size-3.5 text-red-400" />
 											</Button>
 										</>
 									) : (
-										<span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-cyan-300">
+										<span className="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-cyan-300">
 											{m.role}
 										</span>
 									)}
@@ -285,8 +287,8 @@ export function CollaborationDrawer({
 					})}
 
 					{canManage && invites.filter((i) => i.status === "pending").length > 0 && (
-						<div className="pt-2">
-							<div className="mb-1 text-xs font-semibold text-slate-400 uppercase">
+						<div className="min-w-0 space-y-1.5 pt-2">
+							<div className="text-xs font-semibold text-slate-400 uppercase">
 								Pending Invites
 							</div>
 							{invites
@@ -294,12 +296,12 @@ export function CollaborationDrawer({
 								.map((inv) => (
 									<div
 										key={inv.id}
-										className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/40 px-2.5 py-1.5 text-xs"
+										className="flex min-w-0 items-center justify-between gap-2 rounded border border-slate-800 bg-slate-900/40 px-2.5 py-1.5 text-xs"
 									>
-										<span className="truncate font-mono text-slate-300">
+										<span className="min-w-0 flex-1 truncate font-mono text-slate-300">
 											{inv.email || inv.token.slice(0, 10)} ({inv.role})
 										</span>
-										<div className="flex items-center gap-1">
+										<div className="flex shrink-0 items-center gap-1">
 											<Button
 												size="icon"
 												variant="ghost"

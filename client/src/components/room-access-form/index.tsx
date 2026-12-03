@@ -93,7 +93,7 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
 				<div
 					role="region"
 					aria-label="Room access form"
-					className="relative overflow-hidden rounded-[24px] border border-[#D4AF37]/35 bg-[#121620]/95 p-[30px] backdrop-blur-[32px] shadow-[0_16px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(212,175,55,0.15)]"
+					className="relative overflow-hidden rounded-[24px] border border-[#D4AF37]/35 bg-[#121620]/95 p-5 sm:p-[30px] backdrop-blur-[32px] shadow-[0_16px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(212,175,55,0.15)]"
 				>
 					{/* Top shimmer line */}
 					<div

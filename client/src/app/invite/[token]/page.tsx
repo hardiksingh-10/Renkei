@@ -103,7 +103,7 @@ export default function InviteAcceptPage() {
 	}, [loading, user, token, projectName]);
 
 	return (
-		<div className="relative flex min-h-screen items-center justify-center bg-[#090B10] p-6 text-[#E6DEC8] overflow-hidden selection:bg-[#D4AF37]/30 selection:text-[#F0CE68]">
+		<div className="relative flex min-h-screen items-center justify-center bg-[#090B10] p-3 sm:p-6 text-[#E6DEC8] overflow-x-hidden overflow-y-auto selection:bg-[#D4AF37]/30 selection:text-[#F0CE68]">
 			<div
 				aria-hidden="true"
 				className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,#191E2B_0%,#0F131C_45%,#090B10_100%)] pointer-events-none"
@@ -114,7 +114,7 @@ export default function InviteAcceptPage() {
 			/>
 			<StarCanvas />
 
-			<div className="relative w-full max-w-md rounded-2xl border border-[#D4AF37]/35 bg-[#121620]/95 p-7 sm:p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.18)] backdrop-blur-2xl">
+			<div className="relative w-full max-w-md rounded-2xl border border-[#D4AF37]/35 bg-[#121620]/95 p-5 sm:p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.18)] backdrop-blur-2xl">
 				<OlympusEmblem size={36} className="mx-auto mb-3" />
 				<p className="font-mono text-[10px] tracking-widest text-[#D4AF37] uppercase mb-1">
 					✦ OLYMPIAN ALLIANCE
