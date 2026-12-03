@@ -128,7 +128,7 @@ const SettingsSheet = forwardRef<SettingsSheetRef, SettingsSheetProps>(
 				<SheetContent
 					aria-label="Editor Settings"
 					aria-modal="true"
-					className="w-[90%] overflow-y-auto sm:min-w-[540px] border-l border-[#D4AF37]/35 bg-[#0B0D12] text-[#F4EFE6] shadow-[0_0_50px_rgba(0,0,0,0.85)]"
+					className="w-[92vw] max-w-[540px] sm:max-w-[540px] overflow-y-auto overflow-x-hidden border-l border-[#D4AF37]/35 bg-[#0B0D12] text-[#F4EFE6] shadow-[0_0_50px_rgba(0,0,0,0.85)]"
 					role="dialog"
 				>
 					<SheetHeader className="text-left border-b border-[#D4AF37]/20 pb-3">

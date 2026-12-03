@@ -42,7 +42,7 @@ const AboutPopover = () => (
 				<p>About code execution</p>
 			</TooltipContent>
 		</Tooltip>
-		<PopoverContent className="w-[340px]" sideOffset={8}>
+		<PopoverContent className="w-[min(340px,calc(100vw-1rem))]" sideOffset={8}>
 			<div className="space-y-4">
 				<div className="space-y-2">
 					<h4 className="font-medium">Code Execution</h4>

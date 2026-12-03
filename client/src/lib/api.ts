@@ -33,9 +33,69 @@ export interface ProjectEnv {
 	dependencies: Record<string, string>;
 }
 
+export type ForgeProvider = "github" | "gitlab" | "gitea" | "custom";
+
+export interface GitForgeConnection {
+	provider: ForgeProvider;
+	remoteUrl: string;
+	apiBaseUrl: string;
+	webBaseUrl: string;
+	owner: string;
+	repo: string;
+	fullName: string;
+}
+
+export interface ForgeAuthStatus {
+	connected: boolean;
+	provider: ForgeProvider;
+	username: string | null;
+	avatarUrl: string | null;
+	name: string | null;
+	source: "session" | "env" | "none";
+}
+
+export interface ForgeRepoSummary {
+	id: string;
+	fullName: string;
+	name: string;
+	owner: string;
+	private: boolean;
+	defaultBranch: string;
+	htmlUrl: string;
+	description: string;
+	updatedAt: string;
+	provider: ForgeProvider;
+}
+
+export interface ForgePullRequestSummary {
+	number: number;
+	title: string;
+	state: string;
+	htmlUrl: string;
+	author: string;
+	headBranch: string;
+	baseBranch: string;
+	createdAt: string;
+}
+
+export interface GitDiffLine {
+	type: "context" | "add" | "del";
+	text: string;
+	oldLine?: number;
+	newLine?: number;
+}
+
+export interface GitDiffResult {
+	path: string;
+	oldContent: string;
+	newContent: string;
+	lines: GitDiffLine[];
+}
+
 export interface GitFileSnapshot {
 	path: string;
-	status: "added" | "modified" | "deleted";
+	oldPath?: string;
+	status: "added" | "modified" | "deleted" | "renamed";
 	content: string;
 	prevContent: string;
 }
@@ -47,6 +107,8 @@ export interface GitCommit {
 	authorEmail: string;
 	timestamp: string;
 	branch: string;
+	remoteSynced?: boolean;
+	remoteUrl?: string;
 	files: GitFileSnapshot[];
 }
 
@@ -57,9 +119,15 @@ export interface GitStatus {
 	stagedFiles: string[];
 	commits: GitCommit[];
 	githubRepo: string | null;
+	forge?: GitForgeConnection | null;
+	remoteHeadSha?: string | null;
+	ahead?: number;
+	behind?: number;
+	lastFetchedAt?: string | null;
 	changes: {
 		path: string;
-		status: "added" | "modified" | "deleted";
+		oldPath?: string;
+		status: "added" | "modified" | "deleted" | "renamed";
 		staged: boolean;
 	}[];
 }
@@ -159,6 +227,7 @@ export interface SuggestionItem {
 	detail: string;
 	insertText: string;
 	kind: "snippet" | "refactor" | "fix";
+	language?: string;
 }
 
 const TOKEN_KEY = "renkei_auth_token";
@@ -386,7 +455,7 @@ export const api = {
 			{ method: "DELETE" },
 		),
 
-	// Git
+	// Git & Git Forge
 	getGit: (projectId: string) =>
 		request<{ git: GitStatus }>(`/api/projects/${projectId}/git`),
 	initGit: (projectId: string) =>
@@ -418,6 +487,137 @@ export const api = {
 			method: "POST",
 			body: JSON.stringify({ name }),
 		}),
+	getGitDiff: (projectId: string, filePath: string) =>
+		request<{ diff: GitDiffResult }>(
+			`/api/projects/${projectId}/git/diff?path=${encodeURIComponent(filePath)}`,
+		),
+	discardGitFile: (projectId: string, path: string) =>
+		request<{ git: GitStatus; files: FileNode[] }>(
+			`/api/projects/${projectId}/git/discard`,
+			{
+				method: "POST",
+				body: JSON.stringify({ path }),
+			},
+		),
+	connectGitRemote: (
+		projectId: string,
+		body: { repoInput: string; branch?: string; providerHint?: ForgeProvider },
+	) =>
+		request<{ git: GitStatus }>(`/api/projects/${projectId}/git/connect`, {
+			method: "POST",
+			body: JSON.stringify(body),
+		}),
+	importFromGitForge: (
+		projectId: string,
+		body: { repoInput: string; branch?: string; providerHint?: ForgeProvider },
+	) =>
+		request<{
+			git: GitStatus;
+			files: FileNode[];
+			importedCount: number;
+			entryFileId: string | null;
+		}>(`/api/projects/${projectId}/git/import`, {
+			method: "POST",
+			body: JSON.stringify(body),
+		}),
+	fetchGitRemote: (projectId: string) =>
+		request<{ git: GitStatus; behind: number; latestRemoteSha: string | null }>(
+			`/api/projects/${projectId}/git/fetch`,
+			{ method: "POST" },
+		),
+	pullGitRemote: (projectId: string) =>
+		request<{
+			git: GitStatus;
+			files: FileNode[];
+			updatedCount: number;
+			commitSha: string | null;
+		}>(`/api/projects/${projectId}/git/pull`, { method: "POST" }),
+	pushGitRemote: (
+		projectId: string,
+		body: {
+			commitMessage?: string;
+			branch?: string;
+			repoInput?: string;
+			createRepoName?: string;
+			isPrivate?: boolean;
+			description?: string;
+			providerHint?: ForgeProvider;
+		},
+	) =>
+		request<{
+			git: GitStatus;
+			commitSha: string;
+			commitUrl: string;
+			branch: string;
+			repoFullName: string;
+		}>(`/api/projects/${projectId}/git/push`, {
+			method: "POST",
+			body: JSON.stringify(body),
+		}),
+	listGitPullRequests: (projectId: string) =>
+		request<{ pullRequests: ForgePullRequestSummary[] }>(
+			`/api/projects/${projectId}/git/prs`,
+		),
+	createGitPullRequest: (
+		projectId: string,
+		body: { title: string; body?: string; head?: string; base?: string },
+	) =>
+		request<{ pullRequest: ForgePullRequestSummary }>(
+			`/api/projects/${projectId}/git/prs`,
+			{
+				method: "POST",
+				body: JSON.stringify(body),
+			},
+		),
+
+	// Git Forge Global Auth & Repository Browsing
+	getForgeAuth: (provider: ForgeProvider = "github") =>
+		request<{ auth: ForgeAuthStatus }>(`/api/forge/auth?provider=${provider}`),
+	connectForgeAuth: (body: {
+		token: string;
+		provider?: ForgeProvider;
+		apiBaseUrl?: string;
+	}) =>
+		request<{ auth: ForgeAuthStatus }>("/api/forge/auth", {
+			method: "POST",
+			body: JSON.stringify(body),
+		}),
+	disconnectForgeAuth: (provider: ForgeProvider = "github") =>
+		request<{ auth: ForgeAuthStatus }>(`/api/forge/auth?provider=${provider}`, {
+			method: "DELETE",
+		}),
+	syncOAuthCookieToForge: async () => {
+		const token = getStoredToken();
+		if (!token) return { synced: false };
+		const res = await fetch("/api/github/sync-forge", {
+			method: "POST",
+			headers: { Authorization: `Bearer ${token}` },
+		});
+		if (!res.ok) return { synced: false };
+		return (await res.json()) as { synced: boolean; auth?: ForgeAuthStatus };
+	},
+	listForgeRepos: (q = "", provider: ForgeProvider = "github") =>
+		request<{ repositories: ForgeRepoSummary[] }>(
+			`/api/forge/repos?q=${encodeURIComponent(q)}&provider=${provider}`,
+		),
+	createForgeRepo: (body: {
+		name: string;
+		description?: string;
+		isPrivate?: boolean;
+		provider?: ForgeProvider;
+	}) =>
+		request<{ repository: ForgeRepoSummary }>("/api/forge/repos", {
+			method: "POST",
+			body: JSON.stringify(body),
+		}),
+	listForgeBranches: (repo: string, provider?: ForgeProvider) =>
+		request<{
+			forge: GitForgeConnection;
+			defaultBranch: string;
+			branches: string[];
+		}>(
+			`/api/forge/branches?repo=${encodeURIComponent(repo)}${provider ? `&provider=${provider}` : ""}`,
+		),
 
 	// Env
 	getEnv: (projectId: string) =>
@@ -428,13 +628,15 @@ export const api = {
 			body: JSON.stringify(env),
 		}),
 
-	// AI Assistant & Suggestions
+	// AI Assistant (Athena AI) & Inline Suggester (Oracle)
 	askAi: (body: {
 		prompt: string;
 		code: string;
 		language: string;
 		filePath?: string;
 		selection?: string;
+		terminalOutput?: string;
+		history?: Array<{ role: "user" | "assistant"; text: string }>;
 		mode?: "explain" | "fix" | "generate" | "chat";
 	}) =>
 		request<{ reply: string; codeSnippet: string | null; provider: string }>(
@@ -447,9 +649,17 @@ export const api = {
 	getSuggestions: (body: {
 		code: string;
 		language: string;
+		filePath?: string;
 		lineContent?: string;
+		cursorLine?: number;
+		cursorColumn?: number;
+		selection?: string;
 	}) =>
-		request<{ suggestions: SuggestionItem[] }>("/api/ai/suggestions", {
+		request<{
+			suggestions: SuggestionItem[];
+			language?: string;
+			provider?: string;
+		}>("/api/ai/suggestions", {
 			method: "POST",
 			body: JSON.stringify(body),
 		}),
