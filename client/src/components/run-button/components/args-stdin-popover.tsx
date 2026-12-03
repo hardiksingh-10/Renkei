@@ -98,7 +98,7 @@ const ArgsInputPopover = ({
 				</TooltipContent>
 			</Tooltip>
 
-			<PopoverContent className="w-80 p-4" sideOffset={8}>
+			<PopoverContent className="w-[min(20rem,calc(100vw-1rem))] p-4" sideOffset={8}>
 				<div className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="args-input">Program Arguments</Label>
