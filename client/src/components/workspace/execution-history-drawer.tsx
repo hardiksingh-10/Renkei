@@ -74,7 +74,7 @@ export function ExecutionHistoryDrawer({
 						placeholder="Filter by file, language, status, or collaborator..."
 						value={search}
 						onChange={(e) => setSearch(e.target.value)}
-						className="min-w-[180px] flex-1 border-[#D4AF37]/30 bg-[#121620] text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/40 focus-visible:border-[#D4AF37]"
+						className="min-w-0 flex-1 border-[#D4AF37]/30 bg-[#121620] text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/40 focus-visible:border-[#D4AF37]"
 					/>
 					<div className="flex flex-wrap gap-1.5">
 						{(["all", "success", "error"] as const).map((s) => (

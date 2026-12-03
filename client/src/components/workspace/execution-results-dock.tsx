@@ -5,7 +5,6 @@ import {
 	Clock,
 	Cpu,
 	History,
-	Keyboard,
 	Play,
 	Terminal as TerminalIcon,
 	Trash2,
@@ -14,7 +13,6 @@ import {
 import type React from "react";
 import { RunQueueBar } from "@/components/execution/run-queue-bar";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import type { ExecutionRecord } from "@/lib/api";
 import { pickRealmColor } from "@/lib/collab/yjs-sanctum";
 import {
@@ -24,7 +22,7 @@ import {
 } from "@/lib/execution/judge0-ui";
 import type { RunQueueSnapshot } from "@/lib/execution/run-queue";
 
-export type ExecutionDockTab = "results" | "stdin" | "history";
+export type ExecutionDockTab = "results" | "history";
 
 export interface DockTerminalLog {
 	id: string;
@@ -43,8 +41,6 @@ interface ExecutionResultsDockProps {
 	terminalCmd: string;
 	onTerminalCmdChange: (cmd: string) => void;
 	onTerminalSubmit: (e: React.FormEvent) => void;
-	stdinInput: string;
-	onStdinChange: (val: string) => void;
 	cursorPos: { line: number; column: number };
 	canExecute: boolean;
 	onClearAll: () => void;
@@ -62,8 +58,6 @@ export function ExecutionResultsDock({
 	terminalCmd,
 	onTerminalCmdChange,
 	onTerminalSubmit,
-	stdinInput,
-	onStdinChange,
 	cursorPos,
 	canExecute,
 	onClearAll,
@@ -87,15 +81,6 @@ export function ExecutionResultsDock({
 			{/* Top Dock Header & Tabs */}
 			<div className="flex flex-wrap min-h-9 shrink-0 items-center justify-between gap-2 border-b border-[#D4AF37]/25 bg-[#121620] px-3 py-1">
 				<div className="flex flex-wrap items-center gap-2 min-w-0">
-					<span className="flex items-center gap-1.5 font-['Cinzel',serif] text-[11px] font-bold tracking-wider text-[#F0CE68] uppercase whitespace-nowrap">
-						<TerminalIcon className="size-3.5 text-[#D4AF37]" />
-						<span>EXECUTION ➔ RESULTS</span>
-					</span>
-
-					<span className="hidden sm:inline-flex items-center rounded border border-[#D4AF37]/30 bg-[#090B10] px-1.5 py-0.5 font-mono text-[10px] text-[#D4AF37] whitespace-nowrap">
-						Judge0 Engine
-					</span>
-
 					<div className="flex flex-wrap items-center gap-1 rounded-md border border-[#D4AF37]/25 bg-[#090B10] p-0.5">
 						<button
 							type="button"
@@ -107,27 +92,7 @@ export function ExecutionResultsDock({
 							}`}
 						>
 							<TerminalIcon className="size-3" />
-							<span>Terminal &amp; Results</span>
-						</button>
-
-						<button
-							type="button"
-							onClick={() => onTabChange("stdin")}
-							className={`flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap transition-colors ${
-								activeTab === "stdin"
-									? "bg-[#D4AF37] text-[#090B10]"
-									: "text-[#E6DEC8]/75 hover:text-[#F0CE68]"
-							}`}
-						>
-							<Keyboard className="size-3" />
-							<span>stdin Input</span>
-							{stdinInput.length > 0 && (
-								<span
-									className={`ml-0.5 inline-block size-1.5 rounded-full ${
-										activeTab === "stdin" ? "bg-[#090B10]" : "bg-[#34D399]"
-									}`}
-								/>
-							)}
+							<span>Terminal</span>
 						</button>
 
 						<button
@@ -165,31 +130,7 @@ export function ExecutionResultsDock({
 			<RunQueueBar snapshot={queueSnapshot} />
 
 			{/* Tab Body */}
-			{activeTab === "stdin" ? (
-				<div className="flex flex-1 flex-col gap-2 overflow-y-auto p-3 font-mono text-xs">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<div className="text-[11px] text-[#E6DEC8]/80">
-							Standard Input (<code className="text-[#F0CE68]">stdin</code>) sent as UTF-8 Base64 to Judge0 on next run.
-						</div>
-						{stdinInput.length > 0 && (
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => onStdinChange("")}
-								className="h-6 border-[#D4AF37]/30 bg-[#121620] px-2 text-[10px] text-[#E6DEC8] hover:text-[#F0CE68]"
-							>
-								Clear stdin ({stdinInput.length} chars)
-							</Button>
-						)}
-					</div>
-					<Textarea
-						value={stdinInput}
-						onChange={(e) => onStdinChange(e.target.value)}
-						placeholder="Enter program stdin here (one input per line, e.g. 42)..."
-						className="flex-1 min-h-[100px] resize-none border-[#D4AF37]/30 bg-[#090B10] font-mono text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/35 focus-visible:border-[#D4AF37]"
-					/>
-				</div>
-			) : activeTab === "history" ? (
+			{activeTab === "history" ? (
 				<div className="flex-1 space-y-2 overflow-y-auto p-3 font-mono text-xs">
 					{executions.length === 0 ? (
 						<div className="rounded-lg border border-[#D4AF37]/20 bg-[#121620]/60 p-6 text-center text-xs text-[#E6DEC8]/60">
@@ -321,9 +262,6 @@ export function ExecutionResultsDock({
 											<Cpu className="size-3 text-[#38BDF8]" />
 											{formatJudge0MemoryKb(selectedExecution.memory)}
 										</span>
-										<span className="rounded border border-[#D4AF37]/20 bg-[#090B10] px-1.5 py-0.5 text-[#D4AF37]">
-											{selectedExecution.provider || "judge0"}
-										</span>
 										<span className="text-[#E6DEC8]/50">{selectedExecution.id}</span>
 									</div>
 								</div>
@@ -396,13 +334,13 @@ export function ExecutionResultsDock({
 						className="flex items-center gap-2 border-t border-[#D4AF37]/20 bg-[#121620]/60 px-3 py-1.5 font-mono text-xs"
 					>
 						<span className="font-bold text-[#D4AF37] whitespace-nowrap">
-							✦ olympus@renkei ~ $
+							renkei ~$
 						</span>
 						<input
 							value={terminalCmd}
 							onChange={(e) => onTerminalCmdChange(e.target.value)}
-							placeholder="Type command (help, ls, run, env, git status, clear)..."
-							className="flex-1 bg-transparent text-[#F4EFE6] outline-none placeholder:text-[#E6DEC8]/30"
+							placeholder="Type command (help, ls, run, git status, clear)..."
+							className="min-w-0 flex-1 bg-transparent text-[#F4EFE6] outline-none placeholder:text-[#E6DEC8]/30"
 						/>
 					</form>
 				</>
@@ -410,4 +348,3 @@ export function ExecutionResultsDock({
 		</div>
 	);
 }
-

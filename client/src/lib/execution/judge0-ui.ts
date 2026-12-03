@@ -22,8 +22,51 @@ export const JUDGE0_LANGUAGES = [
 	{ id: "css", label: "CSS", judge0Id: null },
 	{ id: "json", label: "JSON", judge0Id: null },
 	{ id: "markdown", label: "Markdown", judge0Id: null },
+	{ id: "shell", label: "Shell", judge0Id: 46 },
+	{ id: "yaml", label: "YAML", judge0Id: null },
 	{ id: "plaintext", label: "Plaintext", judge0Id: null },
 ] as const;
+
+export function inferLanguageFromFilename(
+	filename: string,
+	storedLanguage?: string,
+): string {
+	const ext = (filename || "").split(".").pop()?.toLowerCase() ?? "";
+	const extMap: Record<string, string> = {
+		js: "javascript",
+		jsx: "javascript",
+		mjs: "javascript",
+		cjs: "javascript",
+		ts: "typescript",
+		tsx: "typescript",
+		py: "python",
+		c: "c",
+		h: "c",
+		cpp: "cpp",
+		cc: "cpp",
+		cxx: "cpp",
+		hpp: "cpp",
+		java: "java",
+		go: "go",
+		rs: "rust",
+		html: "html",
+		htm: "html",
+		css: "css",
+		scss: "css",
+		json: "json",
+		md: "markdown",
+		markdown: "markdown",
+		sql: "sql",
+		sh: "shell",
+		bash: "shell",
+		yaml: "yaml",
+		yml: "yaml",
+		txt: "plaintext",
+	};
+	const detected = extMap[ext];
+	if (detected) return detected;
+	return storedLanguage && storedLanguage.trim() ? storedLanguage : "plaintext";
+}
 
 export function getJudge0StatusBadge(params: {
 	statusId?: number;

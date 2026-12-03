@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Clock, Flame, ListOrdered } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Flame } from "lucide-react";
 import {
 	formatJudge0MemoryKb,
 	formatJudge0TimeSeconds,
@@ -12,20 +12,22 @@ interface RunQueueBarProps {
 	snapshot: RunQueueSnapshot;
 }
 
+/**
+ * Displays active run status, queued teammate runs, and latest attribution cleanly
+ * without exposing internal engine or queue-implementation labels when idle.
+ */
 export function RunQueueBar({ snapshot }: RunQueueBarProps) {
-	const {
-		priorityRule,
-		activeJob,
-		queuedJobs,
-		latestCompletedJob,
-		driftNotice,
-	} = snapshot;
+	const { activeJob, queuedJobs, latestCompletedJob, driftNotice } = snapshot;
 
 	const hasContent =
 		activeJob !== null ||
 		queuedJobs.length > 0 ||
 		latestCompletedJob !== null ||
 		driftNotice !== null;
+
+	if (!hasContent) {
+		return null;
+	}
 
 	const latestBadge = latestCompletedJob
 		? getJudge0StatusBadge({
@@ -38,12 +40,6 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/25 bg-[#121620] px-3 py-1.5 text-[11px]">
 			<div className="flex flex-wrap items-center gap-2 min-w-0">
-				{/* Priority Rule Badge */}
-				<span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#F0CE68] whitespace-nowrap">
-					<ListOrdered className="size-3 text-[#D4AF37]" />
-					<span>Queue: {priorityRule} • Judge0</span>
-				</span>
-
 				{/* Currently Compiling & Running Job */}
 				{activeJob && (
 					<span
@@ -56,7 +52,7 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 					>
 						<Flame className="size-3 fill-current" />
 						<span>
-							#{activeJob.runNumber} • Compiling &amp; Running ({activeJob.triggeredBy} • {activeJob.filePath} • v{activeJob.docVersion})
+							#{activeJob.runNumber} • Running ({activeJob.triggeredBy} • {activeJob.filePath})
 						</span>
 					</span>
 				)}
@@ -74,12 +70,6 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 						</span>
 					</span>
 				))}
-
-				{!hasContent && (
-					<span className="font-mono text-[10px] text-[#E6DEC8]/50">
-						Judge0 Forge Ready • Click IGNITE to lock snapshot &amp; execute
-					</span>
-				)}
 			</div>
 
 			{/* Right: Latest Output Attribution + Drift Notice */}
@@ -87,11 +77,11 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 				{driftNotice && (
 					<span
 						className="inline-flex items-center gap-1 rounded-md border border-[#F97316]/45 bg-[#F97316]/10 px-2 py-0.5 font-mono text-[10px] text-[#F97316] whitespace-nowrap"
-						title="Document changed after the latest run started — click IGNITE to run updated snapshot."
+						title="Code changed after the latest run started — click IGNITE to run updated code."
 					>
 						<AlertTriangle className="size-3 shrink-0" />
 						<span>
-							Code updated by {driftNotice.editorName} since Run #{driftNotice.sinceRunNumber}
+							Updated by {driftNotice.editorName} since Run #{driftNotice.sinceRunNumber}
 						</span>
 					</span>
 				)}
@@ -102,7 +92,7 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 					>
 						<CheckCircle2 className="size-3 shrink-0" />
 						<span>
-							Results: #{latestCompletedJob.runNumber} by{" "}
+							#{latestCompletedJob.runNumber} by{" "}
 							<strong style={{ color: latestCompletedJob.triggeredByColor }}>
 								{latestCompletedJob.triggeredBy}
 							</strong>{" "}
