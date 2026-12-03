@@ -241,8 +241,6 @@ export default function Room() {
 	const [mdContent, setMdContent] = useState<string | null>(null);
 	const [output, setOutput] = useState<ExecutionResult[]>([]);
 	const [awarenessPeers, setAwarenessPeers] = useState<AwarenessPeerState[]>([]);
-	const [yjsSyncStatus, setYjsSyncStatus] =
-		useState<SyncTransportStatus>("local-crdt");
 	const [collabSession, setCollabSession] =
 		useState<SanctumCollabSession | null>(null);
 	const [queueController, setQueueController] =
@@ -416,7 +414,6 @@ export default function Room() {
 			userName: displayName,
 			userColor: pickRealmColor(displayName),
 			onPeersChange: (peers) => setAwarenessPeers(peers),
-			onStatusChange: (status) => setYjsSyncStatus(status),
 			onDocMutation: ({ originName, originColor }) => {
 				ctrl.notifyCodeEdited(originName, originColor);
 			},
@@ -481,17 +478,10 @@ export default function Room() {
 		[editor, queueController, collabSession, roomId, socket],
 	);
 
-	const handleSimulateRoomQueuedRuns = useCallback(() => {
-		handleEnqueueRoomRun([], "", { name: "Athena", color: "#38BDF8" });
-		setTimeout(() => {
-			handleEnqueueRoomRun([], "", { name: "Hermes", color: "#F97316" });
-		}, 40);
-	}, [handleEnqueueRoomRun]);
-
 	return (
 		<main
 			aria-label="Code Editor Workspace"
-			className="dark relative flex pb-5 h-full min-w-[821px] flex-col overflow-hidden bg-[#090B10] text-[#F4EFE6]"
+			className="dark relative flex pb-5 h-full w-full min-w-0 flex-col overflow-hidden bg-[#090B10] text-[#F4EFE6]"
 		>
 			{/* Top Olympian Sanctum Command Bar */}
 			<header className="flex min-h-11 flex-wrap shrink-0 items-center justify-between gap-2 border-b border-[#D4AF37]/35 bg-[#0B0D12] px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.6)] select-none">
@@ -561,14 +551,7 @@ export default function Room() {
 						/>
 					)}
 				</div>
-				<AwarenessBar
-					peers={awarenessPeers}
-					syncStatus={yjsSyncStatus}
-					onToggleSimulatedPeer={(name, color) => {
-						collabSession?.toggleSimulatedPeer(name, color);
-					}}
-					onSimulateQueuedRuns={handleSimulateRoomQueuedRuns}
-				/>
+				<AwarenessBar peers={awarenessPeers} />
 				{defaultCode !== null && mdContent !== null ? (
 					<ResizablePanelGroup className="flex-1" direction="horizontal">
 						<ResizablePanel

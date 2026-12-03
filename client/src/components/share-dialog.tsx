@@ -186,7 +186,7 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
         </div>
 
         {/* Share Sections */}
-        <div className="flex flex-1 flex-col space-y-4">
+        <div className="flex min-w-0 flex-1 flex-col space-y-4">
           <RoomIdSection roomId={roomId} />
           {typeof window !== "undefined" && (
             <InviteLinkSection roomId={roomId} />

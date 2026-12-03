@@ -71,7 +71,7 @@ const LeaveDialog = forwardRef<LeaveDialogRef>((_props, ref) => {
               {DEFAULT_DESCRIPTION}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="flex w-full items-center justify-between sm:justify-between border-t border-[#D4AF37]/20 pt-4">
+          <DialogFooter className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-[#D4AF37]/20 pt-4">
             <Button
               aria-label="Terminate room immediately"
               className="border border-red-500/40 text-red-400 hover:bg-red-500/10 text-xs"
@@ -80,7 +80,7 @@ const LeaveDialog = forwardRef<LeaveDialogRef>((_props, ref) => {
             >
               Dissolve Sanctum
             </Button>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <DialogClose asChild>
                 <Button aria-label="Cancel leaving room" className="border border-[#D4AF37]/30 bg-[#121620] text-[#E6DEC8] hover:bg-[#D4AF37]/15 text-xs">
                   Stay in Sanctum
