@@ -40,7 +40,7 @@
       "roomId": "BMUPEXMA",
       "defaultLanguage": "cpp",
       "createdAt": "2026-11-25T18:37:54.909Z",
-      "updatedAt": "2026-11-30T15:20:50.854Z",
+      "updatedAt": "2026-12-03T18:31:22.033Z",
       "env": {
         "runtimeVersions": {
           "node": "20.x",
@@ -96,9 +96,9 @@
       "name": "main.cpp",
       "type": "file",
       "parentId": null,
-      "content": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad\"<<endl;\n}\n",
+      "content": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"hi shivraj\";\n \n}\n\n# [Hermes @ Yjs CRDT] Live collaborative edit verified\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad\"<<endl;\n  cout<<\"i am piyush\"<<endl;\n  cout<<\" i am desh deepak\"\n}\n",
       "language": "python",
-      "updatedAt": "2026-11-30T15:20:50.854Z",
+      "updatedAt": "2026-12-03T18:31:22.033Z",
       "updatedBy": "user-demo-1"
     },
     {
@@ -194,9 +194,177 @@
       "createdBy": "user-demo-1",
       "status": "accepted",
       "createdAt": "2026-11-30T15:15:10.046Z"
+    },
+    {
+      "id": "inv-0906caa6",
+      "projectId": "proj-ed962675",
+      "token": "d17420d63dc32cf02221b1df",
+      "email": "desh deepak",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-12-01T06:17:05.618Z"
+    },
+    {
+      "id": "inv-e59101c8",
+      "projectId": "proj-ed962675",
+      "token": "aba2d8b8e143d9f721572005",
+      "email": "manas",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-12-01T08:43:36.557Z"
+    },
+    {
+      "id": "inv-fe47d822",
+      "projectId": "proj-ed962675",
+      "token": "5a508f7bae04362b29f3bec3",
+      "email": "manas",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "revoked",
+      "createdAt": "2026-12-03T16:52:45.018Z"
+    },
+    {
+      "id": "inv-afdf3b5d",
+      "projectId": "proj-ed962675",
+      "token": "61cde50e6b3c5bb1c73be0e3",
+      "email": "manas",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "revoked",
+      "createdAt": "2026-12-03T16:54:46.472Z"
+    },
+    {
+      "id": "inv-e46091e0",
+      "projectId": "proj-ed962675",
+      "token": "e43503a5ab8ddbf007b9ee2a",
+      "email": "manas",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "accepted",
+      "createdAt": "2026-12-03T16:55:11.799Z"
+    },
+    {
+      "id": "inv-d3442c99",
+      "projectId": "proj-ed962675",
+      "token": "4c50c54b04cf78f211394efd",
+      "email": "manas",
+      "role": "EDITOR",
+      "createdBy": "user-demo-1",
+      "status": "pending",
+      "createdAt": "2026-12-03T17:56:22.121Z"
     }
   ],
   "executions": [
+    {
+      "id": "exec-eef86c79",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"hi shivraj\";\n \n}\n\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\nhi shivraj",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1810,
+      "status": "success",
+      "createdAt": "2026-12-03T17:55:00.179Z"
+    },
+    {
+      "id": "exec-69be6f16",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "cpp",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"hi shivraj\";\n \n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\nhi shivraj",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1664,
+      "status": "success",
+      "createdAt": "2026-12-03T17:54:58.360Z"
+    },
+    {
+      "id": "exec-e1949bd5",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"hi shivraj\";\n \n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\nhi shivraj",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1976,
+      "status": "success",
+      "createdAt": "2026-12-03T17:52:59.281Z"
+    },
+    {
+      "id": "exec-d5a9dcb6",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"hi shivraj\";\n \n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\nhi shivraj",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 2426,
+      "status": "success",
+      "createdAt": "2026-12-03T16:56:41.025Z"
+    },
+    {
+      "id": "exec-abb089da",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad\"<<endl;\n  cout<<\"i am piyush\"<<endl;\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "hello world\r\ni am shivam kumar sharma\r\ni am manas jha \r\n i am prakhar singh raghuvanshi\r\ni love avanti  gaikwad\r\ni am piyush\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 1930,
+      "status": "success",
+      "createdAt": "2026-11-30T15:46:02.847Z"
+    },
+    {
+      "id": "exec-0eaa461a",
+      "projectId": "proj-ed962675",
+      "userId": "user-demo-1",
+      "userName": "Demo Developer",
+      "fileId": "file-311e5c63",
+      "filePath": "main.cpp",
+      "language": "python",
+      "code": "\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout<<\"hello world\"<<endl;\n  cout<<\"i am shivam kumar sharma\"<<endl;\n  cout<<\"i am manas jha \"<<endl;\n  cout<<\" i am prakhar singh raghuvanshi\"<<endl;\n  cout<<\"i love avanti  gaikwad\"<<endl;\n  cout<<\"\"\n}\n",
+      "stdin": "",
+      "args": [],
+      "stdout": "",
+      "stderr": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-6XCDmS\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-6XCDmS\\main.cpp:12:1: error: expected ';' before '}' token\r\n }\r\n ^\r\n",
+      "exitCode": 1,
+      "durationMs": 1196,
+      "status": "error",
+      "createdAt": "2026-11-30T15:45:34.958Z"
+    },
     {
       "id": "exec-a7780b68",
       "projectId": "proj-ed962675",
@@ -527,11 +695,11 @@
       "breakpoints": {},
       "watchExpressions": [],
       "activeError": {
-        "message": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: warning: missing terminating \" character\r",
-        "stack": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: warning: missing terminating \" character\r\n   cout<<\"i love avanti  gaikwad<<endl;\r\n         ^\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:10:9: error: missing terminating \" character\r\n   cout<<\"i love avanti  gaikwad<<endl;\r\n         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-N2U0AH\\main.cpp:11:1: error: expected primary-expression before '}' token\r\n }\r\n ^\r\n",
+        "message": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-6XCDmS\\main.cpp: In function 'int main()':\r",
+        "stack": "C:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-6XCDmS\\main.cpp: In function 'int main()':\r\nC:\\Users\\admin\\AppData\\Local\\Temp\\renkei-exec-6XCDmS\\main.cpp:12:1: error: expected ';' before '}' token\r\n }\r\n ^\r\n",
         "line": 1,
         "filePath": "main.cpp",
-        "timestamp": "2026-11-30T15:19:20.701Z"
+        "timestamp": "2026-11-30T15:45:34.958Z"
       }
     }
   }

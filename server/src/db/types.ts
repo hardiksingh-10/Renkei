@@ -119,9 +119,18 @@ export interface ExecutionRecord {
 	args: string[];
 	stdout: string;
 	stderr: string;
+	compileOutput?: string;
+	message?: string;
 	exitCode: number;
 	durationMs: number;
 	status: "success" | "error" | "cancelled";
+	judge0Token?: string | null;
+	judge0StatusId?: number;
+	judge0Status?: string;
+	time?: string | null;
+	memory?: number | null;
+	provider?: string;
+	docVersion?: number;
 	createdAt: string;
 }
 

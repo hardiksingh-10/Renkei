@@ -28,6 +28,7 @@ import {
 	useState,
 } from "react";
 import type { StatusBarCursorPosition } from "@/components/status-bar";
+import type { SanctumCollabSession } from "@/lib/collab/yjs-sanctum";
 import { getSocket } from "@/lib/socket";
 
 import { LoadingCard } from "./components/loading-card";
@@ -37,9 +38,11 @@ import * as editorService from "./service/editor-service";
 import * as scrollService from "./service/scroll-service";
 
 interface CodeEditorProps {
+	collabSession?: SanctumCollabSession | null;
 	cursorPosition: Dispatch<SetStateAction<StatusBarCursorPosition>>;
 	defaultCode?: string;
 	editorRef: (editor: monaco.editor.IStandaloneCodeEditor) => void;
+	fileKey?: string;
 	monacoRef: (monaco: Monaco) => void;
 	setCode: (code: string) => void;
 }
@@ -50,6 +53,8 @@ const CodeEditor = memo(function CodeEditor({
 	cursorPosition,
 	defaultCode,
 	setCode,
+	collabSession,
+	fileKey = "room-sanctum",
 }: CodeEditorProps) {
 	const { resolvedTheme } = useTheme();
 
@@ -128,6 +133,23 @@ const CodeEditor = memo(function CodeEditor({
 			socket.off(RoomServiceMsg.LEAVE);
 		};
 	}, [isMonacoReady, socket]);
+
+	// Bind Yjs + Hocuspocus Awareness cleanly once Monaco mounts
+	useEffect(() => {
+		if (!isMonacoReady || !collabSession || !editorInstanceRef.current || !monacoInstanceRef.current) {
+			return;
+		}
+		void collabSession.bindEditor({
+			fileKey,
+			fileName: "sanctum",
+			editor: editorInstanceRef.current,
+			monacoInstance: monacoInstanceRef.current,
+			initialContent: defaultCode || "",
+		});
+		return () => {
+			collabSession.unbindEditor();
+		};
+	}, [isMonacoReady, collabSession, fileKey, defaultCode]);
 
 	// Cleanup on unmount
 	useEffect(() => {

@@ -32,6 +32,7 @@ import { toast } from "sonner";
 import { useDebounce } from "use-debounce";
 
 import { CodeEditor } from "@/components/code-editor";
+import { AwarenessBar } from "@/components/collab/awareness-bar";
 import { FollowUser } from "@/components/follow-user";
 import { LeaveButton } from "@/components/leave-button";
 import { LivePreview } from "@/components/live-preview";
@@ -56,12 +57,24 @@ import {
 } from "@/components/ui/resizable";
 import { UserList } from "@/components/user-list";
 import { WebcamStream } from "@/components/webcam-stream";
+import { executeCode as executeCodeAction } from "@/actions/execute";
 import { useThemeColor } from "@/hooks/use-theme-color";
+import {
+	type AwarenessPeerState,
+	SanctumCollabSession,
+	type SyncTransportStatus,
+	pickRealmColor,
+} from "@/lib/collab/yjs-sanctum";
+import {
+	ExecutionQueueController,
+	type RunQueueSnapshot,
+} from "@/lib/execution/run-queue";
 import { initEditorTheme } from "@/lib/init-editor-theme";
 import { storage } from "@/lib/services/storage";
 import { userMap } from "@/lib/services/user-map";
 import { getSocket } from "@/lib/socket";
 import { cn, leaveRoom } from "@/lib/utils";
+import { ExecutionResultType } from "@/types/terminal";
 
 const MemoizedToolbar = memo(function MemoizedToolbar({
 	monaco,
@@ -69,6 +82,9 @@ const MemoizedToolbar = memo(function MemoizedToolbar({
 	roomId,
 	users,
 	setOutput,
+	onEnqueueRun,
+	onCancelActiveRun,
+	queuedCount,
 	showNotepad,
 	showTerminal,
 	showWebcam,
@@ -83,6 +99,9 @@ const MemoizedToolbar = memo(function MemoizedToolbar({
 	roomId: string;
 	users: User[];
 	setOutput: Dispatch<SetStateAction<ExecutionResult[]>>;
+	onEnqueueRun?: (args: string[], stdin: string) => void;
+	onCancelActiveRun?: () => void;
+	queuedCount?: number;
 	showNotepad: boolean;
 	showTerminal: boolean;
 	showWebcam: boolean;
@@ -93,7 +112,7 @@ const MemoizedToolbar = memo(function MemoizedToolbar({
 	setShowLivePreview: Dispatch<SetStateAction<boolean>>;
 }) {
 	return (
-		<div className="flex w-full items-center justify-between gap-x-3 bg-[#0B0D12] border-b border-[#D4AF37]/25 px-3 py-1 select-none">
+		<div className="flex w-full flex-wrap items-center justify-between gap-2 bg-[#0B0D12] border-b border-[#D4AF37]/25 px-3 py-1.5 select-none">
 			<div
 				aria-label="Editor Toolbar"
 				className="animate-fade-in-top flex items-center gap-2"
@@ -112,9 +131,16 @@ const MemoizedToolbar = memo(function MemoizedToolbar({
 					showWebcam={showWebcam}
 				/>
 			</div>
-			<RunButton editor={editor} monaco={monaco} setOutput={setOutput} />
+			<RunButton
+				editor={editor}
+				monaco={monaco}
+				onCancelActiveRun={onCancelActiveRun}
+				onEnqueueRun={onEnqueueRun}
+				queuedCount={queuedCount}
+				setOutput={setOutput}
+			/>
 			<nav aria-label="Collaboration Tools">
-				<div className="flex items-center gap-x-1.5 sm:gap-x-2">
+				<div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
 					<UserList users={users} />
 					<ShareButton roomId={roomId} />
 					<FollowUser users={users} />
@@ -137,11 +163,19 @@ const MemoizedNotepad = memo(function MemoizedNotepad({
 const MemoizedTerminal = memo(function MemoizedTerminal({
 	results,
 	setResults,
+	queueSnapshot,
 }: {
 	results: ExecutionResult[];
 	setResults: Dispatch<SetStateAction<ExecutionResult[]>>;
+	queueSnapshot: RunQueueSnapshot;
 }) {
-	return <Terminal results={results} setResults={setResults} />;
+	return (
+		<Terminal
+			queueSnapshot={queueSnapshot}
+			results={results}
+			setResults={setResults}
+		/>
+	);
 });
 
 const MemoizedWebcamStream = memo(function MemoizedWebcamStream({
@@ -206,6 +240,21 @@ export default function Room() {
 	const [defaultCode, setDefaultCode] = useState<string | null>(null);
 	const [mdContent, setMdContent] = useState<string | null>(null);
 	const [output, setOutput] = useState<ExecutionResult[]>([]);
+	const [awarenessPeers, setAwarenessPeers] = useState<AwarenessPeerState[]>([]);
+	const [yjsSyncStatus, setYjsSyncStatus] =
+		useState<SyncTransportStatus>("local-crdt");
+	const [collabSession, setCollabSession] =
+		useState<SanctumCollabSession | null>(null);
+	const [queueController, setQueueController] =
+		useState<ExecutionQueueController | null>(null);
+	const [queueSnapshot, setQueueSnapshot] = useState<RunQueueSnapshot>({
+		priorityRule: "FIFO",
+		activeJob: null,
+		queuedJobs: [],
+		completedJobs: [],
+		latestCompletedJob: null,
+		driftNotice: null,
+	});
 
 	const disconnect = useCallback(() => {
 		leaveRoom();
@@ -304,13 +353,148 @@ export default function Room() {
 		[],
 	);
 
+	// Initialize Yjs + Hocuspocus Awareness session & FIFO Execution Queue for this Room
+	useEffect(() => {
+		const uid = storage.getUserId();
+		const displayName = (uid ? userMap.get(uid) : undefined) || "Zeus";
+
+		const ctrl = new ExecutionQueueController(async (job, signal) => {
+			if (signal.aborted) {
+				throw new DOMException("Aborted", "AbortError");
+			}
+			const startedAt = Date.now();
+			const result = await executeCodeAction({
+				code: job.codeSnapshot,
+				language: job.language,
+				args: job.args,
+				stdin: job.stdin,
+			});
+
+			const attributedResult: ExecutionResult = {
+				...result,
+				runId: job.runId,
+				runNumber: job.runNumber,
+				triggeredBy: job.triggeredBy,
+				triggeredByColor: job.triggeredByColor,
+				filePath: job.filePath,
+				snapshotHash: job.snapshotHash,
+				docVersion: job.docVersion,
+				statusLabel: result.run.code === 0 ? "Completed" : "Error",
+				timestamp: new Date(),
+				executionTime: result.executionTime || Date.now() - startedAt,
+				type: ExecutionResultType.OUTPUT,
+			};
+
+			setOutput((prev) => [...prev, attributedResult]);
+			socket.emit(CodeServiceMsg.UPDATE_TERM, attributedResult);
+
+			return {
+				stdout: result.run.stdout,
+				stderr: result.run.stderr,
+				compileOutput: result.run.compileOutput,
+				message: result.run.message,
+				exitCode: result.run.code,
+				durationMs: attributedResult.executionTime ?? 10,
+				detectedLanguage: result.language,
+				judge0Token: result.judge0Token,
+				judge0StatusId: result.judge0StatusId,
+				judge0Status: result.judge0Status,
+				time: result.time,
+				memory: result.memory,
+				provider: result.provider,
+			};
+		});
+
+		const unsub = ctrl.subscribe((snap) => {
+			setQueueSnapshot(snap);
+			socket.emit(CodeServiceMsg.EXEC, snap.activeJob !== null);
+		});
+		setQueueController(ctrl);
+
+		const session = new SanctumCollabSession({
+			documentName: `room:${roomId}`,
+			userName: displayName,
+			userColor: pickRealmColor(displayName),
+			onPeersChange: (peers) => setAwarenessPeers(peers),
+			onStatusChange: (status) => setYjsSyncStatus(status),
+			onDocMutation: ({ originName, originColor }) => {
+				ctrl.notifyCodeEdited(originName, originColor);
+			},
+		});
+		setCollabSession(session);
+
+		return () => {
+			unsub();
+			session.destroy();
+			setCollabSession(null);
+			setQueueController(null);
+		};
+	}, [roomId, socket]);
+
+	const handleEnqueueRoomRun = useCallback(
+		(args: string[], stdin: string, customTrigger?: { name: string; color: string }) => {
+			if (!editor || !queueController) return;
+			const codeSnapshot = editor.getValue();
+			const lang = editor.getModel()?.getLanguageId() || "python";
+			const uid = storage.getUserId();
+			const triggeredBy =
+				customTrigger?.name || (uid ? userMap.get(uid) : undefined) || "Zeus";
+			const triggeredByColor = customTrigger?.color || pickRealmColor(triggeredBy);
+
+			const job = queueController.enqueueRun({
+				triggeredBy,
+				triggeredByColor,
+				docVersion: collabSession?.getVersion() ?? 1,
+				fileId: `room:${roomId}`,
+				filePath: `sanctum.${lang}`,
+				language: lang,
+				codeSnapshot,
+				stdin,
+				args,
+			});
+
+			if (job.status === "QUEUED") {
+				const queuedMsg: ExecutionResult = {
+					language: "queue",
+					version: "1.0.0",
+					runId: `queued-${job.runId}`,
+					runNumber: job.runNumber,
+					triggeredBy,
+					triggeredByColor,
+					snapshotHash: job.snapshotHash,
+					statusLabel: "Queued",
+					queuePosition: job.queuePosition,
+					run: {
+						stdout: `⏳ Queued #${job.queuePosition} (FIFO) behind active Forge run...`,
+						stderr: "",
+						code: 0,
+						signal: null,
+						output: "",
+					},
+					timestamp: new Date(),
+					type: ExecutionResultType.INFO,
+				};
+				setOutput((prev) => [...prev, queuedMsg]);
+				socket.emit(CodeServiceMsg.UPDATE_TERM, queuedMsg);
+			}
+		},
+		[editor, queueController, collabSession, roomId, socket],
+	);
+
+	const handleSimulateRoomQueuedRuns = useCallback(() => {
+		handleEnqueueRoomRun([], "", { name: "Athena", color: "#38BDF8" });
+		setTimeout(() => {
+			handleEnqueueRoomRun([], "", { name: "Hermes", color: "#F97316" });
+		}, 40);
+	}, [handleEnqueueRoomRun]);
+
 	return (
 		<main
 			aria-label="Code Editor Workspace"
 			className="dark relative flex pb-5 h-full min-w-[821px] flex-col overflow-hidden bg-[#090B10] text-[#F4EFE6]"
 		>
 			{/* Top Olympian Sanctum Command Bar */}
-			<header className="flex h-11 shrink-0 items-center justify-between border-b border-[#D4AF37]/35 bg-[#0B0D12] px-3 shadow-[0_4px_20px_rgba(0,0,0,0.6)] select-none">
+			<header className="flex min-h-11 flex-wrap shrink-0 items-center justify-between gap-2 border-b border-[#D4AF37]/35 bg-[#0B0D12] px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.6)] select-none">
 				<div className="flex items-center gap-3">
 					<Link
 						href="/"
@@ -353,13 +537,16 @@ export default function Room() {
 				<RemotePointers />
 				<div
 					aria-label="Editor Controls"
-					className="h-9 shrink-0"
+					className="min-h-9 shrink-0"
 					role="toolbar"
 				>
 					{monaco && editor && (
 						<MemoizedToolbar
 							editor={editor}
 							monaco={monaco}
+							onCancelActiveRun={() => queueController?.cancelActive()}
+							onEnqueueRun={handleEnqueueRoomRun}
+							queuedCount={queueSnapshot.queuedJobs.length}
 							roomId={roomId || ""}
 							setOutput={setOutput}
 							setShowLivePreview={setShowLivePreview}
@@ -374,6 +561,14 @@ export default function Room() {
 						/>
 					)}
 				</div>
+				<AwarenessBar
+					peers={awarenessPeers}
+					syncStatus={yjsSyncStatus}
+					onToggleSimulatedPeer={(name, color) => {
+						collabSession?.toggleSimulatedPeer(name, color);
+					}}
+					onSimulateQueuedRuns={handleSimulateRoomQueuedRuns}
+				/>
 				{defaultCode !== null && mdContent !== null ? (
 					<ResizablePanelGroup className="flex-1" direction="horizontal">
 						<ResizablePanel
@@ -419,9 +614,11 @@ export default function Room() {
 									>
 										<ResizablePanel defaultSize={60} minSize={10}>
 											<CodeEditor
+												collabSession={collabSession}
 												cursorPosition={setCursorPosition}
 												defaultCode={defaultCode}
 												editorRef={handleEditorSetup}
+												fileKey={`room:${roomId}`}
 												monacoRef={handleMonacoSetup}
 												setCode={setCode}
 											/>
@@ -472,7 +669,11 @@ export default function Room() {
 									minSize={10}
 									role="region"
 								>
-									<MemoizedTerminal results={output} setResults={setOutput} />
+									<MemoizedTerminal
+										queueSnapshot={queueSnapshot}
+										results={output}
+										setResults={setOutput}
+									/>
 								</ResizablePanel>
 							</ResizablePanelGroup>
 						</ResizablePanel>

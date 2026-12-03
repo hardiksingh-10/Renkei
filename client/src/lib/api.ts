@@ -126,9 +126,18 @@ export interface ExecutionRecord {
 	args: string[];
 	stdout: string;
 	stderr: string;
+	compileOutput?: string;
+	message?: string;
 	exitCode: number;
 	durationMs: number;
 	status: "success" | "error" | "cancelled";
+	judge0Token?: string | null;
+	judge0StatusId?: number;
+	judge0Status?: string;
+	time?: string | null;
+	memory?: number | null;
+	provider?: string;
+	docVersion?: number;
 	createdAt: string;
 }
 
@@ -307,7 +316,7 @@ export const api = {
 			{ method: "DELETE" },
 		),
 
-	// Execution
+	// Execution (Judge0 Engine)
 	executeCode: (
 		projectId: string,
 		body: {
@@ -317,6 +326,8 @@ export const api = {
 			code: string;
 			stdin?: string;
 			args?: string[];
+			triggeredBy?: string;
+			docVersion?: number;
 		},
 	) =>
 		request<{ execution: ExecutionRecord }>(
@@ -332,11 +343,18 @@ export const api = {
 		),
 
 	// Invites & Members
+	getInvitePreview: (token: string) =>
+		request<{
+			projectId: string;
+			projectName: string;
+			role: Role;
+			invitedName: string | null;
+		}>(`/api/invites/${token}`),
 	inviteCollaborator: (
 		projectId: string,
 		body: { emailOrUsername?: string; role?: Role },
 	) =>
-		request<{ invite: ProjectInvite; directAdded: boolean }>(
+		request<{ invite: ProjectInvite; directAdded: boolean; invitedName: string | null }>(
 			`/api/projects/${projectId}/invites`,
 			{
 				method: "POST",
@@ -344,9 +362,12 @@ export const api = {
 			},
 		),
 	acceptInvite: (token: string) =>
-		request<{ project: ProjectRecord }>(`/api/invites/${token}/accept`, {
-			method: "POST",
-		}),
+		request<{ project: ProjectRecord; invitedName: string | null }>(
+			`/api/invites/${token}/accept`,
+			{
+				method: "POST",
+			},
+		),
 	updateMemberRole: (projectId: string, userId: string, role: Role) =>
 		request<{ member: ProjectMember }>(
 			`/api/projects/${projectId}/members/${userId}`,

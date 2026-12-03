@@ -517,12 +517,14 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 					code: string;
 					stdin?: string;
 					args?: string[];
+					triggeredBy?: string;
+					docVersion?: number;
 				}>(res);
 				if (aborted) return;
 				const execution = await executionService.executeProjectCode({
 					projectId,
 					userId,
-					userName: user?.name || "Developer",
+					userName: body.triggeredBy?.trim() || user?.name || "Developer",
 					...body,
 				});
 				if (!aborted) sendJson(res, origin, 200, { execution });
@@ -580,6 +582,17 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
+	app.get("/api/invites/:token", (res, req) => {
+		const origin = req.getHeader("origin");
+		const token = req.getParameter(0) || "";
+		try {
+			const preview = projectService.getInvitePreview(token);
+			sendJson(res, origin, 200, preview);
+		} catch (err) {
+			handleError(res, origin, err);
+		}
+	});
+
 	app.post("/api/invites/:token/accept", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -589,8 +602,8 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 			return;
 		}
 		try {
-			const project = projectService.acceptInvite(token, userId);
-			sendJson(res, origin, 200, { project });
+			const result = projectService.acceptInvite(token, userId);
+			sendJson(res, origin, 200, result);
 		} catch (err) {
 			handleError(res, origin, err);
 		}

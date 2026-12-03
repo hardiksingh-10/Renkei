@@ -21,11 +21,10 @@ export function CulravNavbar() {
 	return (
 		<>
 			<header
-				className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-					scrolled
-						? "h-16 border-b border-[#D4AF37]/30 bg-[#090B10]/95 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
-						: "h-20 border-b border-[#D4AF37]/15 bg-gradient-to-b from-[#090B10]/95 via-[#090B10]/60 to-transparent backdrop-blur-md"
-				}`}
+				className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled
+					? "h-16 border-b border-[#D4AF37]/30 bg-[#090B10]/95 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
+					: "h-20 border-b border-[#D4AF37]/15 bg-gradient-to-b from-[#090B10]/95 via-[#090B10]/60 to-transparent backdrop-blur-md"
+					}`}
 			>
 				<div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 					{/* Left: Brand Emblem + Title */}

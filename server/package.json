@@ -5,8 +5,13 @@
 	"main": "index.js",
 	"scripts": {
 		"dev": "tsx src/index.ts",
+		"hocuspocus": "tsx hocuspocus/server.ts",
 		"start": "node dist/index.js",
-		"build": "tsc"
+		"build": "tsc",
+		"db:generate": "prisma generate",
+		"db:migrate": "prisma migrate dev",
+		"db:seed-json": "tsx prisma/seed-from-json.ts",
+		"db:verify-queries": "tsx src/db/verify-query-minimization.ts"
 	},
 	"keywords": [],
 	"author": "",
@@ -14,14 +19,18 @@
 	"type": "module",
 	"devDependencies": {
 		"@types/simple-peer": "^9.11.9",
+		"prisma": "^6.19.3",
 		"tsc-alias": "^1.8.17",
 		"typescript": "^6.0.3"
 	},
 	"dependencies": {
+		"@hocuspocus/server": "^4.9.0",
+		"@prisma/client": "^6.19.3",
 		"monaco-themes": "^0.4.8",
 		"simple-peer": "^9.11.1",
 		"socket.io": "^4.8.3",
 		"tsx": "^4.22.3",
-		"uWebSockets.js": "github:uNetworking/uWebSockets.js#v20.52.0"
+		"uWebSockets.js": "github:uNetworking/uWebSockets.js#v20.52.0",
+		"yjs": "^13.6.33"
 	}
 }

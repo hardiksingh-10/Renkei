@@ -301,7 +301,7 @@ const LanguageSelection = memo(
 							<CommandGroup heading="All Monaco Languages" className="[&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:text-[#E6DEC8]/60 pt-2">
 								{languages
 									.filter(
-										(lang) =>
+										(lang: Language) =>
 											!OLYMPIAN_CORE_LANGUAGES.some(
 												(c) =>
 													c.id === lang.id ||

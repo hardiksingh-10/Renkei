@@ -25,7 +25,10 @@ export const GITHUB_CLIENT_SECRET = IS_DEV_ENV
 	? process.env.GITHUB_CLIENT_SECRET_DEV
 	: process.env.GITHUB_CLIENT_SECRET_PROD;
 
-export const PISTON_API_URL = process.env.NEXT_PUBLIC_PISTON_API_URL ?? "";
+export const JUDGE0_BASE_URL =
+	process.env.NEXT_PUBLIC_JUDGE0_BASE_URL ??
+	process.env.JUDGE0_BASE_URL ??
+	"";
 
 export const NAME_MAX_LENGTH = 64;
 

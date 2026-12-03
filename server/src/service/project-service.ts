@@ -626,18 +626,53 @@ export function deleteFileOrFolder(
 	return store.data.files.filter((f) => f.projectId === projectId);
 }
 
+export function deriveInvitedDisplayName(raw?: string | null): string | null {
+	if (!raw) return null;
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	if (trimmed.includes("@")) {
+		const prefix = trimmed.split("@")[0]?.replace(/[._-]+/g, " ").trim();
+		return prefix
+			? prefix.replace(/\b\w/g, (ch) => ch.toUpperCase())
+			: trimmed;
+	}
+	return trimmed.replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function getInvitePreview(token: string) {
+	const invite = store.data.invites.find((i) => i.token === token);
+	if (!invite || invite.status === "revoked") {
+		throw new Error("Invite link is invalid or has been revoked.");
+	}
+	const project = store.data.projects.find((p) => p.id === invite.projectId);
+	if (!project) {
+		throw new Error("Project no longer exists.");
+	}
+	return {
+		projectId: project.id,
+		projectName: project.name,
+		role: invite.role,
+		invitedName: deriveInvitedDisplayName(invite.email),
+	};
+}
+
 export function inviteCollaborator(
 	projectId: string,
 	actorUserId: string,
 	input: { emailOrUsername?: string; role?: Role },
-): { invite: ProjectInvite; directAdded: boolean } {
+): { invite: ProjectInvite; directAdded: boolean; invitedName: string | null } {
 	requirePermission(projectId, actorUserId, "manageMembers");
 	const role: Role = input.role || "EDITOR";
-	const identifier = input.emailOrUsername?.trim().toLowerCase() || null;
+	const rawIdentifier = input.emailOrUsername?.trim() || null;
+	const identifier = rawIdentifier?.toLowerCase() || null;
+	const invitedName = deriveInvitedDisplayName(rawIdentifier);
 
 	if (identifier) {
 		const targetUser = store.data.users.find(
-			(u) => u.email === identifier || u.username === identifier,
+			(u) =>
+				u.email.toLowerCase() === identifier ||
+				u.username.toLowerCase() === identifier ||
+				u.name.toLowerCase() === identifier,
 		);
 		if (targetUser) {
 			const existingMember = store.data.memberships.find(
@@ -659,7 +694,7 @@ export function inviteCollaborator(
 				id: `inv-${crypto.randomUUID().slice(0, 8)}`,
 				projectId,
 				token: crypto.randomBytes(12).toString("hex"),
-				email: targetUser.email,
+				email: targetUser.name || targetUser.email,
 				role,
 				createdBy: actorUserId,
 				status: "accepted",
@@ -667,7 +702,7 @@ export function inviteCollaborator(
 			};
 			store.data.invites.push(invite);
 			store.save();
-			return { invite, directAdded: true };
+			return { invite, directAdded: true, invitedName: targetUser.name };
 		}
 	}
 
@@ -675,7 +710,7 @@ export function inviteCollaborator(
 		id: `inv-${crypto.randomUUID().slice(0, 8)}`,
 		projectId,
 		token: crypto.randomBytes(12).toString("hex"),
-		email: identifier,
+		email: rawIdentifier,
 		role,
 		createdBy: actorUserId,
 		status: "pending",
@@ -683,7 +718,7 @@ export function inviteCollaborator(
 	};
 	store.data.invites.push(invite);
 	store.save();
-	return { invite, directAdded: false };
+	return { invite, directAdded: false, invitedName };
 }
 
 export function acceptInvite(token: string, userId: string) {
@@ -711,7 +746,10 @@ export function acceptInvite(token: string, userId: string) {
 	}
 	invite.status = "accepted";
 	store.save();
-	return project;
+	return {
+		project,
+		invitedName: deriveInvitedDisplayName(invite.email),
+	};
 }
 
 export function updateMemberRole(

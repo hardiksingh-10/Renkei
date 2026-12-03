@@ -59,9 +59,31 @@ import { CollaborationDrawer } from "@/components/workspace/collaboration-drawer
 import { DebugPanel } from "@/components/workspace/debug-panel";
 import { EnvPanel } from "@/components/workspace/env-panel";
 import { ExecutionHistoryDrawer } from "@/components/workspace/execution-history-drawer";
+import {
+	type DockTerminalLog,
+	type ExecutionDockTab,
+	ExecutionResultsDock,
+} from "@/components/workspace/execution-results-dock";
 import { FileTree } from "@/components/workspace/file-tree";
 import { GitPanel } from "@/components/workspace/git-panel";
 import { VoiceBar } from "@/components/workspace/voice-bar";
+import { AwarenessBar } from "@/components/collab/awareness-bar";
+import { RunQueueBar } from "@/components/execution/run-queue-bar";
+import {
+	type AwarenessPeerState,
+	SanctumCollabSession,
+	type SyncTransportStatus,
+	pickRealmColor,
+} from "@/lib/collab/yjs-sanctum";
+import {
+	formatJudge0MemoryKb,
+	formatJudge0TimeSeconds,
+	getJudge0StatusBadge,
+} from "@/lib/execution/judge0-ui";
+import {
+	ExecutionQueueController,
+	type RunQueueSnapshot,
+} from "@/lib/execution/run-queue";
 import {
 	api,
 	type DebugState,
@@ -110,6 +132,22 @@ export default function WorkspacePage() {
 	const params = useParams();
 	const projectId = String(params.projectId || "");
 	const { user, token, loading: authLoading, demoLogin } = useAuth();
+	const [guestDisplayName, setGuestDisplayName] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (typeof window === "undefined" || !projectId) return;
+		const urlName = new URLSearchParams(window.location.search).get("guestName");
+		const storedName = window.sessionStorage.getItem(
+			`renkei_guest_name:${projectId}`,
+		);
+		const chosen = urlName?.trim() || storedName?.trim() || null;
+		if (chosen) {
+			window.sessionStorage.setItem(`renkei_guest_name:${projectId}`, chosen);
+			setGuestDisplayName(chosen);
+		}
+	}, [projectId]);
+
+	const effectiveUserName = guestDisplayName || user?.name || "Zeus";
 
 	const [project, setProject] = useState<ProjectRecord | null>(null);
 	const [role, setRole] = useState<Role>("VIEWER");
@@ -146,21 +184,35 @@ export default function WorkspacePage() {
 	// Execution & Terminal
 	const [isRunning, setIsRunning] = useState(false);
 	const [stdinInput, setStdinInput] = useState("");
+	const [executionDockTab, setExecutionDockTab] = useState<ExecutionDockTab>("results");
+	const [selectedExecution, setSelectedExecution] = useState<ExecutionRecord | null>(null);
 	const [terminalCmd, setTerminalCmd] = useState("");
-	const [terminalLogs, setTerminalLogs] = useState<TerminalLog[]>([
+	const [terminalLogs, setTerminalLogs] = useState<DockTerminalLog[]>([
 		{
 			id: "welcome",
 			kind: "info",
-			text: "Renkei Integrated Terminal ready. Type 'help' for commands or click Run Code.",
+			text: "Renkei Judge0 Terminal ready. Type 'help' for commands or click IGNITE.",
 		},
 	]);
 
-	// Real-time collaboration
+	// Real-time collaboration (Yjs + Hocuspocus + Yjs Awareness)
 	const [onlineUsers, setOnlineUsers] = useState<Record<string, string>>({});
 	const [myCustomId, setMyCustomId] = useState<string | null>(null);
+	const [awarenessPeers, setAwarenessPeers] = useState<AwarenessPeerState[]>([]);
+	const [yjsSyncStatus, setYjsSyncStatus] = useState<SyncTransportStatus>("local-crdt");
+	const [queueSnapshot, setQueueSnapshot] = useState<RunQueueSnapshot>({
+		priorityRule: "FIFO",
+		activeJob: null,
+		queuedJobs: [],
+		completedJobs: [],
+		latestCompletedJob: null,
+		driftNotice: null,
+	});
 
 	const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
 	const monacoRef = useRef<Monaco | null>(null);
+	const collabSessionRef = useRef<SanctumCollabSession | null>(null);
+	const queueControllerRef = useRef<ExecutionQueueController | null>(null);
 	const skipRemoteEmitRef = useRef(false);
 	const activeFileIdRef = useRef<string | null>(null);
 	const cursorDecorationsRef = useRef<
@@ -173,10 +225,132 @@ export default function WorkspacePage() {
 		activeFileIdRef.current = activeFileId;
 	}, [activeFileId]);
 
+	// Initialize Yjs + Hocuspocus session and FIFO Execution Queue Controller
+	useEffect(() => {
+		if (!user || !projectId) return;
+
+		const queueCtrl = new ExecutionQueueController(async (job, signal) => {
+			if (signal.aborted) {
+				throw new DOMException("Aborted", "AbortError");
+			}
+			const res = await api.executeCode(projectId, {
+				fileId: job.fileId || null,
+				filePath: job.filePath,
+				language: job.language,
+				code: job.codeSnapshot,
+				stdin: job.stdin,
+				args: job.args,
+				triggeredBy: job.triggeredBy,
+				docVersion: job.docVersion,
+			});
+			const rec = res.execution;
+			const badge = getJudge0StatusBadge({
+				statusId: rec.judge0StatusId,
+				statusDescription: rec.judge0Status,
+				exitCode: rec.exitCode,
+			});
+			setExecutions((prev) => [rec, ...prev]);
+			setSelectedExecution(rec);
+			setExecutionDockTab("results");
+			setTerminalLogs((prev) => [
+				...prev,
+				{
+					id: rec.id,
+					kind: rec.status === "error" ? "error" : "output",
+					header: `Run #${job.runNumber} • ${badge.label} | Triggered by: ${job.triggeredBy} | ${job.filePath} (${rec.language}) • ${formatJudge0TimeSeconds(rec.time, rec.durationMs)} • ${formatJudge0MemoryKb(rec.memory)} • exit ${rec.exitCode}`,
+					text:
+						[rec.compileOutput, rec.stdout, rec.stderr].filter(Boolean).join("\n") ||
+						"(no output)",
+				},
+			]);
+			getSocket().emit(WorkspaceServiceMsg.EXECUTION_ADDED, {
+				projectId,
+				execution: rec,
+			});
+
+			const diagError = rec.compileOutput || rec.stderr;
+			if (rec.status === "error" && diagError) {
+				getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
+					projectId,
+					action: "setError",
+					errorInfo: {
+						message: diagError.split("\n")[0] || badge.label,
+						stack: diagError,
+						line: 1,
+						filePath: rec.filePath,
+						timestamp: rec.createdAt,
+					},
+				});
+			}
+
+			return {
+				stdout: rec.stdout,
+				stderr: rec.stderr,
+				compileOutput: rec.compileOutput,
+				message: rec.message,
+				exitCode: rec.exitCode,
+				durationMs: rec.durationMs,
+				detectedLanguage: rec.language,
+				judge0Token: rec.judge0Token,
+				judge0StatusId: rec.judge0StatusId,
+				judge0Status: badge.label,
+				time: rec.time,
+				memory: rec.memory,
+				provider: rec.provider,
+			};
+		});
+
+		const unsubQueue = queueCtrl.subscribe((snap) => {
+			setQueueSnapshot(snap);
+			setIsRunning(snap.activeJob !== null);
+		});
+		queueControllerRef.current = queueCtrl;
+
+		const session = new SanctumCollabSession({
+			documentName: `workspace:${projectId}`,
+			userName: effectiveUserName,
+			userColor: pickRealmColor(effectiveUserName),
+			token,
+			onPeersChange: (peers) => setAwarenessPeers(peers),
+			onStatusChange: (status) => setYjsSyncStatus(status),
+			onDocMutation: ({ originName, originColor }) => {
+				queueCtrl.notifyCodeEdited(originName, originColor);
+			},
+		});
+		collabSessionRef.current = session;
+
+		return () => {
+			unsubQueue();
+			session.destroy();
+			collabSessionRef.current = null;
+			queueControllerRef.current = null;
+		};
+	}, [user, projectId, token, effectiveUserName]);
+
 	const activeFile = useMemo(
 		() => files.find((f) => f.id === activeFileId && f.type === "file") ?? null,
 		[files, activeFileId],
 	);
+
+	// Rebind Monaco model to Yjs Y.Text cleanly whenever activeFile or editor mounts
+	useEffect(() => {
+		const session = collabSessionRef.current;
+		const editor = editorRef.current;
+		const monacoInst = monacoRef.current;
+		if (!session || !editor || !monacoInst || !activeFile) return;
+
+		void session.bindEditor({
+			fileKey: activeFile.id,
+			fileName: activeFile.name,
+			editor,
+			monacoInstance: monacoInst,
+			initialContent: activeFile.content,
+		});
+
+		return () => {
+			session.unbindEditor();
+		};
+	}, [activeFile?.id]);
 
 	const canEdit = role === "OWNER" || role === "EDITOR";
 	const canExecute = role === "OWNER" || role === "EDITOR" || role === "EXECUTOR";
@@ -221,7 +395,11 @@ export default function WorkspacePage() {
 		const socket = getSocket();
 
 		const joinWorkspace = () => {
-			socket.emit(WorkspaceServiceMsg.JOIN_PROJECT, { projectId, token });
+			socket.emit(WorkspaceServiceMsg.JOIN_PROJECT, {
+				projectId,
+				token,
+				displayName: effectiveUserName,
+			});
 		};
 
 		if (socket.connected) {
@@ -280,13 +458,18 @@ export default function WorkspacePage() {
 			WorkspaceServiceMsg.FILE_CURSOR,
 			({
 				customId,
+				userName,
 				fileId,
 				cursor,
 			}: {
 				customId: string;
+				userName?: string;
 				fileId: string;
 				cursor: Cursor;
 			}) => {
+				if (userName) {
+					userMap.add(customId, userName);
+				}
 				// Follow Mode: jump to followed user's file and line
 				if (storage.getFollowUserId() === customId) {
 					if (fileId !== activeFileIdRef.current) {
@@ -307,7 +490,7 @@ export default function WorkspacePage() {
 				}
 				const editor = editorRef.current;
 				const monacoInst = monacoRef.current;
-				const name = userMap.get(customId) || "Collaborator";
+				const name = userName || userMap.get(customId) || "Member";
 				const { backgroundColor, color } = userMap.getColors(customId);
 
 				cursorDecorationsRef.current[customId]?.clear();
@@ -383,14 +566,22 @@ export default function WorkspacePage() {
 
 		socket.on(WorkspaceServiceMsg.EXECUTION_ADDED, (exec: unknown) => {
 			const rec = exec as ExecutionRecord;
+			const badge = getJudge0StatusBadge({
+				statusId: rec.judge0StatusId,
+				statusDescription: rec.judge0Status,
+				exitCode: rec.exitCode,
+			});
 			setExecutions((prev) => [rec, ...prev]);
+			setSelectedExecution(rec);
 			setTerminalLogs((prev) => [
 				...prev,
 				{
 					id: rec.id,
 					kind: rec.status === "error" ? "error" : "output",
-					header: `[${rec.userName}] ${rec.filePath} (${rec.language}) • ${rec.durationMs}ms • exit ${rec.exitCode}`,
-					text: [rec.stdout, rec.stderr].filter(Boolean).join("\n") || "(no output)",
+					header: `[${rec.userName}] ${badge.label} | ${rec.filePath} (${rec.language}) • ${formatJudge0TimeSeconds(rec.time, rec.durationMs)} • ${formatJudge0MemoryKb(rec.memory)} • exit ${rec.exitCode}`,
+					text:
+						[rec.compileOutput, rec.stdout, rec.stderr].filter(Boolean).join("\n") ||
+						"(no output)",
 				},
 			]);
 		});
@@ -418,7 +609,7 @@ export default function WorkspacePage() {
 			socket.off(WorkspaceServiceMsg.MEMBERS_UPDATED);
 			socket.off(WorkspaceServiceMsg.PERMISSION_DENIED);
 		};
-	}, [user, token, projectId, loadWorkspace]);
+	}, [user, token, projectId, loadWorkspace, effectiveUserName]);
 
 	// Render Breakpoints in Monaco Gutter
 	useEffect(() => {
@@ -490,17 +681,20 @@ export default function WorkspacePage() {
 		return () => window.removeEventListener("keydown", onKey);
 	}, [handleSaveFile]);
 
-	const handleRunCode = async (override?: {
+	const handleRunCode = (override?: {
 		code: string;
 		language: string;
 		filePath: string;
 		stdin?: string;
+		triggeredBy?: string;
+		triggeredByColor?: string;
 	}) => {
 		if (!canExecute) {
 			toast.error("Your role does not have permission to execute code.");
 			return;
 		}
-		const targetCode = override?.code ?? activeFile?.content ?? "";
+		const liveContent = editorRef.current?.getValue();
+		const targetCode = override?.code ?? liveContent ?? activeFile?.content ?? "";
 		const targetLang = override?.language ?? activeFile?.language ?? "javascript";
 		const targetPath = override?.filePath ?? activeFile?.path ?? "scratch";
 		if (!targetCode.trim()) {
@@ -508,50 +702,59 @@ export default function WorkspacePage() {
 			return;
 		}
 
-		setIsRunning(true);
-		try {
-			const res = await api.executeCode(projectId, {
-				fileId: activeFile?.id ?? null,
-				filePath: targetPath,
-				language: targetLang,
-				code: targetCode,
-				stdin: override?.stdin ?? stdinInput,
-			});
-			const rec = res.execution;
-			setExecutions((prev) => [rec, ...prev]);
+		const queueCtrl = queueControllerRef.current;
+		if (!queueCtrl) return;
+
+		const triggerName = override?.triggeredBy ?? effectiveUserName;
+		const triggerColor = override?.triggeredByColor ?? pickRealmColor(triggerName);
+
+		const job = queueCtrl.enqueueRun({
+			triggeredBy: triggerName,
+			triggeredByColor: triggerColor,
+			docVersion: collabSessionRef.current?.getVersion() ?? 1,
+			fileId: activeFile?.id ?? "scratch",
+			filePath: targetPath,
+			language: targetLang,
+			codeSnapshot: targetCode,
+			stdin: override?.stdin ?? stdinInput,
+		});
+
+		if (job.status === "QUEUED") {
+			toast.info(`Run #${job.runNumber} (${triggerName}) entered FIFO Queue #${job.queuePosition}`);
 			setTerminalLogs((prev) => [
 				...prev,
 				{
-					id: rec.id,
-					kind: rec.status === "error" ? "error" : "output",
-					header: `[${rec.userName}] ${rec.filePath} (${rec.language}) • ${rec.durationMs}ms • exit ${rec.exitCode}`,
-					text: [rec.stdout, rec.stderr].filter(Boolean).join("\n") || "(no output)",
+					id: `queued-${job.runId}`,
+					kind: "info",
+					header: `Run #${job.runNumber} • Queued #${job.queuePosition} (FIFO) | Triggered by: ${triggerName} | #${job.snapshotHash}`,
+					text: `Forge busy — waiting behind active run before executing ${targetPath}...`,
 				},
 			]);
-			getSocket().emit(WorkspaceServiceMsg.EXECUTION_ADDED, {
-				projectId,
-				execution: rec,
-			});
-
-			// Sync runtime error to collaborative debugger if failed
-			if (rec.status === "error" && rec.stderr) {
-				getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
-					projectId,
-					action: "setError",
-					errorInfo: {
-						message: rec.stderr.split("\n")[0] || "Runtime Error",
-						stack: rec.stderr,
-						line: 1,
-						filePath: rec.filePath,
-						timestamp: rec.createdAt,
-					},
-				});
-			}
-		} catch (err) {
-			toast.error(err instanceof Error ? err.message : "Execution failed");
-		} finally {
-			setIsRunning(false);
 		}
+	};
+
+	const handleSimulateConcurrentRuns = () => {
+		const targetCode = editorRef.current?.getValue() || activeFile?.content || 'print("Olympus Concurrent Run")';
+		const targetPath = activeFile?.path || "main.py";
+		const targetLang = activeFile?.language || "python";
+
+		handleRunCode({
+			code: targetCode,
+			language: targetLang,
+			filePath: targetPath,
+			triggeredBy: "Athena",
+			triggeredByColor: "#38BDF8",
+		});
+
+		setTimeout(() => {
+			handleRunCode({
+				code: `${targetCode}\n`,
+				language: targetLang,
+				filePath: targetPath,
+				triggeredBy: "Hermes",
+				triggeredByColor: "#F97316",
+			});
+		}, 40);
 	};
 
 	const handleTerminalCommand = (e: React.FormEvent) => {
@@ -732,7 +935,7 @@ export default function WorkspacePage() {
 	}
 
 	return (
-		<div className="dark flex h-screen flex-col overflow-hidden bg-[#030714] text-slate-100">
+		<div className="dark flex h-screen flex-col overflow-hidden bg-[#090B10] text-[#F4EFE6]">
 			{/* Breakpoint glyph styling */}
 			<style>{`
 				.renkei-breakpoint-glyph {
@@ -748,109 +951,75 @@ export default function WorkspacePage() {
 				}
 			`}</style>
 
-			{/* Top Native-Style Browser Tab Bar */}
-			<div className="flex h-9 shrink-0 items-center justify-between border-b border-[#D4AF37] bg-[#0E1118] px-3 select-none">
-				<div className="flex items-center">
-					{/* Active Tab identical to user screenshot */}
-					<div className="flex items-center gap-2.5 rounded-t-lg border-t-2 border-x-2 border-[#D4AF37] bg-[#0B0D12] px-3.5 py-1.5 shadow-[0_-2px_10px_rgba(212,175,55,0.2)]">
-						<OlympusEmblem size={20} className="shrink-0" />
-						<div className="flex flex-col items-start leading-none">
-							<div className="flex items-center gap-1.5">
-								<span className="font-['Cinzel',serif] text-xs font-black tracking-wider text-[#F0CE68]">
-									RENKEI
-								</span>
-								<span className="text-[10px] text-[#D4AF37] font-serif">—</span>
-								<span className="font-['Cinzel',serif] text-[10.5px] font-bold tracking-widest text-[#F4EFE6] uppercase">
-									THE UNITY OF OLYMPUS
-								</span>
-							</div>
-							<span className="mt-0.5 font-mono text-[9px] tracking-tight text-[#38BDF8]">
-								Active Sanctum • Node Alpha
-							</span>
-						</div>
-						<span className="ml-3 inline-block size-2 rounded-full bg-[#EAB308] shadow-[0_0_8px_#F0CE68]" />
-					</div>
-
-					{/* Inactive Tab 1 */}
+			{/* Top Sanctum Command Bar (Clean Obsidian & Gold, Zero Fake Browser Chrome, Zero Clipping) */}
+			<header className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/30 bg-[#0B0D12] px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+				<div className="flex flex-wrap items-center gap-2.5 min-w-0">
 					<Link
 						href="/dashboard"
-						className="ml-1 hidden sm:flex items-center gap-1.5 rounded-t-lg border-t-2 border-x-2 border-transparent px-3 py-1.5 text-[11px] text-[#E6DEC8]/50 hover:bg-[#121620] hover:text-[#E6DEC8] transition"
-					>
-						<span className="font-['Cinzel',serif]">Avishkar Fest</span>
-					</Link>
-
-					{/* Inactive Tab 2 */}
-					<div className="ml-1 hidden md:flex items-center gap-1.5 rounded-t-lg border-t-2 border-x-2 border-transparent px-3 py-1.5 text-[11px] text-[#E6DEC8]/50">
-						<span className="font-['Cinzel',serif]">Electromania ✦</span>
-					</div>
-				</div>
-
-				{/* Right window beads / breadcrumb */}
-				<div className="flex items-center gap-3">
-					<span className="hidden font-mono text-[10px] text-[#D4AF37]/70 lg:inline">
-						✦ ECHOES OF OLYMPUS • CLOUD IDE ✦
-					</span>
-					<div className="flex items-center gap-1.5">
-						<div className="h-2 w-2 rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/40 shadow-[0_0_6px_#D4AF37]" />
-						<div className="h-2 w-2 rounded-full border border-[#38BDF8]/60 bg-[#38BDF8]/40 shadow-[0_0_6px_#38BDF8]" />
-						<div className="h-2 w-2 rounded-full border border-[#F97316]/60 bg-[#F97316]/40 shadow-[0_0_6px_#F97316]" />
-					</div>
-				</div>
-			</div>
-
-			{/* Top Sanctum Command Bar */}
-			<header className="flex h-12 shrink-0 items-center justify-between border-b border-[#D4AF37]/30 bg-[#0B0D12] px-3 shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
-				<div className="flex items-center gap-2.5">
-					<Link
-						href="/dashboard"
-						className="rounded-md p-1.5 text-[#E6DEC8]/70 hover:bg-[#121620] hover:text-[#F0CE68] border border-transparent hover:border-[#D4AF37]/30 transition"
+						className="rounded-md p-1.5 text-[#E6DEC8]/70 hover:bg-[#121620] hover:text-[#F0CE68] border border-transparent hover:border-[#D4AF37]/30 transition shrink-0"
 						title="Return to Olympian Dashboard"
 					>
 						<ArrowLeft className="size-4" />
 					</Link>
-					<div className="flex items-center gap-2">
-						<OlympusEmblem size={22} />
-						<div className="flex items-center gap-1.5 leading-none">
-							<span className="font-['Cinzel',serif] text-xs font-bold tracking-wider text-[#F0CE68]">
+					<div className="flex items-center gap-2 min-w-0">
+						<OlympusEmblem size={22} className="shrink-0" />
+						<div className="flex items-center gap-1.5 leading-none min-w-0">
+							<span className="font-['Cinzel',serif] text-xs font-bold tracking-wider text-[#F0CE68] whitespace-nowrap">
 								RENKEI
 							</span>
 							<span className="text-[10px] text-[#D4AF37]/60">•</span>
-							<span className="font-semibold text-[#F4EFE6] text-xs max-w-[140px] truncate sm:max-w-none">
+							<span className="font-semibold text-[#F4EFE6] text-xs max-w-[140px] truncate sm:max-w-[220px]">
 								{project.name}
 							</span>
 						</div>
-						<span className="rounded border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2 py-0.5 font-['Cinzel',serif] text-[9.5px] font-bold tracking-wider text-[#F0CE68]">
+						<span className="shrink-0 rounded border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2 py-0.5 font-['Cinzel',serif] text-[9.5px] font-bold tracking-wider text-[#F0CE68] whitespace-nowrap">
 							{role === "OWNER" ? "✦ ZEUS" : role === "EDITOR" ? "⚒ FORGE" : "👁 ORACLE"}
 						</span>
 					</div>
 				</div>
 
 				{/* Center Sanctum Execution Controls */}
-				<div className="flex items-center gap-2">
-					<Input
-						placeholder="stdin..."
-						value={stdinInput}
-						onChange={(e) => setStdinInput(e.target.value)}
-						className="hidden h-7 w-28 border-[#D4AF37]/30 bg-[#121620] font-mono text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/40 focus-visible:ring-[#D4AF37]/50 lg:block"
-					/>
+				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						size="sm"
-						disabled={isRunning || !canExecute}
-						onClick={() => void handleRunCode()}
-						className={`h-7 px-3 text-xs font-bold font-['Cinzel',serif] tracking-wider transition-all duration-300 ${isRunning
-							? "bg-[#F97316] text-[#0B0D12] animate-pulse"
-							: "bg-gradient-to-r from-[#D4AF37] via-[#F0CE68] to-[#F97316] text-[#0B0D12] shadow-[0_0_15px_rgba(212,175,55,0.4)] hover:brightness-110"
-							}`}
-						title="Ignite & Execute Code"
+						variant={executionDockTab === "stdin" ? "default" : "outline"}
+						onClick={() =>
+							setExecutionDockTab((t) => (t === "stdin" ? "results" : "stdin"))
+						}
+						className={`h-7 px-2.5 text-xs font-mono whitespace-nowrap ${
+							executionDockTab === "stdin"
+								? "bg-[#D4AF37] text-[#0B0D12] font-bold"
+								: "border-[#D4AF37]/30 bg-[#121620] text-[#E6DEC8] hover:text-[#F0CE68]"
+						}`}
+						title="Configure Judge0 stdin Input"
+					>
+						stdin{stdinInput.length > 0 ? " •" : ""}
+					</Button>
+					<Button
+						size="sm"
+						disabled={!canExecute}
+						onClick={() => handleRunCode()}
+						className={`h-7 px-3 text-xs font-bold font-['Cinzel',serif] tracking-wider transition-all duration-300 whitespace-nowrap ${
+							isRunning
+								? "animate-pulse bg-[#F97316] text-[#0B0D12] hover:brightness-110"
+								: "bg-gradient-to-r from-[#D4AF37] via-[#F0CE68] to-[#F97316] text-[#0B0D12] shadow-[0_0_15px_rgba(212,175,55,0.4)] hover:brightness-110"
+						}`}
+						title={
+							isRunning
+								? "Judge0 Compiling & Running — Click to Queue next Run (FIFO)"
+								: "Ignite & Execute with Judge0"
+						}
 					>
 						<Flame className="mr-1 size-3.5 fill-current" />
-						{isRunning ? "IGNITING..." : "IGNITE"}
+						{isRunning
+							? `COMPILING & RUNNING${queueSnapshot.queuedJobs.length > 0 ? ` (+${queueSnapshot.queuedJobs.length} QUEUED)` : ""}`
+							: "IGNITE"}
 					</Button>
 					<Button
 						size="sm"
 						variant="outline"
 						onClick={() => void fetchSmartSuggestions()}
-						className="hidden h-7 border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2.5 text-xs text-[#A78BFA] hover:bg-[#A78BFA]/20 sm:flex"
+						className="hidden h-7 border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2.5 text-xs text-[#A78BFA] hover:bg-[#A78BFA]/20 sm:flex whitespace-nowrap"
 					>
 						<Sparkles className="mr-1 size-3.5" />
 						Oracle
@@ -858,7 +1027,7 @@ export default function WorkspacePage() {
 				</div>
 
 				{/* Right Sanctum Collaboration & Voice Controls */}
-				<div className="flex items-center gap-1.5 shrink-0">
+				<div className="flex flex-wrap items-center gap-1.5 shrink-0">
 					<VoiceBar users={onlineUsers} myCustomId={myCustomId} />
 
 					<Button
@@ -953,6 +1122,16 @@ export default function WorkspacePage() {
 					</Button>
 				</div>
 			</header>
+
+			{/* Yjs Awareness Collaborator Presence Bar */}
+			<AwarenessBar
+				peers={awarenessPeers}
+				syncStatus={yjsSyncStatus}
+				onToggleSimulatedPeer={(name, color) => {
+					collabSessionRef.current?.toggleSimulatedPeer(name, color);
+				}}
+				onSimulateQueuedRuns={handleSimulateConcurrentRuns}
+			/>
 
 			{/* Main IDE Body */}
 			<div className="flex flex-1 overflow-hidden">
@@ -1234,6 +1413,16 @@ export default function WorkspacePage() {
 														editorRef.current = editor;
 														monacoRef.current = monacoInst;
 
+														if (collabSessionRef.current && activeFile) {
+															void collabSessionRef.current.bindEditor({
+																fileKey: activeFile.id,
+																fileName: activeFile.name,
+																editor,
+																monacoInstance: monacoInst,
+																initialContent: activeFile.content,
+															});
+														}
+
 														// Breakpoint gutter click
 														editor.onMouseDown((e) => {
 															if (
@@ -1353,69 +1542,61 @@ export default function WorkspacePage() {
 
 							<ResizableHandle className="bg-[#D4AF37]/25 hover:bg-[#D4AF37]/60" />
 
-							{/* Integrated Olympian Terminal */}
+							{/* Integrated Judge0 EXECUTION ➔ RESULTS Dock */}
 							<ResizablePanel
-								defaultSize={30}
+								defaultSize={32}
 								minSize={15}
 								className="flex flex-col bg-[#0B0D12]"
 							>
-								<div className="flex h-8 shrink-0 items-center justify-between border-b border-[#D4AF37]/20 bg-[#121620] px-3">
-									<span className="flex items-center gap-1.5 font-['Cinzel',serif] text-[11px] font-bold tracking-wider text-[#F0CE68] uppercase">
-										<TerminalIcon className="size-3.5 text-[#D4AF37]" />
-										Olympian Terminal ✦
-									</span>
-									<div className="flex items-center gap-3 text-[11px] text-[#E6DEC8]/60">
-										<span className="font-mono">
-											Ln {cursorPos.line}, Col {cursorPos.column}
-										</span>
-										<Button
-											size="sm"
-											variant="ghost"
-											className="h-5 px-2 text-[11px] font-mono text-[#D4AF37] hover:bg-[#D4AF37]/10 hover:text-[#F0CE68]"
-											onClick={() => setTerminalLogs([])}
-										>
-											Clear
-										</Button>
-									</div>
-								</div>
-
-								<div className="flex-1 space-y-2 overflow-y-auto p-3 font-mono text-xs">
-									{terminalLogs.map((log) => (
-										<div key={log.id} className="whitespace-pre-wrap">
-											{log.header && (
-												<div className="text-[11px] text-[#38BDF8]">
-													{log.header}
-												</div>
-											)}
-											<div
-												className={
-													log.kind === "error"
-														? "text-[#F87171]"
-														: log.kind === "command"
-															? "text-[#F0CE68]"
-															: log.kind === "info"
-																? "text-[#E6DEC8]/60"
-																: "text-[#F4EFE6]"
-												}
-											>
-												{log.text}
-											</div>
-										</div>
-									))}
-								</div>
-
-								<form
-									onSubmit={handleTerminalCommand}
-									className="flex items-center gap-2 border-t border-[#D4AF37]/20 bg-[#121620]/60 px-3 py-1.5 font-mono text-xs"
-								>
-									<span className="font-bold text-[#D4AF37]">✦ olympus@renkei ~ $</span>
-									<input
-										value={terminalCmd}
-										onChange={(e) => setTerminalCmd(e.target.value)}
-										placeholder="Type command (help, ls, run, env, git status, clear)..."
-										className="flex-1 bg-transparent text-[#F4EFE6] outline-none placeholder:text-[#E6DEC8]/30"
-									/>
-								</form>
+								<ExecutionResultsDock
+									activeTab={executionDockTab}
+									onTabChange={setExecutionDockTab}
+									queueSnapshot={queueSnapshot}
+									selectedExecution={selectedExecution}
+									executions={executions}
+									terminalLogs={terminalLogs}
+									terminalCmd={terminalCmd}
+									onTerminalCmdChange={setTerminalCmd}
+									onTerminalSubmit={handleTerminalCommand}
+									stdinInput={stdinInput}
+									onStdinChange={setStdinInput}
+									cursorPos={cursorPos}
+									canExecute={canExecute}
+									onClearAll={() => {
+										setTerminalLogs([]);
+										setSelectedExecution(null);
+										queueControllerRef.current?.clearCompleted();
+									}}
+									onSelectExecution={(exec, runNumber) => {
+										const badge = getJudge0StatusBadge({
+											statusId: exec.judge0StatusId,
+											statusDescription: exec.judge0Status,
+											exitCode: exec.exitCode,
+										});
+										setSelectedExecution(exec);
+										setExecutionDockTab("results");
+										setTerminalLogs((prev) => [
+											...prev,
+											{
+												id: `inspect-${exec.id}-${Date.now()}`,
+												kind: exec.status === "error" ? "error" : "output",
+												header: `Run #${runNumber} • History (${badge.label}) | Triggered by: ${exec.userName} | ${exec.filePath} (${exec.language}) • ${formatJudge0TimeSeconds(exec.time, exec.durationMs)} • ${formatJudge0MemoryKb(exec.memory)} • exit ${exec.exitCode}`,
+												text:
+													[exec.compileOutput, exec.stdout, exec.stderr]
+														.filter(Boolean)
+														.join("\n") || "(no output)",
+											},
+										]);
+									}}
+									onRerunExecution={(exec) => {
+										void handleRunCode({
+											code: exec.code,
+											language: exec.language,
+											filePath: exec.filePath,
+											stdin: exec.stdin,
+										});
+									}}
+								/>
 							</ResizablePanel>
 						</ResizablePanelGroup>
 					</ResizablePanel>
@@ -1450,14 +1631,24 @@ export default function WorkspacePage() {
 				onOpenChange={setShowHistoryDrawer}
 				executions={executions}
 				canExecute={canExecute}
-				onInspectExecution={(exec) => {
+				onInspectExecution={(exec, runNumber) => {
+					const badge = getJudge0StatusBadge({
+						statusId: exec.judge0StatusId,
+						statusDescription: exec.judge0Status,
+						exitCode: exec.exitCode,
+					});
+					setSelectedExecution(exec);
+					setExecutionDockTab("results");
 					setTerminalLogs((prev) => [
 						...prev,
 						{
 							id: `inspect-${exec.id}-${Date.now()}`,
 							kind: exec.status === "error" ? "error" : "output",
-							header: `[History] ${exec.filePath} (${exec.language}) • ${exec.durationMs}ms • exit ${exec.exitCode}`,
-							text: [exec.stdout, exec.stderr].filter(Boolean).join("\n") || "(no output)",
+							header: `Run #${runNumber} • History (${badge.label}) | Triggered by: ${exec.userName} | ${exec.filePath} (${exec.language}) • ${formatJudge0TimeSeconds(exec.time, exec.durationMs)} • ${formatJudge0MemoryKb(exec.memory)} • exit ${exec.exitCode}`,
+							text:
+								[exec.compileOutput, exec.stdout, exec.stderr]
+									.filter(Boolean)
+									.join("\n") || "(no output)",
 						},
 					]);
 				}}

@@ -53,6 +53,7 @@ export interface ClientToServerEvents {
   [WorkspaceServiceMsg.JOIN_PROJECT]: (data: {
     projectId: string;
     token: string;
+    displayName?: string;
   }) => void;
   [WorkspaceServiceMsg.FILE_TREE_UPDATED]: (projectId: string) => void;
   [WorkspaceServiceMsg.FILE_EDIT]: (data: {
@@ -144,6 +145,7 @@ export interface ServerToClientEvents {
   }) => void;
   [WorkspaceServiceMsg.FILE_CURSOR]: (data: {
     customId: string;
+    userName?: string;
     fileId: string;
     cursor: Cursor;
   }) => void;

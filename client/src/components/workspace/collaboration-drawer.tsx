@@ -58,15 +58,22 @@ export function CollaborationDrawer({
 				emailOrUsername: identifier || undefined,
 				role: inviteRole,
 			});
-			const link = `${window.location.origin}/invite/${res.invite.token}`;
+			const rawName = res.invitedName || identifier.trim();
+			const link = rawName
+				? `${window.location.origin}/invite/${res.invite.token}?as=${encodeURIComponent(rawName)}`
+				: `${window.location.origin}/invite/${res.invite.token}`;
 			setLastInviteLink(link);
 			setIdentifier("");
 			onMembersChanged();
 			if (res.directAdded) {
-				toast.success("Collaborator added to workspace!");
+				toast.success(`${rawName || "Collaborator"} added to workspace!`);
 			} else {
 				await navigator.clipboard.writeText(link).catch(() => {});
-				toast.success("Invite link created and copied to clipboard!");
+				toast.success(
+					rawName
+						? `Invite link for "${rawName}" created and copied!`
+						: "Invite link created and copied to clipboard!",
+				);
 			}
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Failed to invite");
@@ -152,7 +159,7 @@ export function CollaborationDrawer({
 						</div>
 						<div className="flex gap-2">
 							<Input
-								placeholder="Email / username (or leave blank for public link)"
+								placeholder="Invitee name, username, or email (e.g. Prakhar)"
 								value={identifier}
 								onChange={(e) => setIdentifier(e.target.value)}
 								className="border-[#D4AF37]/30 bg-[#121620] text-xs text-[#F4EFE6] placeholder:text-[#E6DEC8]/40 focus:border-[#D4AF37]"

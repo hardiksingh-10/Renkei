@@ -65,12 +65,13 @@ const AboutPopover = () => (
 						Powered by{" "}
 						<a
 							className="transition-all! font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
-							href="https://github.com/engineer-man/piston"
+							href="https://judge0.com"
 							rel="noopener noreferrer"
 							target="_blank"
 						>
-							Piston
-						</a>
+							Judge0
+						</a>{" "}
+						(Base64 + Token Polling)
 					</p>
 				</div>
 			</div>

@@ -1,0 +1,297 @@
+// Renkei — PostgreSQL Relational Schema with Optimistic Concurrency & Query-Minimizing Indexes
+// Migrated from legacy JSON file persistence (`server/data/renkei-db.json`)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  EDITOR
+  EXECUTOR
+  VIEWER
+}
+
+enum FileNodeType {
+  FILE
+  FOLDER
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
+enum ExecutionStatus {
+  SUCCESS
+  ERROR
+  CANCELLED
+}
+
+enum KeybindingMode {
+  STANDARD
+  VIM
+}
+
+enum GitFileStatus {
+  ADDED
+  MODIFIED
+  DELETED
+}
+
+enum SessionEventType {
+  ROOM_JOIN
+  ROOM_LEAVE
+  FILE_SAVE
+  EXECUTION
+  ROLE_CHANGE
+  GIT_COMMIT
+}
+
+model User {
+  id           String         @id
+  name         String
+  email        String         @unique
+  username     String         @unique
+  passwordHash String
+  avatar       String
+  theme        String         @default("olympus-dark")
+  fontSize     Int            @default(14)
+  tabSize      Int            @default(2)
+  keybindings  KeybindingMode @default(STANDARD)
+  /// Unstructured UI/client preferences metadata only
+  preferencesMeta Json?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  ownedWorkspaces Workspace[]           @relation("WorkspaceOwner")
+  memberships     WorkspaceMembership[]
+  invitesCreated  WorkspaceInvite[]     @relation("InviteCreator")
+  updatedFiles    FileNode[]            @relation("FileLastEditor")
+  executions      ExecutionRun[]
+  sessionEvents   SessionEvent[]
+
+  @@index([createdAt])
+}
+
+model Workspace {
+  id              String   @id
+  name            String
+  description     String   @default("")
+  ownerId         String
+  roomCode        String   @unique
+  defaultLanguage String   @default("typescript")
+  /// Collaborative Markdown Notepad persisted via write-behind buffer
+  sharedNote      String   @default("") @db.Text
+  /// Dynamic runtime version map (e.g. { node: "20.x", python: "3.12" })
+  runtimeVersions Json     @default("{}")
+  packageManager  String   @default("npm")
+  /// Dynamic dependency manifest (e.g. { typescript: "^5.7.0" })
+  dependencies    Json     @default("{}")
+  gitInitialized  Boolean  @default(false)
+  gitBranch       String   @default("main")
+  gitBranches     String[] @default(["main"])
+  gitStagedFiles  String[] @default([])
+  githubRepo      String?
+  /// Optimistic concurrency control version for workspace config & note updates
+  version         Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  owner         User                  @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships   WorkspaceMembership[]
+  invites       WorkspaceInvite[]
+  files         FileNode[]
+  envVars       ProjectEnvVar[]
+  gitCommits    GitCommitRecord[]
+  executions    ExecutionRun[]
+  debugState    DebugStateRecord?
+  sessionEvents SessionEvent[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([updatedAt(sort: Desc)])
+}
+
+model WorkspaceMembership {
+  id          String   @id
+  workspaceId String
+  userId      String
+  role        Role     @default(VIEWER)
+  invitedBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Covers RBAC point checks: `WHERE workspaceId = ? AND userId = ?`
+  @@unique([workspaceId, userId])
+  /// Covers dashboard queries: `WHERE userId = ?`
+  @@index([userId, workspaceId])
+}
+
+model WorkspaceInvite {
+  id          String       @id
+  workspaceId String
+  token       String       @unique
+  email       String?
+  role        Role         @default(EDITOR)
+  createdBy   String
+  status      InviteStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creator   User      @relation("InviteCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+}
+
+model FileNode {
+  id          String       @id
+  workspaceId String
+  parentId    String?
+  path        String
+  name        String
+  type        FileNodeType
+  content     String       @default("") @db.Text
+  language    String       @default("plaintext")
+  /// Optimistic concurrency control incremented on batched write-behind flushes
+  version     Int          @default(1)
+  updatedById String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent    FileNode?  @relation("FileHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children  FileNode[] @relation("FileHierarchy")
+  updatedBy User?      @relation("FileLastEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, path])
+  /// Covering order index for sorted file tree queries
+  @@index([workspaceId, type, path])
+  @@index([parentId])
+}
+
+/// Persisted snapshot for Instant Sanctum (`/room/[roomId]`) collaborative rooms
+model InstantRoom {
+  id          String    @id
+  roomCode    String    @unique
+  code        String    @default("") @db.Text
+  language    String    @default("python")
+  sharedNote  String    @default("") @db.Text
+  version     Int       @default(1)
+  activePeers Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  expiresAt   DateTime?
+
+  @@index([expiresAt])
+}
+
+model ProjectEnvVar {
+  id          String   @id
+  workspaceId String
+  key         String
+  value       String   @db.Text
+  isSecret    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, isSecret])
+}
+
+model GitCommitRecord {
+  id          String   @id
+  workspaceId String
+  hash        String
+  message     String
+  authorName  String
+  authorEmail String
+  branch      String
+  committedAt DateTime @default(now())
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  files     GitCommitFile[]
+
+  @@unique([workspaceId, hash])
+  @@index([workspaceId, branch, committedAt(sort: Desc)])
+}
+
+model GitCommitFile {
+  id          String        @id
+  commitId    String
+  path        String
+  status      GitFileStatus
+  content     String        @default("") @db.Text
+  prevContent String        @default("") @db.Text
+
+  commit GitCommitRecord @relation(fields: [commitId], references: [id], onDelete: Cascade)
+
+  @@index([commitId])
+}
+
+model ExecutionRun {
+  id          String          @id
+  workspaceId String
+  userId      String
+  userName    String
+  fileId      String?
+  filePath    String
+  language    String
+  code        String          @db.Text
+  stdin       String          @default("") @db.Text
+  args        String[]        @default([])
+  stdout      String          @default("") @db.Text
+  stderr      String          @default("") @db.Text
+  exitCode    Int
+  durationMs  Int
+  status      ExecutionStatus
+  createdAt   DateTime        @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Supports cursor-based pagination on execution history
+  @@index([workspaceId, createdAt(sort: Desc), id])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model DebugStateRecord {
+  workspaceId      String   @id
+  /// { [filePath: string]: number[] }
+  breakpoints      Json     @default("{}")
+  /// WatchExpression[]
+  watchExpressions Json     @default("[]")
+  /// DebugErrorInfo | null
+  activeError      Json?
+  version          Int      @default(1)
+  updatedAt        DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model SessionEvent {
+  id          String           @id
+  workspaceId String
+  userId      String?
+  eventType   SessionEventType
+  summary     String
+  metadata    Json?
+  createdAt   DateTime         @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt(sort: Desc), id])
+}
+

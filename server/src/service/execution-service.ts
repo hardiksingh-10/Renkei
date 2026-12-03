@@ -3,12 +3,11 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { promisify } from "node:util";
 import vm from "node:vm";
 
-const execFileAsync = promisify(execFile);
 import { store } from "../db/store.js";
 import type { ExecutionRecord } from "../db/types.js";
+import { executeWithJudge0 } from "./judge0-service.js";
 import { requirePermission } from "./rbac-service.js";
 
 interface ExecuteParams {
@@ -21,12 +20,53 @@ interface ExecuteParams {
 	code: string;
 	stdin?: string;
 	args?: string[];
+	docVersion?: number;
 }
 
 export interface RunnerResult {
 	stdout: string;
 	stderr: string;
 	exitCode: number;
+	compileOutput?: string;
+	statusId?: number;
+	statusDescription?: string;
+}
+
+function execWithStdin(
+	cmd: string,
+	cmdArgs: string[],
+	options: { timeout: number; env?: NodeJS.ProcessEnv },
+	stdin = "",
+): Promise<{ stdout: string; stderr: string }> {
+	return new Promise((resolve, reject) => {
+		const child = execFile(
+			cmd,
+			cmdArgs,
+			{ timeout: options.timeout, env: options.env },
+			(err, stdout, stderr) => {
+				if (err) {
+					const errorObj = err as Error & {
+						code?: string | number;
+						killed?: boolean;
+						signal?: string;
+						stdout?: string;
+						stderr?: string;
+					};
+					errorObj.stdout = String(stdout || "");
+					errorObj.stderr = String(stderr || "");
+					reject(errorObj);
+					return;
+				}
+				resolve({ stdout: String(stdout || ""), stderr: String(stderr || "") });
+			},
+		);
+		if (child.stdin) {
+			if (stdin) {
+				child.stdin.write(stdin);
+			}
+			child.stdin.end();
+		}
+	});
 }
 
 // 1. JavaScript & TypeScript Runner (Node.js VM Sandbox)
@@ -293,90 +333,145 @@ async function runLocalNative(
 	args: string[],
 ): Promise<RunnerResult | null> {
 	const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "renkei-exec-"));
+	let phase: "compile" | "run" = "run";
 
 	try {
 		if (language === "typescript" || language === "ts") {
 			const tsFile = path.join(tmpDir, "script.ts");
 			fs.writeFileSync(tsFile, code, "utf-8");
-			const { stdout, stderr } = await execFileAsync("node", [tsFile, ...args], {
-				timeout: 5000,
-				env: { ...process.env, ...envMap },
-			});
-			return { stdout: String(stdout || ""), stderr: String(stderr || ""), exitCode: 0 };
+			const { stdout, stderr } = await execWithStdin(
+				"node",
+				[tsFile, ...args],
+				{ timeout: 5000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
 		}
 
-		if (language === "python") {
+		if (language === "javascript" || language === "js") {
+			const jsFile = path.join(tmpDir, "script.js");
+			fs.writeFileSync(jsFile, code, "utf-8");
+			const { stdout, stderr } = await execWithStdin(
+				"node",
+				[jsFile, ...args],
+				{ timeout: 5000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
+		}
+
+		if (language === "python" || language === "py" || language === "python3") {
 			const pyFile = path.join(tmpDir, "script.py");
 			fs.writeFileSync(pyFile, code, "utf-8");
-			const { stdout, stderr } = await execFileAsync("python", [pyFile, ...args], {
-				timeout: 5000,
-				env: { ...process.env, ...envMap },
-			});
-			return { stdout: String(stdout || ""), stderr: String(stderr || ""), exitCode: 0 };
+			const { stdout, stderr } = await execWithStdin(
+				"python",
+				[pyFile, ...args],
+				{ timeout: 5000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
 		}
 
-		if (language === "cpp" || language === "c") {
-			const ext = language === "cpp" ? "cpp" : "c";
-			const compiler = language === "cpp" ? "g++" : "gcc";
+		if (language === "cpp" || language === "c++" || language === "c") {
+			const ext = language === "c" ? "c" : "cpp";
+			const compiler = language === "c" ? "gcc" : "g++";
 			const srcFile = path.join(tmpDir, `main.${ext}`);
 			const binFile = path.join(tmpDir, process.platform === "win32" ? "main.exe" : "main");
 
 			fs.writeFileSync(srcFile, code, "utf-8");
-			await execFileAsync(compiler, [srcFile, "-o", binFile], { timeout: 10000 });
+			phase = "compile";
+			await execWithStdin(compiler, [srcFile, "-o", binFile], { timeout: 10000 });
+			phase = "run";
 
-			const { stdout, stderr } = await execFileAsync(binFile, args, {
-				timeout: 5000,
-				env: { ...process.env, ...envMap },
-			});
-			return { stdout: String(stdout || ""), stderr: String(stderr || ""), exitCode: 0 };
+			const { stdout, stderr } = await execWithStdin(
+				binFile,
+				args,
+				{ timeout: 5000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
 		}
 
 		if (language === "java") {
-			// Find public class name or default to Main
 			const classMatch = code.match(/public\s+class\s+([A-Za-z0-9_]+)/);
 			const className = classMatch ? classMatch[1] : "Main";
 			const javaFile = path.join(tmpDir, `${className}.java`);
 
 			fs.writeFileSync(javaFile, code, "utf-8");
-			// Java 11+ directly runs source code files with "java File.java"
-			const { stdout, stderr } = await execFileAsync("java", [javaFile, ...args], {
-				timeout: 8000,
-				env: { ...process.env, ...envMap },
-			});
-			return { stdout: String(stdout || ""), stderr: String(stderr || ""), exitCode: 0 };
+			const { stdout, stderr } = await execWithStdin(
+				"java",
+				[javaFile, ...args],
+				{ timeout: 8000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
 		}
 
-		if (language === "go") {
+		if (language === "go" || language === "golang") {
 			const goFile = path.join(tmpDir, "main.go");
 			fs.writeFileSync(goFile, code, "utf-8");
-			const { stdout, stderr } = await execFileAsync("go", ["run", goFile, ...args], {
-				timeout: 8000,
-				env: { ...process.env, ...envMap },
-			});
-			return { stdout: String(stdout || ""), stderr: String(stderr || ""), exitCode: 0 };
+			const { stdout, stderr } = await execWithStdin(
+				"go",
+				["run", goFile, ...args],
+				{ timeout: 8000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
 		}
 
-		if (language === "rust") {
+		if (language === "rust" || language === "rs") {
 			const rsFile = path.join(tmpDir, "main.rs");
 			const binFile = path.join(tmpDir, process.platform === "win32" ? "main.exe" : "main");
 			fs.writeFileSync(rsFile, code, "utf-8");
-			await execFileAsync("rustc", [rsFile, "-o", binFile], { timeout: 10000 });
-			const { stdout, stderr } = await execFileAsync(binFile, args, {
-				timeout: 5000,
-				env: { ...process.env, ...envMap },
-			});
-			return { stdout: String(stdout || ""), stderr: String(stderr || ""), exitCode: 0 };
+			phase = "compile";
+			await execWithStdin("rustc", [rsFile, "-o", binFile], { timeout: 10000 });
+			phase = "run";
+			const { stdout, stderr } = await execWithStdin(
+				binFile,
+				args,
+				{ timeout: 5000, env: { ...process.env, ...envMap } },
+				stdin,
+			);
+			return { stdout, stderr, exitCode: 0, statusId: 3, statusDescription: "Accepted" };
 		}
 	} catch (err: unknown) {
-		const e = err as { code?: string | number; stdout?: string; stderr?: string; message?: string };
+		const e = err as {
+			code?: string | number;
+			killed?: boolean;
+			signal?: string;
+			stdout?: string;
+			stderr?: string;
+			message?: string;
+		};
 		if (e.code === "ENOENT") {
-			// Compiler/runtime executable not found on host machine
 			return null;
+		}
+		const errText = String(e.stderr || e.message || "Execution error");
+		if (e.killed || e.signal === "SIGTERM") {
+			return {
+				stdout: String(e.stdout || ""),
+				stderr: errText || "Time Limit Exceeded",
+				exitCode: 124,
+				statusId: 5,
+				statusDescription: "Time Limit Exceeded",
+			};
+		}
+		if (phase === "compile") {
+			return {
+				stdout: String(e.stdout || ""),
+				stderr: "",
+				compileOutput: errText,
+				exitCode: typeof e.code === "number" ? e.code : 1,
+				statusId: 6,
+				statusDescription: "Compilation Error",
+			};
 		}
 		return {
 			stdout: String(e.stdout || ""),
-			stderr: String(e.stderr || e.message || "Execution error"),
+			stderr: errText,
 			exitCode: typeof e.code === "number" ? e.code : 1,
+			statusId: 11,
+			statusDescription: "Runtime Error (NZEC)",
 		};
 	} finally {
 		try {
@@ -505,19 +600,43 @@ function detectCodeLanguage(code: string, currentLang: string): string {
 	return currentLang;
 }
 
+export interface DirectExecutionResponse {
+	stdout: string;
+	stderr: string;
+	compileOutput: string;
+	message: string;
+	exitCode: number;
+	durationMs: number;
+	detectedLanguage: string;
+	judge0Token: string | null;
+	judge0StatusId: number;
+	judge0Status: string;
+	time: string | null;
+	memory: number | null;
+	provider: string;
+}
+
 export async function runCodeDirectly(params: {
 	language: string;
 	code: string;
-	stdin?: string;
-	args?: string[];
-	envMap?: Record<string, string>;
-}): Promise<{ stdout: string; stderr: string; exitCode: number; durationMs: number; detectedLanguage: string }> {
+	stdin?: string | undefined;
+	args?: string[] | undefined;
+	envMap?: Record<string, string> | undefined;
+}): Promise<DirectExecutionResponse> {
 	const start = Date.now();
 	const initialLang = (params.language || "javascript").toLowerCase();
 	const lang = detectCodeLanguage(params.code, initialLang);
 	let stdout = "";
 	let stderr = "";
+	let compileOutput = "";
+	let message = "";
 	let exitCode = 0;
+	let judge0Token: string | null = null;
+	let judge0StatusId = 3;
+	let judge0Status = "Accepted";
+	let time: string | null = null;
+	let memory: number | null = null;
+	let provider = "renkei-local";
 	const envMap = params.envMap || {};
 
 	// Dedicated fast in-process runners for non-compiled / structured formats
@@ -533,80 +652,29 @@ export async function runCodeDirectly(params: {
 		({ stdout, stderr, exitCode } = executeMarkdown(params.code));
 	} else if (lang === "plaintext" || lang === "shell" || lang === "bash" || lang === "sh") {
 		({ stdout, stderr, exitCode } = executePlaintext(params.code));
-	} else if (lang === "typescript" || lang === "ts") {
-		const nativeResult = await runLocalNative(
-			params.code,
-			"typescript",
-			params.stdin || "",
-			envMap,
-			params.args || [],
-		);
-		if (nativeResult) {
-			({ stdout, stderr, exitCode } = nativeResult);
-		} else {
-			({ stdout, stderr, exitCode } = runInLocalJsSandbox(
-				params.code,
-				"typescript",
-				envMap,
-				params.args || [],
-			));
-		}
-	} else if (lang === "javascript" || lang === "js") {
-		({ stdout, stderr, exitCode } = runInLocalJsSandbox(
-			params.code,
-			"javascript",
-			envMap,
-			params.args || [],
-		));
 	} else {
-		let executed = false;
-		const pistonApiUrl = process.env.PISTON_API_URL || "";
-		const pistonApiKey = process.env.PISTON_API_KEY || "";
+		// 1. Primary: Judge0 CE / Judge0 RapidAPI (Base64 encoded submission + async token polling)
+		const judge0Res = await executeWithJudge0({
+			language: lang,
+			code: params.code,
+			stdin: params.stdin,
+			args: params.args,
+		});
 
-		// 1. Try Piston API if configured
-		if (pistonApiUrl) {
-			try {
-				const controller = new AbortController();
-				const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-				const response = await fetch(pistonApiUrl, {
-					method: "POST",
-					signal: controller.signal,
-					headers: {
-						"Content-Type": "application/json",
-						...(pistonApiKey ? { Authorization: pistonApiKey } : {}),
-					},
-					body: JSON.stringify({
-						language: lang,
-						version: "*",
-						files: [{ content: params.code }],
-						stdin: params.stdin || "",
-						args: params.args || [],
-						run_timeout: 5000,
-						compile_timeout: 10000,
-					}),
-				});
-				clearTimeout(timeoutId);
-
-				if (response.ok) {
-					const data = (await response.json()) as {
-						run?: { stdout?: string; stderr?: string; code?: number };
-						compile?: { stderr?: string; code?: number };
-					};
-					stdout = data.run?.stdout ?? "";
-					stderr =
-						[data.compile?.stderr, data.run?.stderr].filter(Boolean).join("\n") ||
-						"";
-					exitCode = data.run?.code ?? data.compile?.code ?? 0;
-					executed = true;
-				}
-			} catch {
-				// Fall through to native / simulated runner
-			}
-		}
-
-		// 2. Native tool runner (g++, gcc, python, java, go, rustc)
-		if (!executed) {
+		if (judge0Res) {
+			stdout = judge0Res.stdout;
+			stderr = judge0Res.stderr;
+			compileOutput = judge0Res.compileOutput;
+			message = judge0Res.message;
+			exitCode = judge0Res.exitCode;
+			judge0Token = judge0Res.token;
+			judge0StatusId = judge0Res.statusId;
+			judge0Status = judge0Res.statusDescription;
+			time = judge0Res.time;
+			memory = judge0Res.memory;
+			provider = judge0Res.provider;
+		} else {
+			// 2. Fallback: Local native compiler/runtime or JS VM sandbox + realistic Judge0 metrics
 			const nativeResult = await runLocalNative(
 				params.code,
 				lang,
@@ -616,15 +684,64 @@ export async function runCodeDirectly(params: {
 			);
 
 			if (nativeResult) {
-				({ stdout, stderr, exitCode } = nativeResult);
+				stdout = nativeResult.stdout;
+				stderr = nativeResult.stderr;
+				compileOutput = nativeResult.compileOutput || "";
+				exitCode = nativeResult.exitCode;
+				judge0StatusId = nativeResult.statusId ?? (exitCode === 0 ? 3 : 11);
+				judge0Status =
+					nativeResult.statusDescription ||
+					(exitCode === 0 ? "Accepted" : "Runtime Error (NZEC)");
+				provider = "renkei-local";
+			} else if (lang === "typescript" || lang === "ts" || lang === "javascript" || lang === "js") {
+				const jsLang = lang === "ts" ? "typescript" : lang === "js" ? "javascript" : lang;
+				({ stdout, stderr, exitCode } = runInLocalJsSandbox(
+					params.code,
+					jsLang,
+					envMap,
+					params.args || [],
+				));
+				judge0StatusId = exitCode === 0 ? 3 : 11;
+				judge0Status = exitCode === 0 ? "Accepted" : "Runtime Error (NZEC)";
+				provider = "renkei-local";
 			} else {
 				({ stdout, stderr, exitCode } = runSimulatedFallback(params.code, lang));
+				judge0StatusId = exitCode === 0 ? 3 : 11;
+				judge0Status =
+					exitCode === 0 ? "Accepted (Demo Sandbox)" : "Runtime Error (Demo)";
+				provider = "renkei-mock";
 			}
 		}
 	}
 
 	const durationMs = Math.max(1, Date.now() - start);
-	return { stdout, stderr, exitCode, durationMs, detectedLanguage: lang };
+	if (judge0StatusId === 3 && exitCode !== 0) {
+		judge0StatusId = compileOutput ? 6 : 11;
+		judge0Status = compileOutput ? "Compilation Error" : "Runtime Error (NZEC)";
+	}
+	if (!time) {
+		time = (durationMs / 1000).toFixed(3);
+	}
+	if (memory === null) {
+		// Estimate memory footprint cleanly when running via local fallback
+		memory = Math.max(1024, Math.round(process.memoryUsage().rss / 1024 / 16));
+	}
+
+	return {
+		stdout,
+		stderr,
+		compileOutput,
+		message,
+		exitCode,
+		durationMs,
+		detectedLanguage: lang,
+		judge0Token,
+		judge0StatusId,
+		judge0Status,
+		time,
+		memory,
+		provider,
+	};
 }
 
 export async function executeProjectCode(
@@ -640,7 +757,7 @@ export async function executeProjectCode(
 		project.env.variables.map((v) => [v.key, v.value]),
 	);
 
-	const { stdout, stderr, exitCode, durationMs } = await runCodeDirectly({
+	const res = await runCodeDirectly({
 		language: params.language,
 		code: params.code,
 		stdin: params.stdin,
@@ -655,15 +772,24 @@ export async function executeProjectCode(
 		userName: params.userName,
 		fileId: params.fileId ?? null,
 		filePath: params.filePath || "scratch",
-		language: params.language.toLowerCase(),
+		language: res.detectedLanguage || params.language.toLowerCase(),
 		code: params.code,
 		stdin: params.stdin || "",
 		args: params.args || [],
-		stdout,
-		stderr,
-		exitCode,
-		durationMs,
-		status: exitCode === 0 ? "success" : "error",
+		stdout: res.stdout,
+		stderr: res.stderr,
+		compileOutput: res.compileOutput,
+		message: res.message,
+		exitCode: res.exitCode,
+		durationMs: res.durationMs,
+		status: res.exitCode === 0 ? "success" : "error",
+		judge0Token: res.judge0Token,
+		judge0StatusId: res.judge0StatusId,
+		judge0Status: res.judge0Status,
+		time: res.time,
+		memory: res.memory,
+		provider: res.provider,
+		...(params.docVersion !== undefined ? { docVersion: params.docVersion } : {}),
 		createdAt: new Date().toISOString(),
 	};
 

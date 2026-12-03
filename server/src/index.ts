@@ -22,7 +22,11 @@ import {
 	isVercelDeployment,
 } from "./cors-config.js";
 import type { DebugErrorInfo } from "./db/types.js";
+import { renkeiCache } from "./db/cache.js";
+import { queryTelemetry } from "./db/prisma.js";
+import { registerGracefulShutdownHooks, writeBehind } from "./db/write-behind.js";
 import { registerHttpRoutes } from "./http/router.js";
+import { registerOptimizedApiRoutes } from "./realtime/collab-handlers.js";
 import * as authService from "./service/auth-service.js";
 import * as codeService from "./service/code-service.js";
 import * as debugService from "./service/debug-service.js";
@@ -90,6 +94,26 @@ io.engine.on("connection", (rawSocket) => {
 
 // Register REST API routes
 registerHttpRoutes(app);
+registerOptimizedApiRoutes(app);
+registerGracefulShutdownHooks(async () => {
+	await io.close();
+});
+
+app.get("/api/db/telemetry", (res, req) => {
+	const origin = req.getHeader("origin");
+	const headers = getCorsHeaders(origin);
+	for (const [key, value] of Object.entries(headers)) {
+		res.writeHeader(key, value);
+	}
+	res.writeHeader("Content-Type", "application/json");
+	res.end(
+		JSON.stringify({
+			prismaQueries: queryTelemetry.snapshot(),
+			cache: renkeiCache.stats(),
+			writeBehind: writeBehind.getStats(),
+		}),
+	);
+});
 
 app.listen(PORT, (token) => {
 	if (!token) {
@@ -216,7 +240,15 @@ io.on("connection", (socket) => {
 	// Renkei Workspace Events (Project Rooms + Multi-file + Debug + Git + Env + RBAC)
 	socket.on(
 		WorkspaceServiceMsg.JOIN_PROJECT,
-		async ({ projectId, token }: { projectId: string; token: string }) => {
+		async ({
+			projectId,
+			token,
+			displayName: requestedDisplayName,
+		}: {
+			projectId: string;
+			token: string;
+			displayName?: string;
+		}) => {
 			const payload = authService.verifyToken(token);
 			if (!payload) {
 				socket.emit(
@@ -234,7 +266,8 @@ io.on("connection", (socket) => {
 				return;
 			}
 			const user = authService.getUserById(payload.sub);
-			const displayName = user?.name || payload.username;
+			const displayName =
+				requestedDisplayName?.trim() || user?.name || payload.username;
 			const roomChannel = `project:${projectId}`;
 
 			const customId = userService.connect(socket, displayName);
@@ -251,14 +284,10 @@ io.on("connection", (socket) => {
 				role,
 			});
 
-			// Broadcast updated user list in project room
-			roomService.getUsersInRoom(socket, io, roomChannel);
-			socket
-				.to(roomChannel)
-				.emit(
-					RoomServiceMsg.SYNC_USERS,
-					roomService.getUsersInRoom(socket, io, roomChannel),
-				);
+			// Clear cached user list so every peer immediately receives newly joined displayName
+			roomService.cleanupRoomCache(roomChannel);
+			const roomUsers = roomService.getUsersInRoom(socket, io, roomChannel);
+			io.to(roomChannel).emit(RoomServiceMsg.SYNC_USERS, roomUsers);
 		},
 	);
 
@@ -319,8 +348,11 @@ io.on("connection", (socket) => {
 		}) => {
 			const customId = userService.getCustomId(socket.id);
 			if (!customId) return;
+			const auth = socketAuthUser.get(socket.id);
+			const userName = auth?.name || userService.getUsername(socket.id) || "Member";
 			socket.to(`project:${projectId}`).emit(WorkspaceServiceMsg.FILE_CURSOR, {
 				customId,
+				userName,
 				fileId,
 				cursor,
 			});

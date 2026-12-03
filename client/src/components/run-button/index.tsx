@@ -35,12 +35,14 @@ import { cn } from "@/lib/utils";
 import { AboutPopover } from "./components/about-popover";
 import { ArgsInputPopover } from "./components/args-stdin-popover";
 import { cancelExecution, executeCode } from "./utils";
-import { PISTON_API_URL } from "@/lib/constants";
 
 interface RunButtonProps {
 	className?: string;
 	editor: monaco.editor.IStandaloneCodeEditor | null;
 	monaco: Monaco | null;
+	onCancelActiveRun?: () => void;
+	onEnqueueRun?: (args: string[], stdin: string) => void;
+	queuedCount?: number;
 	setOutput: Dispatch<SetStateAction<ExecutionResult[]>>;
 }
 
@@ -49,6 +51,9 @@ const RunButton = ({
 	editor,
 	setOutput,
 	className,
+	onEnqueueRun,
+	onCancelActiveRun,
+	queuedCount = 0,
 }: RunButtonProps) => {
 	const socket = getSocket();
 	const abortControllerRef = useRef<AbortController | null>(null);
@@ -84,22 +89,32 @@ const RunButton = ({
 						disabled={!editor}
 						onClick={
 							isRunning
-								? () =>
-										cancelExecution(
-											abortControllerRef,
-											setIsRunning,
-											setOutput,
-										)
-								: () =>
-										executeCode(
-											monaco,
-											editor,
-											setOutput,
-											setIsRunning,
-											abortControllerRef,
-											args,
-											stdin,
-										)
+								? () => {
+										if (onCancelActiveRun) {
+											onCancelActiveRun();
+										} else {
+											cancelExecution(
+												abortControllerRef,
+												setIsRunning,
+												setOutput,
+											);
+										}
+									}
+								: () => {
+										if (onEnqueueRun) {
+											onEnqueueRun(args, stdin);
+										} else {
+											void executeCode(
+												monaco,
+												editor,
+												setOutput,
+												setIsRunning,
+												abortControllerRef,
+												args,
+												stdin,
+											);
+										}
+									}
 						}
 					>
 						{isRunning ? (
@@ -117,6 +132,19 @@ const RunButton = ({
 							</>
 						)}
 					</Button>
+
+					{isRunning && onEnqueueRun && (
+						<Button
+							type="button"
+							aria-label="Queue another run in FIFO order"
+							disabled={!editor}
+							onClick={() => onEnqueueRun(args, stdin)}
+							className="h-7 rounded-none border-l border-[#0B0D12]/25 bg-[#F97316] px-2.5 py-0 font-mono text-[10px] font-bold text-[#0B0D12] hover:brightness-110 whitespace-nowrap"
+							title="Queue another run behind active execution (FIFO)"
+						>
+							+ QUEUE{queuedCount > 0 ? ` (${queuedCount})` : ""}
+						</Button>
+					)}
 
 					<ArgsInputPopover
 						disabled={isRunning || !editor}
@@ -139,9 +167,10 @@ const RunButton = ({
 							Olympian Forge Engine
 						</DialogTitle>
 						<DialogDescription className="text-[#E6DEC8]/80 text-xs leading-relaxed">
-							To maintain cloud sanctuary equilibrium, remote code execution is
-							configured via the Piston container. You can connect local Olympian runners
-							or configure your environment keys in the repository.
+							Remote code compilation and execution runs through the Judge0
+							sandbox engine (CE or RapidAPI). Configure{" "}
+							<code className="text-[#F0CE68]">JUDGE0_BASE_URL</code> or RapidAPI
+							keys in your environment, or use the built-in local fallback.
 						</DialogDescription>
 					</DialogHeader>
 				</DialogContent>
