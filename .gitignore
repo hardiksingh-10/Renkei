@@ -12,6 +12,7 @@ out/
 .env
 .env.local
 .env.*.local
+server/data/forge-sessions.json
 
 # Logs
 logs/

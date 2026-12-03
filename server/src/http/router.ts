@@ -1,10 +1,11 @@
 import type { HttpRequest, HttpResponse, TemplatedApp } from "uWebSockets.js";
 import { getCorsHeaders } from "../cors-config.js";
-import type { Role } from "../db/types.js";
+import type { ForgeProvider, Role } from "../db/types.js";
 import * as aiService from "../service/ai-service.js";
 import * as authService from "../service/auth-service.js";
 import * as envService from "../service/env-service.js";
 import * as executionService from "../service/execution-service.js";
+import * as gitForgeService from "../service/git-forge-service.js";
 import * as gitService from "../service/git-service.js";
 import * as projectService from "../service/project-service.js";
 
@@ -830,6 +831,415 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
+	app.get("/api/projects/:id/git/diff", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		const query = new URLSearchParams(req.getQuery());
+		const filePath = query.get("path") || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		try {
+			const diff = gitService.getFileDiff(projectId, userId, filePath);
+			sendJson(res, origin, 200, { diff });
+		} catch (err) {
+			handleError(res, origin, err);
+		}
+	});
+
+	app.post("/api/projects/:id/git/discard", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{ path: string }>(res);
+				if (aborted) return;
+				const result = gitService.discardFileChanges(projectId, userId, body.path);
+				sendJson(res, origin, 200, result);
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	// Git Forge Auth & Remote Sync (GitHub / GitLab / Gitea)
+	app.get("/api/forge/auth", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const query = new URLSearchParams(req.getQuery());
+		const provider = (query.get("provider") || "github") as ForgeProvider;
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const auth = await gitForgeService.getForgeAuthStatus(userId, provider);
+				if (!aborted) sendJson(res, origin, 200, { auth });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/forge/auth", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{
+					token: string;
+					provider?: ForgeProvider;
+					apiBaseUrl?: string;
+				}>(res);
+				if (aborted) return;
+				const auth = await gitForgeService.connectForgeToken({
+					userId,
+					token: body.token,
+					...(body.provider ? { provider: body.provider } : {}),
+					...(body.apiBaseUrl ? { apiBaseUrl: body.apiBaseUrl } : {}),
+				});
+				if (!aborted) sendJson(res, origin, 200, { auth });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.del("/api/forge/auth", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const query = new URLSearchParams(req.getQuery());
+		const provider = (query.get("provider") || "github") as ForgeProvider;
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		const auth = gitForgeService.disconnectForgeToken(userId, provider);
+		sendJson(res, origin, 200, { auth });
+	});
+
+	app.get("/api/forge/repos", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const query = new URLSearchParams(req.getQuery());
+		const q = query.get("q") || "";
+		const provider = (query.get("provider") || "github") as ForgeProvider;
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const repositories = await gitForgeService.listForgeRepos(userId, q, provider);
+				if (!aborted) sendJson(res, origin, 200, { repositories });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/forge/repos", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{
+					name: string;
+					description?: string;
+					isPrivate?: boolean;
+					provider?: ForgeProvider;
+				}>(res);
+				if (aborted) return;
+				const repository = await gitForgeService.createForgeRepository({
+					userId,
+					name: body.name,
+					...(body.description ? { description: body.description } : {}),
+					...(body.isPrivate !== undefined ? { isPrivate: body.isPrivate } : {}),
+					...(body.provider ? { provider: body.provider } : {}),
+				});
+				if (!aborted) sendJson(res, origin, 201, { repository });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.get("/api/forge/branches", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const query = new URLSearchParams(req.getQuery());
+		const repo = query.get("repo") || "";
+		const providerParam = query.get("provider") as ForgeProvider | null;
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const result = await gitForgeService.listForgeBranches(
+					userId,
+					repo,
+					providerParam || undefined,
+				);
+				if (!aborted) sendJson(res, origin, 200, result);
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/projects/:id/git/connect", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{
+					repoInput: string;
+					branch?: string;
+					providerHint?: ForgeProvider;
+				}>(res);
+				if (aborted) return;
+				const git = await gitService.connectRemote({
+					projectId,
+					userId,
+					repoInput: body.repoInput,
+					...(body.branch ? { branch: body.branch } : {}),
+					...(body.providerHint ? { providerHint: body.providerHint } : {}),
+				});
+				if (!aborted) sendJson(res, origin, 200, { git });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/projects/:id/git/import", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{
+					repoInput: string;
+					branch?: string;
+					providerHint?: ForgeProvider;
+				}>(res);
+				if (aborted) return;
+				const result = await gitService.importFromForge({
+					projectId,
+					userId,
+					repoInput: body.repoInput,
+					...(body.branch ? { branch: body.branch } : {}),
+					...(body.providerHint ? { providerHint: body.providerHint } : {}),
+				});
+				if (!aborted) sendJson(res, origin, 200, result);
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/projects/:id/git/fetch", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const result = await gitService.fetchFromForge(projectId, userId);
+				if (!aborted) sendJson(res, origin, 200, result);
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/projects/:id/git/pull", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const result = await gitService.pullFromForge(projectId, userId);
+				if (!aborted) sendJson(res, origin, 200, result);
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/projects/:id/git/push", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{
+					commitMessage?: string;
+					branch?: string;
+					repoInput?: string;
+					createRepoName?: string;
+					isPrivate?: boolean;
+					description?: string;
+					providerHint?: ForgeProvider;
+				}>(res);
+				if (aborted) return;
+				const result = await gitService.pushToForge({
+					projectId,
+					userId,
+					...(body.commitMessage ? { commitMessage: body.commitMessage } : {}),
+					...(body.branch ? { branch: body.branch } : {}),
+					...(body.repoInput ? { repoInput: body.repoInput } : {}),
+					...(body.createRepoName ? { createRepoName: body.createRepoName } : {}),
+					...(body.isPrivate !== undefined ? { isPrivate: body.isPrivate } : {}),
+					...(body.description ? { description: body.description } : {}),
+					...(body.providerHint ? { providerHint: body.providerHint } : {}),
+				});
+				if (!aborted) sendJson(res, origin, 200, result);
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.get("/api/projects/:id/git/prs", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const pullRequests = await gitService.listPullRequests(projectId, userId);
+				if (!aborted) sendJson(res, origin, 200, { pullRequests });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
+	app.post("/api/projects/:id/git/prs", (res, req) => {
+		const origin = req.getHeader("origin");
+		const userId = getAuthUserId(req);
+		const projectId = req.getParameter(0) || "";
+		if (!userId) {
+			sendJson(res, origin, 401, { error: "Unauthorized" });
+			return;
+		}
+		let aborted = false;
+		res.onAborted(() => {
+			aborted = true;
+		});
+		void (async () => {
+			try {
+				const body = await readJsonBody<{
+					title: string;
+					body?: string;
+					head?: string;
+					base?: string;
+				}>(res);
+				if (aborted) return;
+				const pullRequest = await gitService.createPullRequest({
+					projectId,
+					userId,
+					title: body.title,
+					...(body.body ? { body: body.body } : {}),
+					...(body.head ? { head: body.head } : {}),
+					...(body.base ? { base: body.base } : {}),
+				});
+				if (!aborted) sendJson(res, origin, 201, { pullRequest });
+			} catch (err) {
+				if (!aborted) handleError(res, origin, err);
+			}
+		})();
+	});
+
 	// Shared Environment
 	app.get("/api/projects/:id/env", (res, req) => {
 		const origin = req.getHeader("origin");
@@ -871,7 +1281,7 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// AI Coding Assistant & Suggestions
+	// AI Coding Assistant (Athena AI) & Inline Suggester (Oracle)
 	app.post("/api/ai/assist", (res, req) => {
 		const origin = req.getHeader("origin");
 		let aborted = false;
@@ -886,6 +1296,8 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 					language: string;
 					filePath?: string;
 					selection?: string;
+					terminalOutput?: string;
+					history?: Array<{ role: "user" | "assistant"; text: string }>;
 					mode?: "explain" | "fix" | "generate" | "chat";
 				}>(res);
 				if (aborted) return;
@@ -908,11 +1320,15 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 				const body = await readJsonBody<{
 					code: string;
 					language: string;
+					filePath?: string;
 					lineContent?: string;
+					cursorLine?: number;
+					cursorColumn?: number;
+					selection?: string;
 				}>(res);
 				if (aborted) return;
-				const suggestions = aiService.getCodeSuggestions(body);
-				if (!aborted) sendJson(res, origin, 200, { suggestions });
+				const result = await aiService.generateOracleSuggestions(body);
+				if (!aborted) sendJson(res, origin, 200, result);
 			} catch (err) {
 				if (!aborted) handleError(res, origin, err);
 			}
