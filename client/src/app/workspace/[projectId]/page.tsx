@@ -4,27 +4,18 @@ import Editor, { type Monaco } from "@monaco-editor/react";
 import {
 	ArrowLeft,
 	Bot,
-	Bug,
 	Code2,
 	Eye,
 	Files,
 	Flame,
-	FolderGit2,
 	GitBranch,
 	History,
 	NotebookPen,
-	Play,
 	Save,
-	ServerCog,
-	ShieldCheck,
 	Sparkles,
-	Terminal as TerminalIcon,
-	UploadCloud,
 	UserPlus,
-	Users,
 	Video,
 	X,
-	Zap,
 } from "lucide-react";
 import type * as monaco from "monaco-editor";
 import Link from "next/link";
@@ -56,8 +47,6 @@ import {
 } from "@/components/ui/resizable";
 import { AiAssistantPanel } from "@/components/workspace/ai-assistant-panel";
 import { CollaborationDrawer } from "@/components/workspace/collaboration-drawer";
-import { DebugPanel } from "@/components/workspace/debug-panel";
-import { EnvPanel } from "@/components/workspace/env-panel";
 import { ExecutionHistoryDrawer } from "@/components/workspace/execution-history-drawer";
 import {
 	type DockTerminalLog,
@@ -72,13 +61,13 @@ import { RunQueueBar } from "@/components/execution/run-queue-bar";
 import {
 	type AwarenessPeerState,
 	SanctumCollabSession,
-	type SyncTransportStatus,
 	pickRealmColor,
 } from "@/lib/collab/yjs-sanctum";
 import {
 	formatJudge0MemoryKb,
 	formatJudge0TimeSeconds,
 	getJudge0StatusBadge,
+	inferLanguageFromFilename,
 } from "@/lib/execution/judge0-ui";
 import {
 	ExecutionQueueController,
@@ -86,11 +75,9 @@ import {
 } from "@/lib/execution/run-queue";
 import {
 	api,
-	type DebugState,
 	type ExecutionRecord,
 	type FileNode,
 	type GitStatus,
-	type ProjectEnv,
 	type ProjectInvite,
 	type ProjectMember,
 	type ProjectRecord,
@@ -102,14 +89,7 @@ import { getSocket } from "@/lib/socket";
 import { WorkspaceServiceMsg, RoomServiceMsg } from "@/types/message";
 import type { Cursor, EditOp } from "@/types/operation";
 
-type SidebarTab = "explorer" | "git" | "debug" | "env" | "ai";
-
-interface TerminalLog {
-	id: string;
-	kind: "info" | "output" | "error" | "command";
-	header?: string;
-	text: string;
-}
+type SidebarTab = "explorer" | "git" | "ai";
 
 const LANGUAGES = [
 	"typescript",
@@ -125,6 +105,8 @@ const LANGUAGES = [
 	"rust",
 	"markdown",
 	"sql",
+	"shell",
+	"yaml",
 	"plaintext",
 ];
 
@@ -155,11 +137,6 @@ export default function WorkspacePage() {
 	const [members, setMembers] = useState<ProjectMember[]>([]);
 	const [invites, setInvites] = useState<ProjectInvite[]>([]);
 	const [executions, setExecutions] = useState<ExecutionRecord[]>([]);
-	const [debugState, setDebugState] = useState<DebugState>({
-		breakpoints: {},
-		watchExpressions: [],
-		activeError: null,
-	});
 	const [git, setGit] = useState<GitStatus | null>(null);
 	const [loadingProject, setLoadingProject] = useState(true);
 
@@ -169,9 +146,13 @@ export default function WorkspacePage() {
 	const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set());
 	const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
 	const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
+	const [oracleLanguage, setOracleLanguage] = useState<string>("");
+	const [oracleProvider, setOracleProvider] = useState<string>("");
+	const [loadingOracle, setLoadingOracle] = useState(false);
 
 	// UI Panels
 	const [sidebarTab, setSidebarTab] = useState<SidebarTab>("explorer");
+	const [sidebarOpen, setSidebarOpen] = useState(true);
 	const [showPreview, setShowPreview] = useState(false);
 	const [showNotepad, setShowNotepad] = useState(false);
 	const [showVideo, setShowVideo] = useState(false);
@@ -183,7 +164,6 @@ export default function WorkspacePage() {
 
 	// Execution & Terminal
 	const [isRunning, setIsRunning] = useState(false);
-	const [stdinInput, setStdinInput] = useState("");
 	const [executionDockTab, setExecutionDockTab] = useState<ExecutionDockTab>("results");
 	const [selectedExecution, setSelectedExecution] = useState<ExecutionRecord | null>(null);
 	const [terminalCmd, setTerminalCmd] = useState("");
@@ -191,15 +171,14 @@ export default function WorkspacePage() {
 		{
 			id: "welcome",
 			kind: "info",
-			text: "Renkei Judge0 Terminal ready. Type 'help' for commands or click IGNITE.",
+			text: "Renkei terminal ready. Type 'help' for commands or click IGNITE.",
 		},
 	]);
 
-	// Real-time collaboration (Yjs + Hocuspocus + Yjs Awareness)
+	// Real-time collaboration (Yjs + Hocuspocus + Yjs Awareness running silently)
 	const [onlineUsers, setOnlineUsers] = useState<Record<string, string>>({});
 	const [myCustomId, setMyCustomId] = useState<string | null>(null);
 	const [awarenessPeers, setAwarenessPeers] = useState<AwarenessPeerState[]>([]);
-	const [yjsSyncStatus, setYjsSyncStatus] = useState<SyncTransportStatus>("local-crdt");
 	const [queueSnapshot, setQueueSnapshot] = useState<RunQueueSnapshot>({
 		priorityRule: "FIFO",
 		activeJob: null,
@@ -218,8 +197,6 @@ export default function WorkspacePage() {
 	const cursorDecorationsRef = useRef<
 		Record<string, monaco.editor.IEditorDecorationsCollection>
 	>({});
-	const breakpointDecorationsRef =
-		useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
 
 	useEffect(() => {
 		activeFileIdRef.current = activeFileId;
@@ -268,21 +245,6 @@ export default function WorkspacePage() {
 				execution: rec,
 			});
 
-			const diagError = rec.compileOutput || rec.stderr;
-			if (rec.status === "error" && diagError) {
-				getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
-					projectId,
-					action: "setError",
-					errorInfo: {
-						message: diagError.split("\n")[0] || badge.label,
-						stack: diagError,
-						line: 1,
-						filePath: rec.filePath,
-						timestamp: rec.createdAt,
-					},
-				});
-			}
-
 			return {
 				stdout: rec.stdout,
 				stderr: rec.stderr,
@@ -312,7 +274,6 @@ export default function WorkspacePage() {
 			userColor: pickRealmColor(effectiveUserName),
 			token,
 			onPeersChange: (peers) => setAwarenessPeers(peers),
-			onStatusChange: (status) => setYjsSyncStatus(status),
 			onDocMutation: ({ originName, originColor }) => {
 				queueCtrl.notifyCodeEdited(originName, originColor);
 			},
@@ -331,6 +292,17 @@ export default function WorkspacePage() {
 		() => files.find((f) => f.id === activeFileId && f.type === "file") ?? null,
 		[files, activeFileId],
 	);
+
+	// Sync Monaco syntax highlighting dynamically when active file or language changes
+	useEffect(() => {
+		if (!activeFile) return;
+		const model = editorRef.current?.getModel();
+		if (model && monacoRef.current) {
+			monacoRef.current.editor.setModelLanguage(model, activeFile.language);
+		}
+		// Clear stale Oracle suggestions if the user switches to a different language/file
+		setSuggestions([]);
+	}, [activeFile?.id, activeFile?.language]);
 
 	// Rebind Monaco model to Yjs Y.Text cleanly whenever activeFile or editor mounts
 	useEffect(() => {
@@ -355,7 +327,6 @@ export default function WorkspacePage() {
 	const canEdit = role === "OWNER" || role === "EDITOR";
 	const canExecute = role === "OWNER" || role === "EDITOR" || role === "EXECUTOR";
 	const canManageGit = role === "OWNER" || role === "EDITOR";
-	const canManageEnv = role === "OWNER";
 
 	const loadWorkspace = useCallback(async () => {
 		if (!user || !projectId) return;
@@ -363,13 +334,17 @@ export default function WorkspacePage() {
 			const res = await api.getProject(projectId);
 			setProject(res.project);
 			setRole(res.role);
-			setFiles(res.files);
+			const normalizedFiles = res.files.map((f) =>
+				f.type === "file"
+					? { ...f, language: inferLanguageFromFilename(f.name, f.language) }
+					: f,
+			);
+			setFiles(normalizedFiles);
 			setMembers(res.members);
 			setInvites(res.invites);
 			setExecutions(res.executions);
-			setDebugState(res.debugState);
 
-			const firstFile = res.files.find((f) => f.type === "file");
+			const firstFile = normalizedFiles.find((f) => f.type === "file");
 			if (firstFile && !activeFileIdRef.current) {
 				setActiveFileId(firstFile.id);
 				setOpenTabIds([firstFile.id]);
@@ -550,18 +525,8 @@ export default function WorkspacePage() {
 			},
 		);
 
-		socket.on(WorkspaceServiceMsg.DEBUG_UPDATED, (state: unknown) => {
-			setDebugState(state as DebugState);
-		});
-
 		socket.on(WorkspaceServiceMsg.GIT_UPDATED, () => {
 			void api.getGit(projectId).then((res) => setGit(res.git));
-		});
-
-		socket.on(WorkspaceServiceMsg.ENV_UPDATED, () => {
-			void api.getEnv(projectId).then((res) => {
-				setProject((prev) => (prev ? { ...prev, env: res.env } : prev));
-			});
 		});
 
 		socket.on(WorkspaceServiceMsg.EXECUTION_ADDED, (exec: unknown) => {
@@ -602,40 +567,23 @@ export default function WorkspacePage() {
 			socket.off(WorkspaceServiceMsg.FILE_TREE_UPDATED);
 			socket.off(WorkspaceServiceMsg.FILE_EDIT);
 			socket.off(WorkspaceServiceMsg.FILE_CURSOR);
-			socket.off(WorkspaceServiceMsg.DEBUG_UPDATED);
 			socket.off(WorkspaceServiceMsg.GIT_UPDATED);
-			socket.off(WorkspaceServiceMsg.ENV_UPDATED);
 			socket.off(WorkspaceServiceMsg.EXECUTION_ADDED);
 			socket.off(WorkspaceServiceMsg.MEMBERS_UPDATED);
 			socket.off(WorkspaceServiceMsg.PERMISSION_DENIED);
 		};
 	}, [user, token, projectId, loadWorkspace, effectiveUserName]);
 
-	// Render Breakpoints in Monaco Gutter
-	useEffect(() => {
-		const editor = editorRef.current;
-		if (!editor || !activeFile) return;
-		const lines = debugState.breakpoints[activeFile.path] ?? [];
-		breakpointDecorationsRef.current?.clear();
-		breakpointDecorationsRef.current = editor.createDecorationsCollection(
-			lines.map((ln) => ({
-				range: {
-					startLineNumber: ln,
-					startColumn: 1,
-					endLineNumber: ln,
-					endColumn: 1,
-				},
-				options: {
-					isWholeLine: true,
-					glyphMarginClassName: "renkei-breakpoint-glyph",
-					className: "renkei-breakpoint-line",
-				},
-			})),
-		);
-	}, [debugState.breakpoints, activeFile]);
-
 	const handleSelectFile = useCallback((file: FileNode) => {
 		if (file.type !== "file") return;
+		const resolvedLang = inferLanguageFromFilename(file.name, file.language);
+		setFiles((prev) =>
+			prev.map((f) =>
+				f.id === file.id && f.language !== resolvedLang
+					? { ...f, language: resolvedLang }
+					: f,
+			),
+		);
 		setActiveFileId(file.id);
 		setOpenTabIds((prev) => (prev.includes(file.id) ? prev : [...prev, file.id]));
 	}, []);
@@ -650,11 +598,39 @@ export default function WorkspacePage() {
 		});
 	};
 
+	const flushUnsavedFiles = useCallback(async () => {
+		if (!canEdit) return;
+		const liveActiveContent = editorRef.current?.getValue();
+		const dirtyList = files.filter(
+			(f) =>
+				f.type === "file" &&
+				(dirtyIds.has(f.id) ||
+					(f.id === activeFileIdRef.current &&
+						liveActiveContent !== undefined &&
+						liveActiveContent !== f.content)),
+		);
+		if (dirtyList.length === 0) return;
+
+		await Promise.all(
+			dirtyList.map((f) =>
+				api.updateFile(projectId, f.id, {
+					content:
+						f.id === activeFileIdRef.current && liveActiveContent !== undefined
+							? liveActiveContent
+							: f.content,
+					language: f.language,
+				}),
+			),
+		);
+		setDirtyIds(new Set());
+	}, [canEdit, files, dirtyIds, projectId]);
+
 	const handleSaveFile = useCallback(async () => {
 		if (!activeFile || !canEdit) return;
 		try {
+			const liveContent = editorRef.current?.getValue() ?? activeFile.content;
 			await api.updateFile(projectId, activeFile.id, {
-				content: activeFile.content,
+				content: liveContent,
 				language: activeFile.language,
 			});
 			setDirtyIds((prev) => {
@@ -716,7 +692,7 @@ export default function WorkspacePage() {
 			filePath: targetPath,
 			language: targetLang,
 			codeSnapshot: targetCode,
-			stdin: override?.stdin ?? stdinInput,
+			stdin: override?.stdin ?? "",
 		});
 
 		if (job.status === "QUEUED") {
@@ -727,34 +703,10 @@ export default function WorkspacePage() {
 					id: `queued-${job.runId}`,
 					kind: "info",
 					header: `Run #${job.runNumber} • Queued #${job.queuePosition} (FIFO) | Triggered by: ${triggerName} | #${job.snapshotHash}`,
-					text: `Forge busy — waiting behind active run before executing ${targetPath}...`,
+					text: `Waiting behind active run before executing ${targetPath}...`,
 				},
 			]);
 		}
-	};
-
-	const handleSimulateConcurrentRuns = () => {
-		const targetCode = editorRef.current?.getValue() || activeFile?.content || 'print("Olympus Concurrent Run")';
-		const targetPath = activeFile?.path || "main.py";
-		const targetLang = activeFile?.language || "python";
-
-		handleRunCode({
-			code: targetCode,
-			language: targetLang,
-			filePath: targetPath,
-			triggeredBy: "Athena",
-			triggeredByColor: "#38BDF8",
-		});
-
-		setTimeout(() => {
-			handleRunCode({
-				code: `${targetCode}\n`,
-				language: targetLang,
-				filePath: targetPath,
-				triggeredBy: "Hermes",
-				triggeredByColor: "#F97316",
-			});
-		}, 40);
 	};
 
 	const handleTerminalCommand = (e: React.FormEvent) => {
@@ -774,7 +726,7 @@ export default function WorkspacePage() {
 				{
 					id: `o-${Date.now()}`,
 					kind: "info",
-					text: "Commands: help, clear, ls, run, env, git status, whoami",
+					text: "Commands: help, clear, ls, run, git status, whoami",
 				},
 			]);
 			return;
@@ -847,16 +799,39 @@ export default function WorkspacePage() {
 	};
 
 	const fetchSmartSuggestions = async () => {
-		if (!activeFile) return;
+		if (!activeFile || loadingOracle) return;
+		const editor = editorRef.current;
+		const model = editor?.getModel();
+		const pos = editor?.getPosition() ?? { lineNumber: 1, column: 1 };
+		const sel = editor?.getSelection();
+		const selection = sel && model ? model.getValueInRange(sel) : "";
+		const lineContent = model?.getLineContent(pos.lineNumber) ?? "";
+		const liveCode = model?.getValue() ?? activeFile.content;
+		const activeLang = inferLanguageFromFilename(activeFile.name, activeFile.language);
+
+		setLoadingOracle(true);
 		try {
 			const res = await api.getSuggestions({
-				code: activeFile.content,
-				language: activeFile.language,
+				code: liveCode,
+				language: activeLang,
+				filePath: activeFile.path,
+				lineContent,
+				cursorLine: pos.lineNumber,
+				cursorColumn: pos.column,
+				selection,
 			});
 			setSuggestions(res.suggestions);
-			toast.success(`Loaded ${res.suggestions.length} smart suggestions`);
-		} catch {
-			// Ignore
+			setOracleLanguage(res.language || activeLang);
+			setOracleProvider(res.provider || "");
+			toast.success(
+				`Oracle generated ${res.suggestions.length} ${res.language || activeLang} suggestion(s)`,
+			);
+		} catch (err) {
+			toast.error(
+				err instanceof Error ? err.message : "Oracle failed to generate suggestions",
+			);
+		} finally {
+			setLoadingOracle(false);
 		}
 	};
 
@@ -967,34 +942,16 @@ export default function WorkspacePage() {
 							<span className="font-['Cinzel',serif] text-xs font-bold tracking-wider text-[#F0CE68] whitespace-nowrap">
 								RENKEI
 							</span>
-							<span className="text-[10px] text-[#D4AF37]/60">•</span>
+							<span className="text-[10px] text-[#D4AF37]/60">·</span>
 							<span className="font-semibold text-[#F4EFE6] text-xs max-w-[140px] truncate sm:max-w-[220px]">
 								{project.name}
 							</span>
 						</div>
-						<span className="shrink-0 rounded border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2 py-0.5 font-['Cinzel',serif] text-[9.5px] font-bold tracking-wider text-[#F0CE68] whitespace-nowrap">
-							{role === "OWNER" ? "✦ ZEUS" : role === "EDITOR" ? "⚒ FORGE" : "👁 ORACLE"}
-						</span>
 					</div>
 				</div>
 
 				{/* Center Sanctum Execution Controls */}
 				<div className="flex flex-wrap items-center gap-2">
-					<Button
-						size="sm"
-						variant={executionDockTab === "stdin" ? "default" : "outline"}
-						onClick={() =>
-							setExecutionDockTab((t) => (t === "stdin" ? "results" : "stdin"))
-						}
-						className={`h-7 px-2.5 text-xs font-mono whitespace-nowrap ${
-							executionDockTab === "stdin"
-								? "bg-[#D4AF37] text-[#0B0D12] font-bold"
-								: "border-[#D4AF37]/30 bg-[#121620] text-[#E6DEC8] hover:text-[#F0CE68]"
-						}`}
-						title="Configure Judge0 stdin Input"
-					>
-						stdin{stdinInput.length > 0 ? " •" : ""}
-					</Button>
 					<Button
 						size="sm"
 						disabled={!canExecute}
@@ -1018,16 +975,18 @@ export default function WorkspacePage() {
 					<Button
 						size="sm"
 						variant="outline"
+						disabled={!activeFile || loadingOracle}
 						onClick={() => void fetchSmartSuggestions()}
-						className="hidden h-7 border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2.5 text-xs text-[#A78BFA] hover:bg-[#A78BFA]/20 sm:flex whitespace-nowrap"
+						className="h-7 border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2.5 text-xs text-[#A78BFA] hover:bg-[#A78BFA]/20 flex whitespace-nowrap"
+						title="Oracle: Get inline Gemini code suggestions for the active file"
 					>
-						<Sparkles className="mr-1 size-3.5" />
-						Oracle
+						<Sparkles className={`mr-1 size-3.5 ${loadingOracle ? "animate-spin" : ""}`} />
+						{loadingOracle ? "Oracle..." : "Oracle"}
 					</Button>
 				</div>
 
 				{/* Right Sanctum Collaboration & Voice Controls */}
-				<div className="flex flex-wrap items-center gap-1.5 shrink-0">
+				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 					<VoiceBar users={onlineUsers} myCustomId={myCustomId} />
 
 					<Button
@@ -1056,28 +1015,6 @@ export default function WorkspacePage() {
 					>
 						<NotebookPen className="mr-1 size-3.5" />
 						<span className="hidden lg:inline">Scrolls</span>
-					</Button>
-
-					<Button
-						size="sm"
-						variant="outline"
-						onClick={() => openGithubRef.current?.openDialog()}
-						className="hidden h-7 border-[#D4AF37]/30 bg-[#121620] px-2 text-xs text-[#E6DEC8] hover:text-[#F0CE68] xl:flex"
-						title="Open from GitHub"
-					>
-						<FolderGit2 className="mr-1 size-3.5 text-[#38BDF8]" />
-						Open
-					</Button>
-
-					<Button
-						size="sm"
-						variant="outline"
-						onClick={() => saveGithubRef.current?.openDialog()}
-						className="hidden h-7 border-[#D4AF37]/30 bg-[#121620] px-2 text-xs text-[#E6DEC8] hover:text-[#F0CE68] xl:flex"
-						title="Save to GitHub"
-					>
-						<UploadCloud className="mr-1 size-3.5 text-[#A78BFA]" />
-						Push
 					</Button>
 
 					<FollowUser users={userMap.getAll()} />
@@ -1123,15 +1060,8 @@ export default function WorkspacePage() {
 				</div>
 			</header>
 
-			{/* Yjs Awareness Collaborator Presence Bar */}
-			<AwarenessBar
-				peers={awarenessPeers}
-				syncStatus={yjsSyncStatus}
-				onToggleSimulatedPeer={(name, color) => {
-					collabSessionRef.current?.toggleSimulatedPeer(name, color);
-				}}
-				onSimulateQueuedRuns={handleSimulateConcurrentRuns}
-			/>
+			{/* Collaborator Presence Bar (Yjs / Hocuspocus synced silently) */}
+			<AwarenessBar peers={awarenessPeers} />
 
 			{/* Main IDE Body */}
 			<div className="flex flex-1 overflow-hidden">
@@ -1139,21 +1069,26 @@ export default function WorkspacePage() {
 				<aside className="flex w-11 shrink-0 flex-col items-center gap-2 border-r border-[#D4AF37]/20 bg-[#0B0D12] py-2">
 					{(
 						[
-							{ id: "explorer", icon: Files, label: "Explorer Sanctuary" },
-							{ id: "git", icon: GitBranch, label: "Hephaestus Git Forge" },
-							{ id: "debug", icon: Bug, label: "Debugger" },
-							{ id: "env", icon: ServerCog, label: "Olympian Environment" },
-							{ id: "ai", icon: Bot, label: "Athena AI Oracle" },
+							{ id: "explorer", icon: Files, label: "Explorer" },
+							{ id: "git", icon: GitBranch, label: "Source Control" },
+							{ id: "ai", icon: Bot, label: "Athena AI" },
 						] as const
 					).map((item) => {
 						const Icon = item.icon;
-						const active = sidebarTab === item.id;
+						const active = sidebarOpen && sidebarTab === item.id;
 						return (
 							<button
 								key={item.id}
 								type="button"
-								title={item.label}
-								onClick={() => setSidebarTab(item.id)}
+								title={active ? `Collapse ${item.label}` : item.label}
+								onClick={() => {
+									if (sidebarTab === item.id) {
+										setSidebarOpen((v) => !v);
+									} else {
+										setSidebarTab(item.id);
+										setSidebarOpen(true);
+									}
+								}}
 								className={`rounded-lg p-2 transition ${active
 									? "border border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#F0CE68] shadow-[0_0_12px_rgba(212,175,55,0.25)]"
 									: "text-[#E6DEC8]/50 hover:bg-[#121620] hover:text-[#F4EFE6]"
@@ -1165,14 +1100,16 @@ export default function WorkspacePage() {
 					})}
 				</aside>
 
-				<ResizablePanelGroup direction="horizontal" className="flex-1">
+				<ResizablePanelGroup direction="horizontal" className="min-w-0 flex-1">
 					{/* Sidebar Panel */}
-					<ResizablePanel
-						defaultSize={20}
-						minSize={14}
-						maxSize={35}
-						className="border-r border-[#D4AF37]/20 bg-[#121620]"
-					>
+					{sidebarOpen && (
+						<>
+							<ResizablePanel
+								defaultSize={22}
+								minSize={15}
+								maxSize={45}
+								className="min-w-0 border-r border-[#D4AF37]/20 bg-[#121620]"
+							>
 						{sidebarTab === "explorer" && (
 							<FileTree
 								projectId={projectId}
@@ -1181,7 +1118,13 @@ export default function WorkspacePage() {
 								canEdit={canEdit}
 								onSelectFile={handleSelectFile}
 								onFilesChanged={(updated, broadcast) => {
-									setFiles(updated);
+									setFiles(
+										updated.map((f) =>
+											f.type === "file"
+												? { ...f, language: inferLanguageFromFilename(f.name, f.language) }
+												: f,
+										),
+									);
 									if (broadcast) {
 										getSocket().emit(
 											WorkspaceServiceMsg.FILE_TREE_UPDATED,
@@ -1196,75 +1139,52 @@ export default function WorkspacePage() {
 								projectId={projectId}
 								git={git}
 								canManageGit={canManageGit}
+								onFlushUnsavedFiles={flushUnsavedFiles}
 								onGitUpdated={(updated) => {
 									setGit(updated);
 									getSocket().emit(WorkspaceServiceMsg.GIT_UPDATED, projectId);
 								}}
-							/>
-						)}
-						{sidebarTab === "debug" && (
-							<DebugPanel
-								debugState={debugState}
-								onToggleBreakpoint={(filePath, line) => {
-									getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
-										projectId,
-										action: "toggleBreakpoint",
-										filePath,
-										line,
-									});
-								}}
-								onAddWatch={(expression) => {
-									getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
-										projectId,
-										action: "addWatch",
-										expression,
-									});
-								}}
-								onRemoveWatch={(watchId) => {
-									getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
-										projectId,
-										action: "removeWatch",
-										watchId,
-									});
-								}}
-								onClearError={() => {
-									getSocket().emit(WorkspaceServiceMsg.DEBUG_UPDATED, {
-										projectId,
-										action: "setError",
-										errorInfo: null,
-									});
-								}}
-								onJumpToLine={(filePath, line) => {
-									const target = files.find((f) => f.path === filePath);
-									if (target) {
-										handleSelectFile(target);
-										setTimeout(() => {
-											editorRef.current?.revealLineInCenter(line);
-											editorRef.current?.setPosition({
-												lineNumber: line,
-												column: 1,
-											});
-										}, 60);
+								onFilesReplaced={(updatedFiles, entryFileId) => {
+									const normalized = updatedFiles.map((f) =>
+										f.type === "file"
+											? { ...f, language: inferLanguageFromFilename(f.name, f.language) }
+											: f,
+									);
+									setFiles(normalized);
+									setDirtyIds(new Set());
+									if (entryFileId) {
+										setActiveFileId(entryFileId);
+										setOpenTabIds([entryFileId]);
+									} else if (
+										activeFileIdRef.current &&
+										!normalized.some((f) => f.id === activeFileIdRef.current)
+									) {
+										const first = normalized.find((f) => f.type === "file") ?? null;
+										setActiveFileId(first?.id ?? null);
+										setOpenTabIds(first ? [first.id] : []);
 									}
+									getSocket().emit(WorkspaceServiceMsg.FILE_TREE_UPDATED, projectId);
 								}}
-							/>
-						)}
-						{sidebarTab === "env" && (
-							<EnvPanel
-								projectId={projectId}
-								env={project.env}
-								canManageEnv={canManageEnv}
-								onEnvUpdated={(env: ProjectEnv) => {
-									setProject((prev) => (prev ? { ...prev, env } : prev));
-									getSocket().emit(WorkspaceServiceMsg.ENV_UPDATED, projectId);
-								}}
+								onOpenGithubImport={() => openGithubRef.current?.openDialog()}
+								onOpenGithubPush={() => saveGithubRef.current?.openDialog()}
 							/>
 						)}
 						{sidebarTab === "ai" && (
 							<AiAssistantPanel
-								code={activeFile?.content ?? ""}
+								code={editorRef.current?.getValue() ?? activeFile?.content ?? ""}
 								language={activeFile?.language ?? "plaintext"}
 								filePath={activeFile?.path ?? "untitled"}
+								terminalOutput={
+									selectedExecution
+										? [
+												selectedExecution.compileOutput,
+												selectedExecution.stdout,
+												selectedExecution.stderr,
+											]
+												.filter(Boolean)
+												.join("\n")
+										: ""
+								}
 								getSelection={() => {
 									const ed = editorRef.current;
 									const sel = ed?.getSelection();
@@ -1277,16 +1197,18 @@ export default function WorkspacePage() {
 					</ResizablePanel>
 
 					<ResizableHandle className="bg-slate-800/80 hover:bg-cyan-400/40" />
+						</>
+					)}
 
 					{/* Center Editor + Terminal */}
-					<ResizablePanel defaultSize={80} minSize={40}>
+					<ResizablePanel defaultSize={sidebarOpen ? 78 : 100} minSize={35}>
 						<ResizablePanelGroup direction="vertical">
 							{/* Editor + Optional Live Preview */}
 							<ResizablePanel defaultSize={70} minSize={30}>
-								<div className="flex h-full flex-col">
+								<div className="flex h-full min-w-0 flex-col">
 									{/* File Tabs */}
-									<div className="flex h-9 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/90 px-2">
-										<div className="flex items-center gap-1 overflow-x-auto">
+									<div className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 bg-slate-950/90 px-2 py-0.5 sm:flex-nowrap">
+										<div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
 											{openTabIds.map((id) => {
 												const f = files.find((item) => item.id === id);
 												if (!f) return null;
@@ -1343,7 +1265,7 @@ export default function WorkspacePage() {
 													}}
 													className="rounded border border-[#D4AF37]/35 bg-[#121620] px-2 py-0.5 font-mono text-[11px] text-[#F0CE68] focus:border-[#D4AF37] outline-none"
 												>
-													{LANGUAGES.map((l) => (
+													{Array.from(new Set([...LANGUAGES, activeFile.language])).map((l) => (
 														<option key={l} value={l} className="bg-[#0B0D12] text-[#F4EFE6]">
 															{l}
 														</option>
@@ -1364,36 +1286,63 @@ export default function WorkspacePage() {
 										)}
 									</div>
 
-									{/* Smart Suggestions Bar */}
+									{/* Oracle Inline Code Suggestions Bar */}
 									{suggestions.length > 0 && (
-										<div className="flex items-center gap-2 overflow-x-auto border-b border-cyan-400/15 bg-cyan-950/25 px-3 py-1.5 text-xs">
-											<span className="shrink-0 font-semibold text-cyan-300">
-												Suggestions:
-											</span>
-											{suggestions.map((s) => (
+										<div className="border-b border-[#A78BFA]/25 bg-[#121620] px-3 py-2 text-xs space-y-1.5">
+											<div className="flex items-center justify-between gap-2">
+												<span className="flex items-center gap-1.5 font-semibold text-[#A78BFA]">
+													<Sparkles className="size-3.5" />
+													<span>Oracle Inline Suggestions ({oracleLanguage || activeFile?.language})</span>
+													{oracleProvider && (
+														<span className="rounded border border-[#D4AF37]/25 bg-[#090B10] px-1.5 py-0.2 font-mono text-[10px] text-[#E6DEC8]/65">
+															{oracleProvider}
+														</span>
+													)}
+												</span>
 												<button
-													key={s.id}
 													type="button"
-													title={s.detail}
-													onClick={() => insertIntoEditor(s.insertText)}
-													className="shrink-0 rounded border border-cyan-400/25 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-cyan-500/20"
+													onClick={() => setSuggestions([])}
+													className="text-[#E6DEC8]/60 hover:text-[#F4EFE6]"
+													title="Dismiss Oracle suggestions"
 												>
-													+ {s.label}
+													<X className="size-3.5" />
 												</button>
-											))}
-											<button
-												type="button"
-												onClick={() => setSuggestions([])}
-												className="ml-auto text-slate-400 hover:text-white"
-											>
-												<X className="size-3.5" />
-											</button>
+											</div>
+											<div className="flex flex-wrap gap-2">
+												{suggestions.map((s) => (
+													<div
+														key={s.id}
+														className="flex max-w-xs flex-col justify-between gap-1 rounded-lg border border-[#A78BFA]/30 bg-[#090B10] p-2"
+													>
+														<div>
+															<div className="font-semibold text-[11px] text-[#F4EFE6]">
+																{s.label}
+															</div>
+															<div className="text-[10.5px] text-[#E6DEC8]/70 leading-snug">
+																{s.detail}
+															</div>
+														</div>
+														<div className="flex items-center justify-between gap-2 pt-1">
+															<code className="truncate font-mono text-[10px] text-[#38BDF8]">
+																{s.insertText.split("\n")[0]}
+															</code>
+															<button
+																type="button"
+																onClick={() => insertIntoEditor(s.insertText)}
+																className="shrink-0 rounded border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-semibold text-[#F0CE68] hover:bg-[#D4AF37] hover:text-[#090B10] transition-colors"
+															>
+																Insert
+															</button>
+														</div>
+													</div>
+												))}
+											</div>
 										</div>
 									)}
 
 									{/* Monaco + Live Preview */}
-									<div className="flex flex-1 overflow-hidden">
-										<div className="flex-1 overflow-hidden">
+									<div className="relative flex min-w-0 flex-1 overflow-hidden">
+										<div className="min-w-0 flex-1 overflow-hidden">
 											{activeFile ? (
 												<Editor
 													key={activeFile.id}
@@ -1413,6 +1362,17 @@ export default function WorkspacePage() {
 														editorRef.current = editor;
 														monacoRef.current = monacoInst;
 
+														const model = editor.getModel();
+														if (model && activeFile) {
+															monacoInst.editor.setModelLanguage(
+																model,
+																inferLanguageFromFilename(
+																	activeFile.name,
+																	activeFile.language,
+																),
+															);
+														}
+
 														if (collabSessionRef.current && activeFile) {
 															void collabSessionRef.current.bindEditor({
 																fileKey: activeFile.id,
@@ -1422,37 +1382,6 @@ export default function WorkspacePage() {
 																initialContent: activeFile.content,
 															});
 														}
-
-														// Breakpoint gutter click
-														editor.onMouseDown((e) => {
-															if (
-																e.target.type ===
-																monacoInst.editor.MouseTargetType
-																	.GUTTER_GLYPH_MARGIN ||
-																e.target.type ===
-																monacoInst.editor.MouseTargetType
-																	.GUTTER_LINE_NUMBERS
-															) {
-																const line = e.target.position?.lineNumber;
-																if (line && activeFileIdRef.current) {
-																	const f = files.find(
-																		(item) =>
-																			item.id === activeFileIdRef.current,
-																	);
-																	if (f) {
-																		getSocket().emit(
-																			WorkspaceServiceMsg.DEBUG_UPDATED,
-																			{
-																				projectId,
-																				action: "toggleBreakpoint",
-																				filePath: f.path,
-																				line,
-																			},
-																		);
-																	}
-																}
-															}
-														});
 
 														// Cursor broadcast
 														editor.onDidChangeCursorSelection((e) => {
@@ -1522,17 +1451,17 @@ export default function WorkspacePage() {
 										</div>
 
 										{showPreview && (
-											<div className="w-2/5 border-l border-slate-800 bg-white">
+											<div className="w-2/5 max-md:absolute max-md:inset-0 max-md:z-20 max-md:w-full border-l border-slate-800 bg-white">
 												<LivePreview value={activeFile?.content ?? ""} />
 											</div>
 										)}
 										{showNotepad && (
-											<div className="w-1/3 border-l border-slate-800 bg-slate-950">
+											<div className="w-1/3 max-md:absolute max-md:inset-0 max-md:z-20 max-md:w-full border-l border-slate-800 bg-slate-950">
 												<Notepad markdown={mdContent} />
 											</div>
 										)}
 										{showVideo && (
-											<div className="w-72 border-l border-slate-800 bg-slate-950">
+											<div className="w-72 max-md:absolute max-md:inset-0 max-md:z-20 max-md:w-full border-l border-slate-800 bg-slate-950">
 												<WebcamStream users={userMap.getAll()} />
 											</div>
 										)}
@@ -1558,8 +1487,6 @@ export default function WorkspacePage() {
 									terminalCmd={terminalCmd}
 									onTerminalCmdChange={setTerminalCmd}
 									onTerminalSubmit={handleTerminalCommand}
-									stdinInput={stdinInput}
-									onStdinChange={setStdinInput}
 									cursorPos={cursorPos}
 									canExecute={canExecute}
 									onClearAll={() => {
@@ -1608,8 +1535,45 @@ export default function WorkspacePage() {
 				ref={openGithubRef}
 				editor={editorRef.current}
 				monaco={monacoRef.current}
+				projectId={projectId}
+				onWorkspaceImported={({ files: importedFiles, git: updatedGit, entryFileId }) => {
+					const normalized = importedFiles.map((f) =>
+						f.type === "file"
+							? { ...f, language: inferLanguageFromFilename(f.name, f.language) }
+							: f,
+					);
+					setFiles(normalized);
+					setGit(updatedGit);
+					setDirtyIds(new Set());
+					const targetId =
+						entryFileId || normalized.find((f) => f.type === "file")?.id || null;
+					setActiveFileId(targetId);
+					setOpenTabIds(targetId ? [targetId] : []);
+					getSocket().emit(WorkspaceServiceMsg.FILE_TREE_UPDATED, projectId);
+					getSocket().emit(WorkspaceServiceMsg.GIT_UPDATED, projectId);
+				}}
 			/>
-			<SaveToGithubDialog ref={saveGithubRef} editor={editorRef.current} />
+			<SaveToGithubDialog
+				ref={saveGithubRef}
+				editor={editorRef.current}
+				projectId={projectId}
+				git={git}
+				onFlushUnsavedFiles={flushUnsavedFiles}
+				onPushSuccess={({ git: updatedGit, commitSha, commitUrl, branch, repoFullName }) => {
+					setGit(updatedGit);
+					setDirtyIds(new Set());
+					setTerminalLogs((prev) => [
+						...prev,
+						{
+							id: `git-push-${Date.now()}`,
+							kind: "output",
+							header: `GitHub Push • ${repoFullName} (${branch}) • ${commitSha.slice(0, 7)}`,
+							text: `Pushed workspace snapshot to ${commitUrl}`,
+						},
+					]);
+					getSocket().emit(WorkspaceServiceMsg.GIT_UPDATED, projectId);
+				}}
+			/>
 
 			{/* Drawers */}
 			<CollaborationDrawer

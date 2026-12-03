@@ -302,8 +302,8 @@ export default function DashboardPage() {
 
 			{/* Top Header - Olympian Obsidian & Gold */}
 			<header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#090B10]/95 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.7)]">
-				<div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
-					<div className="flex items-center gap-3 sm:gap-4">
+				<div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 sm:px-6 py-3">
+					<div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
 						<Link href="/" className="group flex items-center gap-2.5 transition shrink-0">
 							<OlympusEmblem size={26} className="shrink-0 transition-transform group-hover:scale-105" />
 							<div className="flex items-center gap-2">
@@ -321,12 +321,12 @@ export default function DashboardPage() {
 						</span>
 					</div>
 
-					<div className="flex items-center gap-2 sm:gap-3 shrink-0">
+					<div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 min-w-0">
 						<Button
 							variant="outline"
 							size="sm"
 							onClick={() => setInviteOpen(true)}
-							className="min-h-[38px] rounded-xl border-[#D4AF37]/45 bg-[#D4AF37]/10 px-3 text-xs font-semibold text-[#F0CE68] hover:bg-[#D4AF37]/25 whitespace-nowrap"
+							className="h-9 rounded-xl border-[#D4AF37]/45 bg-[#D4AF37]/10 px-2.5 sm:px-3 text-xs font-semibold text-[#F0CE68] hover:bg-[#D4AF37]/25 whitespace-nowrap"
 						>
 							<UserPlus className="mr-1.5 size-3.5 text-[#F0CE68]" />
 							<span>Join Sanctum</span>
@@ -334,13 +334,13 @@ export default function DashboardPage() {
 						<Button
 							size="sm"
 							onClick={() => setCreateOpen(true)}
-							className="min-h-[38px] rounded-xl border border-[#D4AF37] bg-gradient-to-r from-[#D4AF37] via-[#F0CE68] to-[#F97316] px-3.5 sm:px-4 text-xs font-bold text-[#0B0D12] shadow-[0_0_15px_rgba(212,175,55,0.35)] hover:brightness-110 whitespace-nowrap"
+							className="h-9 rounded-xl border border-[#D4AF37] bg-gradient-to-r from-[#D4AF37] via-[#F0CE68] to-[#F97316] px-3 sm:px-4 text-xs font-bold text-[#0B0D12] shadow-[0_0_15px_rgba(212,175,55,0.35)] hover:brightness-110 whitespace-nowrap"
 						>
 							<Plus className="mr-1.5 size-3.5" />
 							<span>Forge Sanctuary</span>
 						</Button>
 
-						<div className="ml-1 sm:ml-2 flex items-center gap-2 border-l border-[#D4AF37]/20 pl-2.5 sm:pl-3">
+						<div className="flex items-center gap-1.5 sm:gap-2 border-l border-[#D4AF37]/20 pl-2 sm:pl-3">
 							<button
 								type="button"
 								onClick={() => setProfileOpen(true)}
@@ -769,7 +769,7 @@ export default function DashboardPage() {
 							/>
 						</div>
 
-						<div className="grid grid-cols-2 gap-3">
+						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 							<div className="space-y-1.5">
 								<Label className="font-mono text-[11px] font-semibold tracking-wider text-[#F0CE68] uppercase">
 									Font Size
