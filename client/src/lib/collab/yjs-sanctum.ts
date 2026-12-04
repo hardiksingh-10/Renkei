@@ -331,8 +331,8 @@ export class SanctumCollabSession {
 			this.setStatus("connecting");
 			this.websocket = new HocuspocusProviderWebsocket({
 				url,
-				maxAttempts: 2,
-				delay: 1500,
+				maxAttempts: 10,
+				delay: 2000,
 			});
 
 			this.provider = new HocuspocusProvider({

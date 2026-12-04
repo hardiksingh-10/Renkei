@@ -9,9 +9,10 @@ export const BASE_CLIENT_URL =
 		: (process.env.NEXT_PUBLIC_CLIENT_BASE_URL ?? "http://localhost:3000");
 
 export const BASE_SERVER_URL =
-	typeof window !== "undefined" && window.location?.hostname
+	process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") ||
+	(typeof window !== "undefined" && window.location?.hostname
 		? `${window.location.protocol}//${window.location.hostname}:3001`
-		: (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001");
+		: "http://localhost:3001");
 
 export const GITHUB_API_URL = "https://api.github.com";
 export const GITHUB_OAUTH_URL = "https://github.com/login/oauth";
