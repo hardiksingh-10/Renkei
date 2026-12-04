@@ -1,14 +1,3 @@
-/**
- * Monaco editor service functions for editor lifecycle and configuration.
- * Features:
- * - Theme management
- * - Editor initialization
- * - Event handling
- * - Socket integration
- *
- * By Kunal Das
- */
-
 import { CodeServiceMsg, ScrollServiceMsg } from "@/types/message";
 import type { Cursor, EditOp } from "@/types/operation";
 import type { Monaco } from "@monaco-editor/react";
@@ -21,10 +10,6 @@ import { getSocket } from "@/lib/socket";
 import { MONACO_THEMES } from "@/lib/monaco-themes";
 import { registerMonaco, OLYMPIAN_THEME_ID } from "@/lib/init-editor-theme";
 
-/**
- * Handle the Monaco editor before mounting.
- * @param monaco Monaco instance.
- */
 export const handleBeforeMount = async (monaco: Monaco): Promise<void> => {
   registerMonaco(monaco);
   Object.entries(MONACO_THEMES).forEach(([name, theme]) => {
@@ -33,14 +18,6 @@ export const handleBeforeMount = async (monaco: Monaco): Promise<void> => {
   monaco.editor.setTheme(OLYMPIAN_THEME_ID);
 };
 
-/**
- * Handle the Monaco editor after mounting.
- * @param editor Monaco editor instance
- * @param monaco Monaco instance
- * @param editorRef Editor reference function
- * @param monacoRef Monaco reference function
- * @param editorInstanceRef Editor instance reference
- */
 export const handleOnMount = (
   editor: monaco.editor.IStandaloneCodeEditor,
   monaco: Monaco,
@@ -73,12 +50,9 @@ export const handleOnMount = (
 
   editor.getModel()?.setEOL(monaco.editor.EndOfLineSequence.LF);
 
-  // Disable unwanted validations
   monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({
     diagnosticCodesToIgnore: [
-      // 2304, // Ignore "Cannot find name" error
-      // 2339, // Ignore "Property does not exist" error
-      2792, // Ignore "Cannot find module" error
+      2792,
     ],
   });
 
@@ -89,7 +63,6 @@ export const handleOnMount = (
       selected: editor.getModel()?.getValueLengthInRange(e.selection) || 0,
     });
 
-    // If the selection is empty, send only the cursor position
     if (
       e.selection.startLineNumber === e.selection.endLineNumber &&
       e.selection.startColumn === e.selection.endColumn
@@ -112,7 +85,7 @@ export const handleOnMount = (
 
   const scrollDisposable = editor.onDidScrollChange((e) => {
     if (storage.getFollowUserId()) {
-      return; // If following another user, do not emit scroll events
+      return;
     }
     socket.emit(ScrollServiceMsg.UPDATE_SCROLL, [e.scrollLeft, e.scrollTop]);
   });
@@ -121,12 +94,6 @@ export const handleOnMount = (
   disposablesRef.current.push(scrollDisposable);
 };
 
-/**
- * Handle changes in the editor.
- * @param value Current value in the editor.
- * @param ev Editor change event.
- * @param skipUpdateRef Skip update reference.
- */
 export const handleOnChange = (
   _value: string | undefined,
   ev: monaco.editor.IModelContentChangedEvent,

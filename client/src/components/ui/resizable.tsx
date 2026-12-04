@@ -23,9 +23,6 @@ const ResizablePanel = ResizablePrimitive.Panel;
 
 const ResizableHandle = ({
 	withHandle,
-	// hitAreaMargins is a react-resizable-panels v2+ prop.
-	// It extends the mouse-detection zone in JS — bypassing CSS stacking issues entirely.
-	// 'fine' = mouse/trackpad pixels, 'coarse' = touch pixels
 	hitAreaMargins = { coarse: 20, fine: 10 },
 	className,
 	...props
@@ -35,8 +32,6 @@ const ResizableHandle = ({
 	<ResizablePrimitive.PanelResizeHandle
 		hitAreaMargins={hitAreaMargins}
 		className={cn(
-			// z-10 ensures the handle sits ABOVE adjacent panels in z-order,
-			// so its hit area isn't blocked by panels that render later in the DOM
 			"relative z-10 flex w-px items-center justify-center bg-border",
 			"after:absolute after:inset-y-0 after:left-1/2 after:w-4 after:-translate-x-1/2",
 			"hover:bg-primary/30 transition-colors duration-150",

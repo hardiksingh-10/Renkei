@@ -1,13 +1,3 @@
-/**
- * User list component that displays active room participants.
- * Features:
- * - Avatar stack display
- * - Scrollable interface
- * - Accessible markup
- *
- * By Kunal Das
- */
-
 import type { User } from "@/types/user";
 import { useTheme } from "next-themes";
 import { Avatar } from "@/components/avatar";

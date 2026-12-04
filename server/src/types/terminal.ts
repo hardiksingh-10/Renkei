@@ -1,13 +1,3 @@
-/**
- * Types for code execution results and terminal output.
- * Includes:
- * - Execution result interface
- * - Result type enumeration
- * - Output metadata
- *
- * By Kunal Das
- */
-
 export interface ExecutionResult {
   executionTime?: number;
   language: string;

@@ -1,10 +1,3 @@
-/**
- * Push / Save to GitHub dialog component.
- * In Workspace mode (`projectId` provided): flushes unsaved edits, commits pending changes cleanly,
- * pushes atomically to linked/selected/newly-created GitHub repo & branch, and shows SHA + link confirmation.
- * Preserves legacy single-file SaveToGithubDialog behavior when used in Instant Room mode.
- */
-
 import * as Form from "@radix-ui/react-form";
 import type * as monaco from "monaco-editor";
 import {
@@ -75,7 +68,6 @@ const SaveToGithubDialog = forwardRef<
 	SaveToGithubDialogRef,
 	SaveToGithubDialogProps
 >(({ editor, projectId, git, onFlushUnsavedFiles, onPushSuccess }, ref) => {
-	// Workspace Push mode state
 	const [forgeAuth, setForgeAuth] = useState<ForgeAuthStatus | null>(null);
 	const [patInput, setPatInput] = useState("");
 	const [connectingPat, setConnectingPat] = useState(false);
@@ -96,7 +88,6 @@ const SaveToGithubDialog = forwardRef<
 	const [pushError, setPushError] = useState<string | null>(null);
 	const [pushSuccess, setPushSuccess] = useState<WorkspacePushResult | null>(null);
 
-	// Legacy Instant Room mode state
 	const [fileName, setFileName] = useState("");
 	const [commitSummary, setCommitSummary] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -239,7 +230,6 @@ const SaveToGithubDialog = forwardRef<
 		}
 	};
 
-	// Workspace Full Push Dialog
 	if (projectId) {
 		const uncommittedCount = git?.changes.length ?? 0;
 
@@ -256,7 +246,6 @@ const SaveToGithubDialog = forwardRef<
 						</DialogDescription>
 					</DialogHeader>
 
-					{/* Auth Bar */}
 					<div className="rounded-xl border border-[#D4AF37]/25 bg-[#121620] p-3 space-y-2">
 						<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 							<span
@@ -303,7 +292,6 @@ const SaveToGithubDialog = forwardRef<
 					</div>
 
 					<form onSubmit={handleWorkspacePush} className="min-w-0 space-y-3 text-xs">
-						{/* Target Selection Tabs */}
 						<div className="flex flex-wrap gap-1.5 rounded-lg border border-[#D4AF37]/20 bg-[#121620] p-1">
 							{git?.githubRepo && (
 								<button
@@ -432,7 +420,6 @@ const SaveToGithubDialog = forwardRef<
 							</div>
 						)}
 
-						{/* Uncommitted Changes + Commit Message */}
 						<div className="space-y-1.5 rounded-lg border border-[#D4AF37]/20 bg-[#121620]/50 p-3">
 							<div className="flex items-center justify-between text-[11px]">
 								<span className="font-semibold text-[#F4EFE6]">
@@ -510,7 +497,6 @@ const SaveToGithubDialog = forwardRef<
 		);
 	}
 
-	// Legacy Instant Room single-file save dialog
 	const handleLegacySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setIsSubmitting(true);

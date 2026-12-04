@@ -1,13 +1,3 @@
-/**
- * Welcome message component displayed in shared terminal.
- * Features:
- * - App logo and branding
- * - Usage instructions
- * - Terminal formatting
- *
- * By Kunal Das
- */
-
 import { OlympusEmblem } from "@/components/olympus/olympus-emblem";
 
 const WelcomeMsg = () => (

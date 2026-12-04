@@ -1,13 +1,3 @@
-/**
- * User management class for handling user data and color assignments.
- * Features:
- * - Username mapping
- * - Color generation and caching
- * - Bulk operations support
- *
- * By Kunal Das
- */
-
 import type { User } from "@/types/user";
 
 import { getBackgroundColor, getTextColor } from "@/lib/utils";
@@ -25,7 +15,6 @@ export class UserMap {
     this.users = new Map();
   }
 
-  // Calculate and cache colors when adding a user
   private calculateUserData(username: string): UserData {
     return {
       username,
@@ -34,44 +23,36 @@ export class UserMap {
     };
   }
 
-  // Add a new user or update existing user
   add(id: string, username: string): void {
     this.users.set(id, this.calculateUserData(username));
   }
 
-  // Add multiple users at once
   addBulk(usersDict: Record<string, string>): void {
     for (const [id, username] of Object.entries(usersDict)) {
       this.add(id, username);
     }
   }
 
-  // Get username by ID
   get(id: string): string | undefined {
     return this.users.get(id)?.username;
   }
 
-  // Delete a user by ID
   delete(id: string): boolean {
     return this.users.delete(id);
   }
 
-  // Clear all users
   clear(): void {
     this.users.clear();
   }
 
-  // Get cached background color by ID
   getBackgroundColor(id: string): string {
     return this.users.get(id)?.backgroundColor ?? getBackgroundColor("");
   }
 
-  // Get cached text color by ID
   getTextColor(id: string): string {
     return this.users.get(id)?.textColor ?? getTextColor("");
   }
 
-  // Get all colors for a user
   getColors(id: string): { backgroundColor: string; color: string } {
     const userData = this.users.get(id);
     return {
@@ -80,7 +61,6 @@ export class UserMap {
     };
   }
 
-  // Get all users as an array of User objects
   getAll(): User[] {
     return Array.from(this.users.entries()).map(([id, data]) => ({
       id,
@@ -89,5 +69,4 @@ export class UserMap {
   }
 }
 
-// Create a singleton instance
 export const userMap = new UserMap();

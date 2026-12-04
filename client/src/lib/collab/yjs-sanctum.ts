@@ -9,15 +9,12 @@ import type * as monaco from "monaco-editor";
 import { Awareness, encodeAwarenessUpdate, applyAwarenessUpdate } from "y-protocols/awareness";
 import * as Y from "yjs";
 
-/**
- * Olympian Realm Accent Colors assigned to collaborators in Yjs Awareness.
- */
 export const OLYMPUS_REALM_COLORS = [
-	"#D4AF37", // Zeus Burnished Gold
-	"#38BDF8", // Aether Sky Cyan
-	"#F97316", // Hephaestus Forge Orange
-	"#A78BFA", // Athena Oracle Violet
-	"#34D399", // Artemis Emerald
+	"#D4AF37",
+	"#38BDF8",
+	"#F97316",
+	"#A78BFA",
+	"#34D399",
 ] as const;
 
 export interface AwarenessCursorRange {
@@ -134,13 +131,6 @@ function removeAwarenessCursorStyle(clientId: number | string): void {
 	document.getElementById(`yjs-awareness-style-${clientId}`)?.remove();
 }
 
-/**
- * Real-time Yjs + Hocuspocus + Yjs Awareness Collaboration Session.
- * - Binds `Y.Text` per file key cleanly via `y-monaco`.
- * - Broadcasts live cursor position, selection range, active file, and typing badge via Yjs Awareness.
- * - Connects to Hocuspocus when available and automatically provides BroadcastChannel CRDT sync
- *   across tabs when Hocuspocus is offline or unconfigured during local demos.
- */
 export class SanctumCollabSession {
 	readonly yDoc: Y.Doc;
 	readonly awareness: Awareness;
@@ -221,7 +211,6 @@ export class SanctumCollabSession {
 						update: Array.from(update),
 					});
 				} catch {
-					// Ignore channel errors on closed tabs
 				}
 			}
 
@@ -262,7 +251,6 @@ export class SanctumCollabSession {
 								update: Array.from(encoded),
 							});
 						} catch {
-							// Ignore broadcast errors
 						}
 					}
 				}
@@ -322,7 +310,6 @@ export class SanctumCollabSession {
 			}
 		};
 
-		// Request existing state from any open sibling tab immediately
 		this.broadcastChannel.postMessage({
 			kind: "sync-request",
 			sender: this.yDoc.clientID,
@@ -415,10 +402,6 @@ export class SanctumCollabSession {
 		});
 	}
 
-	/**
-	 * Binds a Monaco Editor instance to the Y.Text shared sequence for `fileKey`.
-	 * Cleanly destroys any previous file binding so switching files/tabs never leaks observers.
-	 */
 	async bindEditor(params: {
 		fileKey: string;
 		fileName: string;
@@ -471,7 +454,6 @@ export class SanctumCollabSession {
 		});
 
 		const contentDisposable = params.editor.onDidChangeModelContent((ev) => {
-			// Skip if triggered by remote sync
 			if (ev.isFlush) return;
 			this.updateLocalAwareness({
 				fileId: params.fileKey,
@@ -586,11 +568,6 @@ export class SanctumCollabSession {
 		}
 	}
 
-	/**
-	 * Interactive Demo Helper:
-	 * Simulates a collaborator (e.g. "Athena" or "Zeus") editing Y.Text via CRDT
-	 * transactions while broadcasting live cursor movement & selection range.
-	 */
 	toggleSimulatedPeer(name: "Zeus" | "Athena" | "Hermes", color: string): boolean {
 		const existingEntry = [...this.simulatedPeers.values()].find(
 			(p) => p.state.name === name,
@@ -629,7 +606,6 @@ export class SanctumCollabSession {
 			);
 
 			if (step % 2 === 0 && step < 8) {
-				// Insert non-destructive CRDT comment at end of file on step 0
 				if (step === 0) {
 					const commentLine = `\n# [${name} @ Yjs CRDT] Live collaborative edit verified\n`;
 					if (!textStr.includes(`[${name} @ Yjs CRDT]`)) {
@@ -680,7 +656,6 @@ export class SanctumCollabSession {
 		this.simulatedPeers.clear();
 		this.unbindEditor();
 
-		// Clear awareness state cleanly so offline peers never remain stuck
 		this.awareness.setLocalState(null);
 		this.awareness.destroy();
 		this.provider?.destroy();

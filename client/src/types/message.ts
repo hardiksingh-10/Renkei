@@ -1,7 +1,3 @@
-/**
- * Socket.IO message type enums for Renkei service communication.
- */
-
 export enum RoomServiceMsg {
   CREATE = "A",
   JOIN = "B",

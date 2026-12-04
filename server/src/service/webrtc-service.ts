@@ -1,13 +1,3 @@
-/**
- * WebRTC service handlers for peer-to-peer video streaming.
- * Features:
- * - Targeted stream signaling
- * - Camera state sync
- * - User notification
- *
- * By Kunal Das
- */
-
 import { StreamServiceMsg } from "../types/message.js";
 import type { SignalData } from "simple-peer";
 import type { Socket } from "../types.js";
@@ -15,7 +5,6 @@ import type { Socket } from "../types.js";
 import * as roomService from "./room-service.js";
 import * as userService from "./user-service.js";
 
-// Notify all other users in the room that this user is ready to stream
 export const onStreamReady = (socket: Socket) => {
 	const room = roomService.getUserRoom(socket);
 	const customId = userService.getCustomId(socket.id);
@@ -24,7 +13,6 @@ export const onStreamReady = (socket: Socket) => {
 	}
 };
 
-// Forward the WebRTC signal to the specific target user only
 export const handleSignal = (
 	socket: Socket,
 	data: { signal: SignalData; targetUserID: string },
@@ -43,7 +31,6 @@ export const handleSignal = (
 	});
 };
 
-// Notify all other users in the room that this user's camera is off
 export const onCameraOff = (socket: Socket) => {
 	const room = roomService.getUserRoom(socket);
 	const customId = userService.getCustomId(socket.id);

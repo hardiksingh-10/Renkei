@@ -1,13 +1,3 @@
-/**
- * Device stream control functions for webcam interface.
- * Features:
- * - Camera toggle with peer track cleanup
- * - Camera rotation (mobile)
- * - Microphone toggle
- *
- * By Kunal Das
- */
-
 import { StreamServiceMsg } from "@/types/message";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { isMobile } from "react-device-detect";
@@ -17,7 +7,6 @@ import { toast } from "sonner";
 import { getSocket } from "@/lib/socket";
 import { parseError } from "@/lib/utils";
 
-// Remove all tracks from peer connections before stopping them
 const removeTracksFromPeers = (
   stream: MediaStream,
   peersRef: RefObject<Record<string, Peer.Instance>>,
@@ -31,13 +20,11 @@ const removeTracksFromPeers = (
       try {
         peer.removeTrack(track, stream);
       } catch {
-        // Track may not be on this peer, that's OK
       }
     }
   }
 };
 
-// Stop all tracks and clean up the local stream
 const stopLocalStream = (
   streamRef: RefObject<MediaStream | null>,
   videoRef: RefObject<HTMLVideoElement | null>,
@@ -53,7 +40,6 @@ const stopLocalStream = (
   streamRef.current = null;
 };
 
-// Toggle camera on/off
 export const toggleCamera = async (
   cameraOn: boolean,
   setCameraOn: Dispatch<SetStateAction<boolean>>,
@@ -67,7 +53,6 @@ export const toggleCamera = async (
 
   try {
     if (cameraOn) {
-      // Turning off - remove tracks from peers, stop stream, notify others
       if (streamRef.current) {
         removeTracksFromPeers(streamRef.current, peersRef);
       }
@@ -76,7 +61,6 @@ export const toggleCamera = async (
       setCameraOn(false);
       setMicOn(false);
     } else {
-      // Turning on - get media stream and set up peer tracks
       const mediaStarted = await getMedia();
       if (mediaStarted) {
         setCameraOn(true);
@@ -87,7 +71,6 @@ export const toggleCamera = async (
   }
 };
 
-// Rotate camera (mobile only)
 export const rotateCamera = async (
   cameraOn: boolean,
   cameraFacingMode: string,
@@ -103,18 +86,15 @@ export const rotateCamera = async (
   setCameraFacingMode(newFacingMode);
 
   if (cameraOn) {
-    // Stop current stream
     if (streamRef.current) {
       for (const track of streamRef.current.getTracks()) {
         track.stop();
       }
     }
-    // Get new stream with rotated camera
     await getMedia();
   }
 };
 
-// Toggle microphone
 export const toggleMic = (
   micOn: boolean,
   setMicOn: Dispatch<SetStateAction<boolean>>,

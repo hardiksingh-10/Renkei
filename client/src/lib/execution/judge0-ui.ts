@@ -1,7 +1,3 @@
-/**
- * Shared UI helpers for Judge0 execution status badges, resource metrics, and language metadata.
- */
-
 export interface Judge0BadgeInfo {
 	label: string;
 	badgeClass: string;

@@ -1,13 +1,3 @@
-/**
- * Device controls component for managing media devices.
- * Features:
- * - Device selection dropdown
- * - Enable/disable toggle
- * - Permission handling
- *
- * By Kunal Das
- */
-
 import { type ElementType, useCallback, useState } from "react";
 
 import { toast } from "sonner";
@@ -79,7 +69,6 @@ const DeviceControls = ({
 			}
 
 			if (deviceKind === "audiooutput") {
-				// For speakers, we need to handle them differently
 				const devices = await navigator.mediaDevices.enumerateDevices();
 				const hasOutputDevices = devices.some(
 					(device) =>
@@ -87,7 +76,6 @@ const DeviceControls = ({
 				);
 
 				if (!hasOutputDevices) {
-					// If no labeled output devices found, request audio input permission
 					const stream = await navigator.mediaDevices.getUserMedia({
 						audio: true,
 					});
@@ -96,7 +84,6 @@ const DeviceControls = ({
 					}
 				}
 			} else {
-				// For camera and microphone
 				const constraints = {
 					[deviceKind === "videoinput" ? "video" : "audio"]: true,
 				};
@@ -107,7 +94,6 @@ const DeviceControls = ({
 				}
 			}
 
-			// Only update the device list for this specific type
 			if (onDevicePermissionGranted) {
 				await onDevicePermissionGranted(deviceKind);
 			}

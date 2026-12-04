@@ -1,10 +1,3 @@
-/**
- * Editor theme utility that manages Monaco editor themes.
- * Dedicated to RENKEI — The Unity of Olympus Greek Mythology Theme.
- *
- * By Kunal Das & Renkei Team
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import { MONACO_THEMES } from "./monaco-themes";
 
@@ -65,7 +58,6 @@ let globalMonaco: Monaco | null = null;
 export const registerMonaco = (monaco: Monaco) => {
   globalMonaco = monaco;
 
-  // Define Olympian Obsidian & Burnished Gold theme in Monaco
   monaco.editor.defineTheme(OLYMPIAN_THEME_ID, {
     base: "vs-dark",
     inherit: true,
@@ -103,7 +95,6 @@ export const registerMonaco = (monaco: Monaco) => {
       ? localStorage.getItem("editorTheme")
       : null;
 
-  // Always prefer Olympian Dark or saved custom theme (never fallback to white light mode)
   if (savedTheme && savedTheme !== "light") {
     monaco.editor.setTheme(savedTheme);
   } else {
@@ -116,7 +107,6 @@ export const initEditorTheme = () => {
     return;
   }
 
-  // Force dark mode class across document
   document.documentElement.classList.add("dark");
   document.documentElement.classList.remove("light");
 

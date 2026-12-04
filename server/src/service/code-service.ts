@@ -1,14 +1,3 @@
-/**
- * Code synchronization service for collaborative editing.
- * Features:
- * - Room data management
- * - Code update handling
- * - Language state sync
- * - Real-time broadcast
- *
- * By Kunal Das
- */
-
 import { CodeServiceMsg } from "../types/message.js";
 import type { EditOp } from "../types/operation.js";
 import type { Server, Socket } from "../types.js";
@@ -16,16 +5,13 @@ import type { Server, Socket } from "../types.js";
 import { getUserRoom } from "./room-service.js";
 import { getCustomId } from "./user-service.js";
 
-// Use a single Map for all room data to reduce memory overhead
 interface RoomData {
 	code: string;
 	langId: string;
 }
 
-// Core data structure for room management
 const roomData = new Map<string, RoomData>();
 
-// Default language ID for initial sanctum
 const DEFAULT_LANG_ID = "python";
 
 const OLYMPIAN_INIT_CODE = `# ✦ RENKEI — THE UNITY OF OLYMPUS ✦
@@ -40,16 +26,10 @@ for idx, node in enumerate(pantheon, 1):
     print(f"[{idx}] Active Node: {node}")
 `;
 
-/**
- * Room existence check - O(1) operation
- */
 export const roomExists = (roomID: string): boolean => {
 	return roomData.has(roomID);
 };
 
-/**
- * Initialize room data if not present
- */
 function initializeRoom(roomID: string): RoomData {
 	let data = roomData.get(roomID);
 	if (!data) {
@@ -59,31 +39,19 @@ function initializeRoom(roomID: string): RoomData {
 	return data;
 }
 
-/**
- * Get code with O(1) lookup
- */
 export const getCode = (roomID: string): string => {
 	return roomData.get(roomID)?.code || "";
 };
 
-/**
- * Get language ID with O(1) lookup
- */
 export const getLang = (roomID: string): string => {
 	return roomData.get(roomID)?.langId || DEFAULT_LANG_ID;
 };
 
-/**
- * Set language ID with single operation
- */
 export const setLang = (roomID: string, langId: string): void => {
 	const data = initializeRoom(roomID);
 	data.langId = langId;
 };
 
-/**
- * Optimized code sync
- */
 export const syncCode = (socket: Socket, io: Server): void => {
 	const customId = getCustomId(socket.id);
 	const roomId = getUserRoom(socket);
@@ -93,9 +61,6 @@ export const syncCode = (socket: Socket, io: Server): void => {
 	}
 };
 
-/**
- * Optimized language sync
- */
 export const syncLang = (socket: Socket, io: Server): void => {
 	const roomID = getUserRoom(socket);
 	if (!roomID) {
@@ -109,9 +74,6 @@ export const syncLang = (socket: Socket, io: Server): void => {
 	}
 };
 
-/**
- * Optimized language update
- */
 export const updateLang = (socket: Socket, langId: string): void => {
 	const roomID = getUserRoom(socket);
 	if (!roomID) {
@@ -125,10 +87,6 @@ export const updateLang = (socket: Socket, langId: string): void => {
 	}
 };
 
-/**
- * Convert a 1-indexed (line, column) position to a 0-indexed character offset.
- * Matches Monaco Editor's coordinate system where lines and columns start at 1.
- */
 const positionToOffset = (
 	code: string,
 	line: number,
@@ -150,11 +108,6 @@ const positionToOffset = (
 	return Math.min(offset + column - 1, code.length);
 };
 
-/**
- * Apply an edit operation to the server-side document using offset-based
- * string replacement. This mirrors exactly what Monaco's pushEditOperations
- * does internally: replace the text in range [start, end) with new text.
- */
 export const updateCode = (socket: Socket, operation: EditOp): void => {
 	const roomID = getUserRoom(socket);
 	const customId = getCustomId(socket.id);
@@ -180,9 +133,6 @@ export const updateCode = (socket: Socket, operation: EditOp): void => {
 	data.code = updatedCode;
 };
 
-/**
- * Clean up room data when a room is deleted
- */
 export const deleteRoom = (roomID: string): void => {
 	roomData.delete(roomID);
 };

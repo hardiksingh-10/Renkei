@@ -1,13 +1,3 @@
-/**
- * Room joining form section component for invited users.
- * Features:
- * - Name input validation
- * - Submit handling
- * - Loading states
- *
- * By Kunal Das
- */
-
 import { useState } from "react";
 import * as Form from "@radix-ui/react-form";
 import { Spinner } from "@/components/spinner";

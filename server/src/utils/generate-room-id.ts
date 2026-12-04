@@ -1,13 +1,3 @@
-/**
- * Room ID generator function.
- * Features:
- * - 8 character random IDs
- * - Alphanumeric characters
- * - Uppercase letters only
- *
- * By Kunal Das
- */
-
 export const generateRoomID = () => {
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   let result = "";

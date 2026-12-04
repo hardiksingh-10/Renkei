@@ -1,14 +1,3 @@
-/**
- * Main notepad component that provides collaborative Markdown editing.
- * Features:
- * - Real-time collaborative editing
- * - Rich text formatting tools
- * - Markdown syntax support
- * - Image and table insertion
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { RoomServiceMsg } from "@/types/message";
@@ -292,7 +281,6 @@ const MarkdownEditorMain = ({ markdown }: MarkdownEditorProps) => {
 	const markdownEditorRef = useRef<MDXEditorMethods>(null);
 	const contentRef = useRef(markdown);
 
-	// Inject dark-mode override styles once
 	useEffect(() => {
 		const id = "mdxeditor-dark-overrides";
 		if (!document.getElementById(id)) {

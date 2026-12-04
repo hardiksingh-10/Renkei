@@ -1,14 +1,3 @@
-/**
- * Latency test component for measuring connection performance.
- * Features:
- * - HTTP/Socket latency tests
- * - Multiple test iterations
- * - Statistical analysis
- * - Results visualization
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { ArrowLeft } from "lucide-react";
@@ -46,7 +35,6 @@ const LatencyTest = () => {
 	const [socket, setSocket] = useState<Socket | null>(null);
 	const [isConnecting, setIsConnecting] = useState(true);
 
-	// Initialize socket connection on component mount
 	useEffect(() => {
 		const newSocket = getSocket();
 		// eslint-disable-next-line react-hooks/set-state-in-effect

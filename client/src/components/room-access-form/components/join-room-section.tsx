@@ -1,14 +1,3 @@
-/**
- * Room joining form section component.
- * Features:
- * - Room ID validation
- * - Name input validation
- * - Submit handling
- * - Loading states
- *
- * By Kunal Das
- */
-
 import { useState } from "react";
 import * as Form from "@radix-ui/react-form";
 import { Spinner } from "@/components/spinner";
@@ -64,7 +53,6 @@ export const JoinRoomSection = ({
 					onSubmit({ name, roomId });
 				}}
 			>
-				{/* ── Room ID field ── */}
 				<Form.Field className="flex flex-col gap-1.5" name="roomId">
 					<Form.Label className={labelCls}>ROOM ID</Form.Label>
 					<Form.Control asChild>
@@ -96,7 +84,6 @@ export const JoinRoomSection = ({
 					</Form.Message>
 				</Form.Field>
 
-				{/* ── Name field ── */}
 				<Form.Field className="flex flex-col gap-1.5" name="name">
 					<Form.Label className={labelCls}>YOUR NAME</Form.Label>
 					<Form.Control asChild>
@@ -125,7 +112,6 @@ export const JoinRoomSection = ({
 					</Form.Message>
 				</Form.Field>
 
-				{/* ── Submit ── */}
 				<Form.Submit asChild>
 					<button
 						aria-busy={isSubmitting}

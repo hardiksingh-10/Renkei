@@ -18,10 +18,8 @@ export function SanctuaryGatewaySection({ roomId }: SanctuaryGatewaySectionProps
 			id="enter-realm"
 			className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 overflow-x-clip"
 		>
-			{/* Section Ceremonial Divider */}
 			<CeremonialDivider label="ACT II • IGNITE YOUR REALM" />
 
-			{/* Section Header with Smooth Viewport Rise */}
 			<motion.div
 				initial={{ opacity: 0, y: 26 }}
 				whileInView={{ opacity: 1, y: 0 }}
@@ -40,9 +38,7 @@ export function SanctuaryGatewaySection({ roomId }: SanctuaryGatewaySectionProps
 				</p>
 			</motion.div>
 
-			{/* Dual Pillar Cards + Central Gateway Form with Coordinated Stagger */}
 			<div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-				{/* Left Pillar: Avishkar — Innovation */}
 				<motion.div
 					initial={{ opacity: 0, x: -30 }}
 					whileInView={{ opacity: 1, x: 0 }}
@@ -68,7 +64,6 @@ export function SanctuaryGatewaySection({ roomId }: SanctuaryGatewaySectionProps
 					</div>
 				</motion.div>
 
-				{/* Center Pillar: Interactive RoomAccessForm */}
 				<motion.div
 					initial={{ opacity: 0, y: 32, scale: 0.98 }}
 					whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -81,7 +76,6 @@ export function SanctuaryGatewaySection({ roomId }: SanctuaryGatewaySectionProps
 					</Suspense>
 				</motion.div>
 
-				{/* Right Pillar: Electromania — Logic */}
 				<motion.div
 					initial={{ opacity: 0, x: 30 }}
 					whileInView={{ opacity: 1, x: 0 }}
@@ -108,10 +102,8 @@ export function SanctuaryGatewaySection({ roomId }: SanctuaryGatewaySectionProps
 				</motion.div>
 			</div>
 
-			{/* Closing Ceremonial Divider */}
 			<CeremonialDivider className="mt-20 sm:mt-24 mb-12" />
 
-			{/* Antique Parchment / Obsidian Culrav-Avishkar Footer */}
 			<motion.footer
 				initial={{ opacity: 0, y: 20 }}
 				whileInView={{ opacity: 1, y: 0 }}

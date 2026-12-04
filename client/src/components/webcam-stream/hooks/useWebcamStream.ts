@@ -1,10 +1,3 @@
-/**
- * Custom hook for managing local webcam stream state and controls.
- * Handles camera/mic toggling and facial mode switching.
- *
- * By Kunal Das
- */
-
 import { StreamServiceMsg } from "@/types/message";
 import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useRef, useState } from "react";
@@ -102,11 +95,9 @@ export const useWebcamStream = ({
       setSpeakerOn(newState);
       socket.emit(StreamServiceMsg.SPEAKER_STATE, newState);
 
-      // Find all video elements in the component and update their muted state
       const videoElements = document.querySelectorAll("video");
       for (const video of videoElements) {
         if (video !== videoRef.current) {
-          // Don't mute local video
           video.muted = !newState;
         }
       }
@@ -143,10 +134,8 @@ export const useWebcamStream = ({
       pendingSignalsRef: React.RefObject<Record<string, Peer.SignalData[]>>,
       setSelectedVideoDevice: (value: string) => void,
     ) => {
-      // Always store the preference
       setSelectedVideoDevice(deviceId);
 
-      // Only activate the device if camera is currently on
       if (!cameraOn) {
         return;
       }
@@ -188,10 +177,8 @@ export const useWebcamStream = ({
       pendingSignalsRef: React.RefObject<Record<string, Peer.SignalData[]>>,
       setSelectedAudioInput: (value: string) => void,
     ) => {
-      // Always store the preference
       setSelectedAudioInput(deviceId);
 
-      // Only activate the device if camera is currently on
       if (!cameraOn) {
         return;
       }

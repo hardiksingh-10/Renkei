@@ -1,16 +1,6 @@
-/**
- * Socket.IO & HTTP server entry point for Renkei.
- * Features:
- * - WebSocket server setup & real-time workspace sync
- * - REST API endpoints via uWebSockets.js
- * - RBAC permission enforcement
- * - CORS configuration
- */
-
 try {
 	process.loadEnvFile?.();
 } catch {
-	// .env file is optional
 }
 
 import type { SignalData } from "simple-peer";
@@ -92,7 +82,6 @@ io.engine.on("connection", (rawSocket) => {
 	rawSocket.request = null;
 });
 
-// Register REST API routes
 registerHttpRoutes(app);
 registerOptimizedApiRoutes(app);
 registerGracefulShutdownHooks(async () => {
@@ -156,7 +145,6 @@ app.get("/api/status", (res, req) => {
 	);
 });
 
-// Track authenticated user per socket for RBAC enforcement
 const socketAuthUser = new Map<
 	string,
 	{ userId: string; name: string; projectId: string }
@@ -237,7 +225,6 @@ io.on("connection", (socket) => {
 		pointerService.updatePointer(socket, pointer),
 	);
 
-	// Renkei Workspace Events (Project Rooms + Multi-file + Debug + Git + Env + RBAC)
 	socket.on(
 		WorkspaceServiceMsg.JOIN_PROJECT,
 		async ({
@@ -284,7 +271,6 @@ io.on("connection", (socket) => {
 				role,
 			});
 
-			// Clear cached user list so every peer immediately receives newly joined displayName
 			roomService.cleanupRoomCache(roomChannel);
 			const roomUsers = roomService.getUsersInRoom(socket, io, roomChannel);
 			io.to(roomChannel).emit(RoomServiceMsg.SYNC_USERS, roomUsers);
@@ -329,7 +315,6 @@ io.on("connection", (socket) => {
 						content,
 					});
 				} catch {
-					// Ignore transient edit errors
 				}
 			}
 		},

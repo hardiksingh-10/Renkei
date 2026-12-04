@@ -1,13 +1,3 @@
-/**
- * Judge0 Code Execution Service for RENKEI.
- * Supports both:
- *  - Self-Hosted Judge0 CE (`JUDGE0_BASE_URL`, optional `JUDGE0_AUTH_TOKEN`)
- *  - Judge0 RapidAPI (`JUDGE0_RAPIDAPI_KEY` / `X_RAPIDAPI_KEY`, `JUDGE0_RAPIDAPI_HOST`)
- *
- * Uses Base64-encoded `source_code` & `stdin` (`?base64_encoded=true`) and polls
- * submission tokens asynchronously until `status.id > 2`.
- */
-
 export interface Judge0Config {
 	configured: boolean;
 	provider: "judge0-ce" | "judge0-rapidapi";
@@ -59,9 +49,6 @@ interface Judge0RawSubmission {
 	} | null;
 }
 
-/**
- * Standard Judge0 CE Language IDs
- */
 export const JUDGE0_LANGUAGE_IDS: Record<string, number> = {
 	python: 71,
 	py: 71,
@@ -237,11 +224,6 @@ function normalizeJudge0Result(
 	};
 }
 
-/**
- * Submits code to Judge0 (`base64_encoded=true`), polls token until `status.id > 2`,
- * and returns decoded UTF-8 stdout, stderr, compile_output, status, time, and memory.
- * Returns `null` if Judge0 is unconfigured or unreachable so callers can cleanly fall back.
- */
 export async function executeWithJudge0(
 	input: Judge0SubmissionRequest,
 ): Promise<Judge0ExecutionResult | null> {
@@ -340,11 +322,9 @@ export async function executeWithJudge0(
 			}
 		} catch {
 			clearTimeout(pollTimer);
-			// Continue polling until timeout
 		}
 	}
 
-	// Polling exceeded deadline — report Judge0 Time Limit Exceeded / Timeout cleanly
 	return {
 		provider: config.provider,
 		token,

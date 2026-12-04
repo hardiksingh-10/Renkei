@@ -1,14 +1,3 @@
-/**
- * Utility functions for room management operations.
- * Features:
- * - Room creation handling
- * - Room joining validation
- * - Room ID formatting
- * - Socket communications
- *
- * By Kunal Das
- */
-
 import { RoomServiceMsg } from "@/types/message";
 import type { ChangeEvent } from "react";
 

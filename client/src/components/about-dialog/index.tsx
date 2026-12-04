@@ -1,14 +1,3 @@
-/**
- * About dialog component that provides information about the application.
- * Features:
- * - Responsive dialog/drawer based on screen size
- * - Project description
- * - Preview image with loading state
- * - External links
- *
- * By Kunal Das
- */
-
 import Image from "next/image";
 import {
 	forwardRef,
@@ -63,7 +52,6 @@ const AboutDialog = forwardRef<AboutDialogRef, AboutDialogProps>(
 		const openDialog = useCallback(() => setIsOpen(true), []);
 		const closeDialog = useCallback(() => setIsOpen(false), []);
 
-		// Expose openDialog and closeDialog to the parent component
 		useImperativeHandle(ref, () => ({
 			openDialog,
 			closeDialog,

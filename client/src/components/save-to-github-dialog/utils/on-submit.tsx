@@ -1,13 +1,3 @@
-/**
- * Form submission handler for committing changes to GitHub.
- * Features:
- * - Promise-based commit handling
- * - Toast notifications
- * - Success/error messaging
- *
- * By Kunal Das
- */
-
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import type { ExtendedTreeDataItem } from "@/components/repo-browser/types/tree";
@@ -63,7 +53,6 @@ export const onSubmit = (
 			})
 			.catch((error) => {
 				console.error("Commit error:", error);
-				// Resolve with null instead of rejecting to prevent uncaught errors
 				resolve(null);
 			});
 	});

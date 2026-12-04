@@ -140,7 +140,6 @@ export default function WorkspacePage() {
 	const [git, setGit] = useState<GitStatus | null>(null);
 	const [loadingProject, setLoadingProject] = useState(true);
 
-	// Editor & Tabs
 	const [openTabIds, setOpenTabIds] = useState<string[]>([]);
 	const [activeFileId, setActiveFileId] = useState<string | null>(null);
 	const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set());
@@ -150,7 +149,6 @@ export default function WorkspacePage() {
 	const [oracleProvider, setOracleProvider] = useState<string>("");
 	const [loadingOracle, setLoadingOracle] = useState(false);
 
-	// UI Panels
 	const [sidebarTab, setSidebarTab] = useState<SidebarTab>("explorer");
 	const [sidebarOpen, setSidebarOpen] = useState(true);
 	const [showPreview, setShowPreview] = useState(false);
@@ -162,7 +160,6 @@ export default function WorkspacePage() {
 	const openGithubRef = useRef<OpenFromGithubDialogRef>(null);
 	const saveGithubRef = useRef<SaveToGithubDialogRef>(null);
 
-	// Execution & Terminal
 	const [isRunning, setIsRunning] = useState(false);
 	const [executionDockTab, setExecutionDockTab] = useState<ExecutionDockTab>("results");
 	const [selectedExecution, setSelectedExecution] = useState<ExecutionRecord | null>(null);
@@ -175,7 +172,6 @@ export default function WorkspacePage() {
 		},
 	]);
 
-	// Real-time collaboration (Yjs + Hocuspocus + Yjs Awareness running silently)
 	const [onlineUsers, setOnlineUsers] = useState<Record<string, string>>({});
 	const [myCustomId, setMyCustomId] = useState<string | null>(null);
 	const [awarenessPeers, setAwarenessPeers] = useState<AwarenessPeerState[]>([]);
@@ -202,7 +198,6 @@ export default function WorkspacePage() {
 		activeFileIdRef.current = activeFileId;
 	}, [activeFileId]);
 
-	// Initialize Yjs + Hocuspocus session and FIFO Execution Queue Controller
 	useEffect(() => {
 		if (!user || !projectId) return;
 
@@ -293,18 +288,15 @@ export default function WorkspacePage() {
 		[files, activeFileId],
 	);
 
-	// Sync Monaco syntax highlighting dynamically when active file or language changes
 	useEffect(() => {
 		if (!activeFile) return;
 		const model = editorRef.current?.getModel();
 		if (model && monacoRef.current) {
 			monacoRef.current.editor.setModelLanguage(model, activeFile.language);
 		}
-		// Clear stale Oracle suggestions if the user switches to a different language/file
 		setSuggestions([]);
 	}, [activeFile?.id, activeFile?.language]);
 
-	// Rebind Monaco model to Yjs Y.Text cleanly whenever activeFile or editor mounts
 	useEffect(() => {
 		const session = collabSessionRef.current;
 		const editor = editorRef.current;
@@ -364,7 +356,6 @@ export default function WorkspacePage() {
 		void loadWorkspace();
 	}, [loadWorkspace]);
 
-	// Socket.IO Real-time Workspace Sync
 	useEffect(() => {
 		if (!user || !token || !projectId) return;
 		const socket = getSocket();
@@ -445,7 +436,6 @@ export default function WorkspacePage() {
 				if (userName) {
 					userMap.add(customId, userName);
 				}
-				// Follow Mode: jump to followed user's file and line
 				if (storage.getFollowUserId() === customId) {
 					if (fileId !== activeFileIdRef.current) {
 						setActiveFileId(fileId);
@@ -645,7 +635,6 @@ export default function WorkspacePage() {
 		}
 	}, [activeFile, canEdit, projectId]);
 
-	// Ctrl+S / Cmd+S shortcut
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
 			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
@@ -911,7 +900,6 @@ export default function WorkspacePage() {
 
 	return (
 		<div className="dark flex h-screen flex-col overflow-hidden bg-[#090B10] text-[#F4EFE6]">
-			{/* Breakpoint glyph styling */}
 			<style>{`
 				.renkei-breakpoint-glyph {
 					background: #ef4444;
@@ -926,7 +914,6 @@ export default function WorkspacePage() {
 				}
 			`}</style>
 
-			{/* Top Sanctum Command Bar (Clean Obsidian & Gold, Zero Fake Browser Chrome, Zero Clipping) */}
 			<header className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/30 bg-[#0B0D12] px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
 				<div className="flex flex-wrap items-center gap-2.5 min-w-0">
 					<Link
@@ -950,7 +937,6 @@ export default function WorkspacePage() {
 					</div>
 				</div>
 
-				{/* Center Sanctum Execution Controls */}
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						size="sm"
@@ -985,7 +971,6 @@ export default function WorkspacePage() {
 					</Button>
 				</div>
 
-				{/* Right Sanctum Collaboration & Voice Controls */}
 				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 					<VoiceBar users={onlineUsers} myCustomId={myCustomId} />
 
@@ -1060,12 +1045,9 @@ export default function WorkspacePage() {
 				</div>
 			</header>
 
-			{/* Collaborator Presence Bar (Yjs / Hocuspocus synced silently) */}
 			<AwarenessBar peers={awarenessPeers} />
 
-			{/* Main IDE Body */}
 			<div className="flex flex-1 overflow-hidden">
-				{/* Left Activity Bar */}
 				<aside className="flex w-11 shrink-0 flex-col items-center gap-2 border-r border-[#D4AF37]/20 bg-[#0B0D12] py-2">
 					{(
 						[
@@ -1101,7 +1083,6 @@ export default function WorkspacePage() {
 				</aside>
 
 				<ResizablePanelGroup direction="horizontal" className="min-w-0 flex-1">
-					{/* Sidebar Panel */}
 					{sidebarOpen && (
 						<>
 							<ResizablePanel
@@ -1200,13 +1181,10 @@ export default function WorkspacePage() {
 						</>
 					)}
 
-					{/* Center Editor + Terminal */}
 					<ResizablePanel defaultSize={sidebarOpen ? 78 : 100} minSize={35}>
 						<ResizablePanelGroup direction="vertical">
-							{/* Editor + Optional Live Preview */}
 							<ResizablePanel defaultSize={70} minSize={30}>
 								<div className="flex h-full min-w-0 flex-col">
-									{/* File Tabs */}
 									<div className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 bg-slate-950/90 px-2 py-0.5 sm:flex-nowrap">
 										<div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
 											{openTabIds.map((id) => {
@@ -1286,7 +1264,6 @@ export default function WorkspacePage() {
 										)}
 									</div>
 
-									{/* Oracle Inline Code Suggestions Bar */}
 									{suggestions.length > 0 && (
 										<div className="border-b border-[#A78BFA]/25 bg-[#121620] px-3 py-2 text-xs space-y-1.5">
 											<div className="flex items-center justify-between gap-2">
@@ -1340,7 +1317,6 @@ export default function WorkspacePage() {
 										</div>
 									)}
 
-									{/* Monaco + Live Preview */}
 									<div className="relative flex min-w-0 flex-1 overflow-hidden">
 										<div className="min-w-0 flex-1 overflow-hidden">
 											{activeFile ? (
@@ -1383,7 +1359,6 @@ export default function WorkspacePage() {
 															});
 														}
 
-														// Cursor broadcast
 														editor.onDidChangeCursorSelection((e) => {
 															setCursorPos({
 																line: e.selection.positionLineNumber,
@@ -1471,7 +1446,6 @@ export default function WorkspacePage() {
 
 							<ResizableHandle className="bg-[#D4AF37]/25 hover:bg-[#D4AF37]/60" />
 
-							{/* Integrated Judge0 EXECUTION ➔ RESULTS Dock */}
 							<ResizablePanel
 								defaultSize={32}
 								minSize={15}
@@ -1530,7 +1504,6 @@ export default function WorkspacePage() {
 				</ResizablePanelGroup>
 			</div>
 
-			{/* GitHub Dialogs */}
 			<OpenFromGithubDialog
 				ref={openGithubRef}
 				editor={editorRef.current}
@@ -1575,7 +1548,6 @@ export default function WorkspacePage() {
 				}}
 			/>
 
-			{/* Drawers */}
 			<CollaborationDrawer
 				open={showCollabDrawer}
 				onOpenChange={setShowCollabDrawer}

@@ -12,17 +12,6 @@ import {
 import { disconnectPrisma, prisma } from "../src/db/prisma.js";
 import type { FileNode, RenkeiDatabase } from "../src/db/types.js";
 
-/**
- * Idempotent JSON-to-PostgreSQL Migration Script (`prisma/seed-from-json.ts`).
- *
- * Safely reads `server/data/renkei-db.json` (or `RENKEI_DB_PATH`), validates records,
- * orders self-referential `FileNode` parents before children, and migrates all data
- * idempotently via `upsert` and `createMany({ skipDuplicates: true })`.
- *
- * Usage:
- *   npx tsx prisma/seed-from-json.ts [--dry-run] [--path=./data/renkei-db.json]
- */
-
 function parseCliArgs() {
 	const args = process.argv.slice(2);
 	const dryRun = args.includes("--dry-run");
@@ -74,10 +63,6 @@ function safeDate(value?: string): Date {
 	return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
-/**
- * Topologically sorts FileNodes so every folder precedes its children,
- * preventing self-referential foreign key violations on insert/upsert.
- */
 function sortFilesParentFirst(files: FileNode[]): FileNode[] {
 	const byId = new Map(files.map((f) => [f.id, f]));
 	const depthCache = new Map<string, number>();
@@ -135,7 +120,6 @@ async function main(): Promise<void> {
 	const projectIdSet = new Set(projects.map((p) => p.id));
 	const fileIdSet = new Set(files.map((f) => f.id));
 
-	// 1. Migrate Users (Upsert for idempotency)
 	for (const user of users) {
 		await prisma.user.upsert({
 			where: { id: user.id },
@@ -163,7 +147,6 @@ async function main(): Promise<void> {
 		});
 	}
 
-	// 2. Migrate Workspaces + Normalize EnvVars + GitCommits + DebugStates
 	for (const project of projects) {
 		if (!userIdSet.has(project.ownerId)) {
 			console.warn(`[Migration] Skipping project ${project.id}: missing owner ${project.ownerId}`);
@@ -205,7 +188,6 @@ async function main(): Promise<void> {
 			},
 		});
 
-		// Normalized Environment Variables
 		const envVars = project.env?.variables ?? [];
 		if (envVars.length > 0) {
 			await prisma.projectEnvVar.createMany({
@@ -220,7 +202,6 @@ async function main(): Promise<void> {
 			});
 		}
 
-		// Normalized Git Commits & File Snapshots
 		for (const commit of project.git?.commits ?? []) {
 			const commitId = `${project.id}:${commit.hash}`;
 			await prisma.gitCommitRecord.upsert({
@@ -255,7 +236,6 @@ async function main(): Promise<void> {
 			}
 		}
 
-		// Debug State
 		const debug = debugStates[project.id];
 		if (debug) {
 			const activeErrorValue = debug.activeError
@@ -278,7 +258,6 @@ async function main(): Promise<void> {
 		}
 	}
 
-	// 3. Migrate Memberships (Bulk skipDuplicates)
 	const validMemberships = memberships.filter(
 		(m) => projectIdSet.has(m.projectId) && userIdSet.has(m.userId),
 	);
@@ -296,7 +275,6 @@ async function main(): Promise<void> {
 		});
 	}
 
-	// 4. Migrate Invites (Bulk skipDuplicates)
 	const validInvites = invites.filter(
 		(i) => projectIdSet.has(i.projectId) && userIdSet.has(i.createdBy),
 	);
@@ -316,7 +294,6 @@ async function main(): Promise<void> {
 		});
 	}
 
-	// 5. Migrate FileNodes in parent-first topological order
 	for (const file of files) {
 		if (!projectIdSet.has(file.projectId)) continue;
 		const validParentId = file.parentId && fileIdSet.has(file.parentId) ? file.parentId : null;
@@ -347,7 +324,6 @@ async function main(): Promise<void> {
 		});
 	}
 
-	// 6. Migrate ExecutionRuns (Bulk skipDuplicates)
 	const validExecutions = executions.filter(
 		(e) => projectIdSet.has(e.projectId) && userIdSet.has(e.userId),
 	);

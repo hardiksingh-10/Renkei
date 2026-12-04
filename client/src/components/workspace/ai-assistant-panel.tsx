@@ -114,7 +114,6 @@ export function AiAssistantPanel({
 
 	return (
 		<div className="flex h-full flex-col bg-[#0B0D12] text-xs text-[#E6DEC8]">
-			{/* Header */}
 			<div className="flex items-center justify-between gap-2 border-b border-[#D4AF37]/25 bg-[#121620] px-3 py-2">
 				<span className="flex items-center gap-1.5 font-['Cinzel',serif] text-[11px] font-bold tracking-wider text-[#F0CE68] uppercase truncate">
 					<Bot className="size-3.5 text-[#A78BFA] shrink-0" />
@@ -139,7 +138,6 @@ export function AiAssistantPanel({
 				</div>
 			</div>
 
-			{/* Quick Contextual Actions */}
 			<div className="flex flex-wrap gap-1.5 border-b border-[#D4AF37]/20 bg-[#0B0D12] p-2">
 				<Button
 					size="sm"
@@ -187,7 +185,6 @@ export function AiAssistantPanel({
 				</Button>
 			</div>
 
-			{/* Conversation History */}
 			<div className="flex-1 space-y-2.5 overflow-y-auto p-3">
 				{messages.map((m) => (
 					<div
@@ -264,7 +261,6 @@ export function AiAssistantPanel({
 				<div ref={endRef} />
 			</div>
 
-			{/* Chat Input */}
 			<form
 				onSubmit={(e) => {
 					e.preventDefault();

@@ -1,13 +1,3 @@
-/**
- * Mobile menubar component that provides collapsible menu access.
- * Features:
- * - Collapsible menu navigation
- * - Panel toggle actions
- * - Editor command access
- *
- * By Kunal Das
- */
-
 import { Menu } from "lucide-react";
 import { useEffect, useRef } from "react";
 

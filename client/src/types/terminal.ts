@@ -1,7 +1,3 @@
-/**
- * Types for Judge0 code execution results, terminal output, and collaborative attribution.
- */
-
 export interface ExecutionResult {
 	executionTime?: number;
 	language: string;
@@ -17,14 +13,12 @@ export interface ExecutionResult {
 	timestamp?: Date;
 	type?: ExecutionResultType;
 	version: string;
-	/** Judge0 Submission Metrics */
 	judge0Token?: string | null;
 	judge0StatusId?: number;
 	judge0Status?: string;
 	time?: string | null;
 	memory?: number | null;
 	provider?: string;
-	/** Collaborative run attribution metadata */
 	runId?: string;
 	runNumber?: number;
 	triggeredBy?: string;

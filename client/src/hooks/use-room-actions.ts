@@ -1,13 +1,3 @@
-/**
- * Custom hook for handling room-related actions.
- * Features:
- * - Room leaving handler
- * - Navigation after leaving
- * - Error handling
- *
- * By Kunal Das
- */
-
 import { useRouter } from "next/navigation";
 
 import { leaveRoom, terminateRoom } from "@/lib/utils";

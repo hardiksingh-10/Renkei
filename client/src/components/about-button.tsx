@@ -1,13 +1,3 @@
-/**
- * About button component that opens the application info dialog.
- * Features:
- * - Info icon button
- * - Dialog trigger
- * - Accessibility support
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { Info } from "lucide-react";

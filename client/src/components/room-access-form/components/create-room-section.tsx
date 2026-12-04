@@ -1,14 +1,3 @@
-/**
- * Create room section component that provides room creation form.
- * Features:
- * - Auto-generated room ID preview with copy
- * - Name input validation
- * - Submit handling with space-themed UX
- * - Loading states
- *
- * By Kunal Das
- */
-
 import { useState } from "react";
 import * as Form from "@radix-ui/react-form";
 import { Spinner } from "@/components/spinner";
@@ -40,7 +29,6 @@ export const CreateRoomSection = ({
 }: CreateRoomSectionProps) => {
 	const isDisabled = isSubmitting || isJoining;
 
-	/* Track name value to style the button */
 	const [nameValue, setNameValue] = useState("");
 	const canSubmit = nameValue.trim() !== "" && !isDisabled;
 
@@ -59,7 +47,6 @@ export const CreateRoomSection = ({
 					onSubmit({ name });
 				}}
 			>
-				{/* ── Name field ── */}
 				<Form.Field className="flex flex-col gap-1.5" name="name">
 					<Form.Label className={labelCls}>YOUR NAME</Form.Label>
 					<Form.Control asChild>
@@ -88,7 +75,6 @@ export const CreateRoomSection = ({
 					</Form.Message>
 				</Form.Field>
 
-				{/* ── Submit ── */}
 				<Form.Submit asChild>
 					<button
 						aria-busy={isSubmitting}

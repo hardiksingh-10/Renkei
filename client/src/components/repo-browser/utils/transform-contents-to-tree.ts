@@ -1,14 +1,3 @@
-/**
- * Transform GitHub API content data into tree structure for repository browser.
- * Features:
- * - Directory/file mapping
- * - Icon assignment
- * - Path handling
- * - Type-safe conversion
- *
- * By Kunal Das
- */
-
 import { FileCode, Folder } from "lucide-react";
 
 import type { GithubContent } from "../types/github";

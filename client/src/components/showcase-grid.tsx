@@ -1,13 +1,3 @@
-/**
- * Showcase grid component for displaying feature highlights.
- * Features:
- * - Responsive 3x2 grid layout
- * - Exact Olympian feature descriptions
- * - Staggered smooth viewport entrance animations
- *
- * By Kunal Das & Renkei Team
- */
-
 "use client";
 
 import {
@@ -91,7 +81,6 @@ const showcaseImages: ShowcaseImage[] = [
 const ShowcaseGrid = () => {
 	return (
 		<div className="relative w-full overflow-hidden">
-			{/* Subtle ambient depth background glow */}
 			<div className="pointer-events-none absolute inset-0 overflow-hidden">
 				<div className="absolute left-1/4 top-20 h-72 w-72 rounded-full bg-cyan-400/5 blur-[140px]" />
 				<div className="absolute bottom-20 right-1/4 h-72 w-72 rounded-full bg-[#D4AF37]/5 blur-[140px]" />

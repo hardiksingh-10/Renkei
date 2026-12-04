@@ -1,14 +1,3 @@
-/**
- * GitHub API utility function for fetching repository branches.
- * Features:
- * - Branch data fetching
- * - Loading state management
- * - Error handling
- * - Tree data transformation
- *
- * By Kunal Das
- */
-
 import type { Dispatch, SetStateAction } from "react";
 
 import { parseError } from "@/lib/utils";

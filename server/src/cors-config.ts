@@ -1,13 +1,3 @@
-/**
- * CORS configuration for server request handling.
- * Features:
- * - Origin validation
- * - Vercel deployment detection
- * - Header generation
- *
- * By Kunal Das
- */
-
 const ALLOWED_ORIGINS = [
   process.env.CLIENT_URL || "http://localhost:3000",
 ] as const;
@@ -20,7 +10,6 @@ const isVercelDeployment = (origin: string): boolean => {
 };
 
 const getAllowedOrigin = (origin: string | undefined): string => {
-  // For security, avoid returning '*' in production
   if (process.env.NODE_ENV === "production" && !origin) {
     return ALLOWED_ORIGINS[0];
   }

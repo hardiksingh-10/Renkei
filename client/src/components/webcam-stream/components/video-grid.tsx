@@ -1,10 +1,3 @@
-/**
- * Video grid component that displays local and remote video streams.
- * Renders video elements with user avatars and control overlays.
- *
- * By Kunal Das
- */
-
 import type { User } from "@/types/user";
 import type { RefObject } from "react";
 import { Avatar } from "@/components/avatar";
@@ -44,7 +37,6 @@ export const VideoGrid = ({
         gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
       }}
     >
-      {/* Local video */}
       <div className="relative">
         <div className="relative aspect-video rounded-lg border border-[#D4AF37]/30 bg-[#121620] shadow-[0_4px_16px_rgba(0,0,0,0.6)] overflow-hidden">
           <video
@@ -80,7 +72,6 @@ export const VideoGrid = ({
         </div>
       </div>
 
-      {/* Remote videos */}
       {users
         .filter((user) => user.id !== currentUserId)
         .map((user) => (

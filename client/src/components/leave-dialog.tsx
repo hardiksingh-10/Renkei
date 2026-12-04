@@ -1,13 +1,3 @@
-/**
- * Confirmation dialog component for leaving room.
- * Features:
- * - Responsive dialog/drawer based on screen size
- * - Room leaving confirmation
- * - Leave action handling
- *
- * By Kunal Das
- */
-
 import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +39,6 @@ const LeaveDialog = forwardRef<LeaveDialogRef>((_props, ref) => {
   const openDialog = useCallback(() => setIsOpen(true), []);
   const closeDialog = useCallback(() => setIsOpen(false), []);
 
-  // Expose openDialog and closeDialog to the parent component
   useImperativeHandle(ref, () => ({
     openDialog,
     closeDialog,

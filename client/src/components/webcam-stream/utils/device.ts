@@ -1,14 +1,3 @@
-/**
- * Media device initialization and enumeration utilities.
- * Features:
- * - Device list management
- * - Device change handling
- * - Permission management
- * - Device selection state
- *
- * By Kunal Das
- */
-
 import type { Dispatch, SetStateAction } from "react";
 
 import { toast } from "sonner";
@@ -18,10 +7,8 @@ import { parseError } from "@/lib/utils";
 import type { MediaDevice } from "../types";
 
 export const initDevices = async (handleDeviceChange: () => Promise<void>) => {
-	// Only enumerate devices without requesting permissions
 	await handleDeviceChange();
 
-	// Listen for device changes
 	navigator.mediaDevices.addEventListener("devicechange", handleDeviceChange);
 };
 
@@ -39,7 +26,6 @@ export const enumerateDevices = async (
 	try {
 		const devices = await navigator.mediaDevices.enumerateDevices();
 
-		// Group devices by kind and ensure they have valid deviceIds
 		const videoInputs = devices.filter(
 			(device) => device.kind === "videoinput" && device.deviceId !== "",
 		);
@@ -50,7 +36,6 @@ export const enumerateDevices = async (
 			(device) => device.kind === "audiooutput" && device.deviceId !== "",
 		);
 
-		// Function to get a generic label if permissions haven't been granted
 		const getDeviceLabel = (
 			device: MediaDeviceInfo,
 			type: string,
@@ -59,7 +44,6 @@ export const enumerateDevices = async (
 			return device.label || `${type} ${index + 1}`;
 		};
 
-		// Set all available devices
 		setVideoDevices(
 			videoInputs.map((device, index) => ({
 				deviceId: device.deviceId,
@@ -79,7 +63,6 @@ export const enumerateDevices = async (
 			})),
 		);
 
-		// Set default devices if not already set
 		if (!selectedVideoDevice && videoInputs.length > 0) {
 			const defaultVideo = videoInputs[0]?.deviceId;
 			if (defaultVideo) {
@@ -105,7 +88,6 @@ export const enumerateDevices = async (
 	}
 };
 
-// Helper function to update device lists after permissions are granted
 export const updateDeviceLabels = async (
 	setVideoDevices: Dispatch<SetStateAction<MediaDevice[]>>,
 	setAudioInputDevices: Dispatch<SetStateAction<MediaDevice[]>>,
@@ -147,7 +129,6 @@ export const handleDevicePermissionGranted = async (
 ) => {
 	const devices = await navigator.mediaDevices.enumerateDevices();
 
-	// Update only the relevant device list
 	switch (deviceKind) {
 		case "videoinput":
 			setVideoDevices(

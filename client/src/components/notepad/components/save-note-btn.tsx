@@ -1,13 +1,3 @@
-/**
- * Save note button component that handles markdown file download.
- * Features:
- * - Markdown content export
- * - Timestamped filenames
- * - Blob handling
- *
- * By Kunal Das
- */
-
 import { ButtonWithTooltip, type MDXEditorMethods } from "@mdxeditor/editor";
 import { Download } from "lucide-react";
 import type { RefObject } from "react";

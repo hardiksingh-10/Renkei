@@ -6,10 +6,6 @@ interface AwarenessBarProps {
 	peers: AwarenessPeerState[];
 }
 
-/**
- * Displays live collaborator presence badges while Yjs, y-monaco, and Hocuspocus
- * operate silently in the background without exposing internal sync engine labels.
- */
 export function AwarenessBar({ peers }: AwarenessBarProps) {
 	if (peers.length === 0) {
 		return null;

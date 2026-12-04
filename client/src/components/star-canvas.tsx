@@ -2,16 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-// ── Module-level constants ────────────────────────────────────────────────────
 const TAU = Math.PI * 2;
 const STAR_N = 300;
-const MAX_MET = 12; // meteor pool cap
+const MAX_MET = 12;
 
-/**
- * Sin look-up table with linear interpolation.
- * Replaces 300 Math.sin calls/frame (~18 000/s at 60 fps) with a fast
- * array read + a lerp — typically 3-5× faster than the transcendental.
- */
 const SIN_RES = 4096;
 const SIN_LUT = new Float32Array(SIN_RES + 1);
 for (let i = 0; i <= SIN_RES; i++) SIN_LUT[i] = Math.sin((i / SIN_RES) * TAU);
@@ -22,7 +16,6 @@ const lsin = (x: number) => {
 	return SIN_LUT[lo] + (SIN_LUT[lo + 1] - SIN_LUT[lo]) * (n - lo);
 };
 
-// Static — defined outside the component so it's never re-created on render.
 const NEBULAE = [
 	{
 		w: 680,
@@ -49,7 +42,6 @@ const NEBULAE = [
 		dur: 20,
 	},
 ];
-// ─────────────────────────────────────────────────────────────────────────────
 
 const StarCanvas = () => {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,15 +59,12 @@ const StarCanvas = () => {
 			W = 0,
 			H = 0;
 
-		// ── Stars ─────────────────────────────────────────────────────────────
-		// Typed arrays keep star data dense in memory → better cache coherency
-		// vs an array of plain objects.
-		const stX = new Float32Array(STAR_N); // normalised x ∈ [0, 1]
-		const stY = new Float32Array(STAR_N); // normalised y ∈ [0, 1]
-		const stR = new Float32Array(STAR_N); // radius (CSS px)
-		const stPh = new Float32Array(STAR_N); // phase (radians)
-		const stSp = new Float32Array(STAR_N); // phase speed
-		const stBa = new Float32Array(STAR_N); // base alpha
+		const stX = new Float32Array(STAR_N);
+		const stY = new Float32Array(STAR_N);
+		const stR = new Float32Array(STAR_N);
+		const stPh = new Float32Array(STAR_N);
+		const stSp = new Float32Array(STAR_N);
+		const stBa = new Float32Array(STAR_N);
 
 		for (let i = 0; i < STAR_N; i++) {
 			stX[i] = Math.random();
@@ -86,17 +75,14 @@ const StarCanvas = () => {
 			stBa[i] = 0.1 + Math.random() * 0.85;
 		}
 
-		// ── Meteors ───────────────────────────────────────────────────────────
-		// Fixed-capacity pool with swap-remove: O(1) deletion, zero allocation.
-		// Replaces the per-frame Array.filter() in the original.
 		const mX = new Float32Array(MAX_MET);
 		const mY = new Float32Array(MAX_MET);
 		const mVx = new Float32Array(MAX_MET);
 		const mVy = new Float32Array(MAX_MET);
-		const mLi = new Float32Array(MAX_MET); // lifetime: 1 → 0
-		const mLn = new Float32Array(MAX_MET); // tail length
-		const mCy = new Uint8Array(MAX_MET); // colour: 0 = cyan, 1 = purple
-		let mN = 0; // active count
+		const mLi = new Float32Array(MAX_MET);
+		const mLn = new Float32Array(MAX_MET);
+		const mCy = new Uint8Array(MAX_MET);
+		let mN = 0;
 
 		const spawnMeteor = () => {
 			if (mN >= MAX_MET) return;
@@ -112,7 +98,7 @@ const StarCanvas = () => {
 
 		const removeMeteor = (i: number) => {
 			const last = --mN;
-			if (i === last) return; // already the last element
+			if (i === last) return;
 			mX[i] = mX[last];
 			mY[i] = mY[last];
 			mVx[i] = mVx[last];
@@ -122,10 +108,6 @@ const StarCanvas = () => {
 			mCy[i] = mCy[last];
 		};
 
-		// ── Resize ────────────────────────────────────────────────────────────
-		// DPR-aware: canvas buffer at device resolution, draw commands in CSS px.
-		// ctx.setTransform is idempotent — safe to call on every resize unlike
-		// ctx.scale which would compound on each call.
 		const resize = () => {
 			W = window.innerWidth;
 			H = window.innerHeight;
@@ -138,15 +120,11 @@ const StarCanvas = () => {
 		resize();
 		window.addEventListener("resize", resize);
 
-		// ── Draw loop ─────────────────────────────────────────────────────────
 		const draw = () => {
 			ctx.clearRect(0, 0, W, H);
 
-			// Stars — set colour once; vary only globalAlpha per star.
-			// Avoids ~300 `rgba(...)` string constructions / frame.
 			ctx.fillStyle = "rgb(200,225,255)";
 			for (let i = 0; i < STAR_N; i++) {
-				// Wrap phase to [0, TAU) to prevent float precision drift over time.
 				stPh[i] = (stPh[i] + stSp[i]) % TAU;
 				const s = Math.abs(lsin(stPh[i]));
 				ctx.globalAlpha = stBa[i] * (0.12 + 0.88 * s ** 1.6);
@@ -158,10 +136,8 @@ const StarCanvas = () => {
 
 			if (frame % 200 === 0 && Math.random() > 0.25) spawnMeteor();
 
-			// lineWidth is constant across all meteors — hoist it out of the loop.
 			ctx.lineWidth = 1.6;
 
-			// Iterate backwards so swap-remove inside the loop stays safe.
 			for (let i = mN - 1; i >= 0; i--) {
 				mLi[i] -= 0.017;
 				if (mLi[i] <= 0) {
@@ -178,7 +154,6 @@ const StarCanvas = () => {
 				const tx = mX[i] - (mVx[i] / mag) * mLn[i];
 				const ty = mY[i] - (mVy[i] / mag) * mLn[i];
 
-				// Tail
 				const tail = ctx.createLinearGradient(mX[i], mY[i], tx, ty);
 				tail.addColorStop(0, `rgba(${col},${li * 0.9})`);
 				tail.addColorStop(0.3, `rgba(${col},${li * 0.4})`);
@@ -189,7 +164,6 @@ const StarCanvas = () => {
 				ctx.strokeStyle = tail;
 				ctx.stroke();
 
-				// Head glow
 				const glow = ctx.createRadialGradient(mX[i], mY[i], 0, mX[i], mY[i], 7);
 				glow.addColorStop(0, `rgba(${col},${li})`);
 				glow.addColorStop(1, "transparent");
@@ -223,7 +197,6 @@ const StarCanvas = () => {
 				}}
 			/>
 
-			{/* Nebula blobs */}
 			<div
 				style={{
 					position: "fixed",

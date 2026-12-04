@@ -31,16 +31,13 @@ export function OlympusTabBar({
 		<div
 			className={`w-full overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#0B0D12]/95 shadow-[0_12px_40px_rgba(0,0,0,0.85)] backdrop-blur-xl ${className}`}
 		>
-			{/* Top Window Meta Chrome */}
 			<div className="flex h-9 items-center justify-between border-b border-[#D4AF37]/20 bg-[#121620]/90 px-4 text-xs">
-				{/* Classical Window Dots */}
 				<div className="flex items-center gap-2">
 					<div className="h-2.5 w-2.5 rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/30 shadow-[0_0_8px_rgba(212,175,55,0.4)]" />
 					<div className="h-2.5 w-2.5 rounded-full border border-[#38BDF8]/60 bg-[#38BDF8]/30 shadow-[0_0_8px_rgba(56,189,248,0.4)]" />
 					<div className="h-2.5 w-2.5 rounded-full border border-[#F97316]/60 bg-[#F97316]/30 shadow-[0_0_8px_rgba(249,115,22,0.4)]" />
 				</div>
 
-				{/* Center Sanctum Crest / Window Title */}
 				<div className="flex items-center gap-2 font-mono text-[11px] tracking-widest text-[#E6DEC8]/70">
 					<span className="text-[#D4AF37]">✦</span>
 					<span className="font-['Cinzel',serif] tracking-wider text-[#F4EFE6]/90">
@@ -51,7 +48,6 @@ export function OlympusTabBar({
 					<span className="text-[#D4AF37]">✦</span>
 				</div>
 
-				{/* Right Quick Controls */}
 				<div className="flex items-center gap-3 text-[11px] text-[#D4AF37]/80">
 					{showPreviewToggle && (
 						<button
@@ -70,9 +66,7 @@ export function OlympusTabBar({
 				</div>
 			</div>
 
-			{/* Main Horizontal Tab Strip */}
 			<div className="flex items-center overflow-x-auto border-b border-[#D4AF37] bg-[#0E1118] px-3 pt-2 scrollbar-none">
-				{/* Tab 1: Primary RENKEI — THE UNITY OF OLYMPUS */}
 				<button
 					onClick={() => setActiveTab("renkei")}
 					className={`group relative flex items-center gap-3 rounded-t-lg px-4 py-2 text-xs transition-all ${activeTab === "renkei"
@@ -96,13 +90,11 @@ export function OlympusTabBar({
 						</span>
 					</div>
 
-					{/* Golden active indicator pip */}
 					{activeTab === "renkei" && (
 						<span className="ml-4 inline-block size-2.5 rounded-full bg-[#EAB308] shadow-[0_0_10px_#F0CE68]" />
 					)}
 				</button>
 
-				{/* Tab 2: Avishkar Fest (Culrav-Avishkar) */}
 				<button
 					onClick={() => setActiveTab("avishkar")}
 					className={`group relative ml-1 flex items-center gap-2 rounded-t-lg px-3.5 py-2 text-xs transition-all ${activeTab === "avishkar"
@@ -124,7 +116,6 @@ export function OlympusTabBar({
 					<X className="size-3 text-[#E6DEC8]/30 transition group-hover:text-[#E6DEC8]/70" />
 				</button>
 
-				{/* Tab 3: Electromania ✦ */}
 				<button
 					onClick={() => setActiveTab("electromania")}
 					className={`group relative ml-1 flex items-center gap-2 rounded-t-lg px-3.5 py-2 text-xs transition-all ${activeTab === "electromania"
@@ -146,7 +137,6 @@ export function OlympusTabBar({
 					<X className="size-3 text-[#E6DEC8]/30 transition group-hover:text-[#E6DEC8]/70" />
 				</button>
 
-				{/* Add New Tab Button */}
 				<button
 					title="Open new Olympian realm"
 					className="ml-2 flex h-7 w-7 items-center justify-center rounded-lg border border-[#D4AF37]/20 text-[#D4AF37]/60 transition hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#F0CE68]"
@@ -155,7 +145,6 @@ export function OlympusTabBar({
 				</button>
 			</div>
 
-			{/* Sub-strip URL / Sanctuary Breadcrumb Bar */}
 			<div className="flex items-center justify-between border-b border-[#D4AF37]/15 bg-[#121620]/60 px-4 py-2 text-xs">
 				<div className="flex flex-1 items-center gap-2 rounded-lg border border-[#D4AF37]/20 bg-[#0B0D12]/80 px-3 py-1 font-mono text-[11px] text-[#E6DEC8]/80">
 					<span className="text-[#D4AF37]">https://</span>
@@ -176,7 +165,6 @@ export function OlympusTabBar({
 				</div>
 			</div>
 
-			{/* Cinematic 4K Banner Art Overlay / Toggle Area */}
 			{showBannerArt && (
 				<div className="relative border-t border-[#D4AF37]/30 bg-[#0B0D12] p-4 animate-in fade-in zoom-in-95 duration-200">
 					<div className="relative overflow-hidden rounded-xl border border-[#D4AF37]/40 shadow-[0_0_30px_rgba(212,175,55,0.25)]">

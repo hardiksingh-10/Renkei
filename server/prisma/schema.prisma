@@ -1,6 +1,3 @@
-// Renkei — PostgreSQL Relational Schema with Optimistic Concurrency & Query-Minimizing Indexes
-// Migrated from legacy JSON file persistence (`server/data/renkei-db.json`)
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -65,7 +62,6 @@ model User {
   fontSize     Int            @default(14)
   tabSize      Int            @default(2)
   keybindings  KeybindingMode @default(STANDARD)
-  /// Unstructured UI/client preferences metadata only
   preferencesMeta Json?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
@@ -87,19 +83,15 @@ model Workspace {
   ownerId         String
   roomCode        String   @unique
   defaultLanguage String   @default("typescript")
-  /// Collaborative Markdown Notepad persisted via write-behind buffer
   sharedNote      String   @default("") @db.Text
-  /// Dynamic runtime version map (e.g. { node: "20.x", python: "3.12" })
   runtimeVersions Json     @default("{}")
   packageManager  String   @default("npm")
-  /// Dynamic dependency manifest (e.g. { typescript: "^5.7.0" })
   dependencies    Json     @default("{}")
   gitInitialized  Boolean  @default(false)
   gitBranch       String   @default("main")
   gitBranches     String[] @default(["main"])
   gitStagedFiles  String[] @default([])
   githubRepo      String?
-  /// Optimistic concurrency control version for workspace config & note updates
   version         Int      @default(1)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -130,9 +122,7 @@ model WorkspaceMembership {
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// Covers RBAC point checks: `WHERE workspaceId = ? AND userId = ?`
   @@unique([workspaceId, userId])
-  /// Covers dashboard queries: `WHERE userId = ?`
   @@index([userId, workspaceId])
 }
 
@@ -162,7 +152,6 @@ model FileNode {
   type        FileNodeType
   content     String       @default("") @db.Text
   language    String       @default("plaintext")
-  /// Optimistic concurrency control incremented on batched write-behind flushes
   version     Int          @default(1)
   updatedById String?
   createdAt   DateTime     @default(now())
@@ -174,12 +163,10 @@ model FileNode {
   updatedBy User?      @relation("FileLastEditor", fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@unique([workspaceId, path])
-  /// Covering order index for sorted file tree queries
   @@index([workspaceId, type, path])
   @@index([parentId])
 }
 
-/// Persisted snapshot for Instant Sanctum (`/room/[roomId]`) collaborative rooms
 model InstantRoom {
   id          String    @id
   roomCode    String    @unique
@@ -261,18 +248,14 @@ model ExecutionRun {
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// Supports cursor-based pagination on execution history
   @@index([workspaceId, createdAt(sort: Desc), id])
   @@index([userId, createdAt(sort: Desc)])
 }
 
 model DebugStateRecord {
   workspaceId      String   @id
-  /// { [filePath: string]: number[] }
   breakpoints      Json     @default("{}")
-  /// WatchExpression[]
   watchExpressions Json     @default("[]")
-  /// DebugErrorInfo | null
   activeError      Json?
   version          Int      @default(1)
   updatedAt        DateTime @updatedAt

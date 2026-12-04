@@ -1,13 +1,3 @@
-/**
- * Arguments and stdin input popover for code execution.
- * Features:
- * - Program arguments input
- * - Standard input handling
- * - Input validation
- *
- * By Kunal Das
- */
-
 import { ChevronDown, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

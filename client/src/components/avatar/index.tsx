@@ -1,14 +1,3 @@
-/**
- * Avatar component that displays user initials with custom styling.
- * Features:
- * - Responsive sizing options
- * - Tooltip/Popover for user names
- * - Animated scaling
- * - Device-specific interaction
- *
- * By Kunal Das
- */
-
 import type { User } from "@/types/user";
 import { isMobile } from "react-device-detect";
 import {
@@ -74,7 +63,6 @@ const Avatar = ({
 		return AvatarContent;
 	}
 
-	// Use Popover for mobile devices and Tooltip for desktop
 	if (isMobile) {
 		return (
 			<Popover>

@@ -1,14 +1,3 @@
-/**
- * Repository browser component for GitHub integration.
- * Features:
- * - Repository search
- * - Tree navigation
- * - File selection
- * - Loading states
- *
- * By Kunal Das
- */
-
 import { Search } from "lucide-react";
 import {
   type ChangeEvent,

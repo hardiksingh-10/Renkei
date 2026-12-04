@@ -1,13 +1,3 @@
-/**
- * Back button component that navigates back to room creation/joining.
- * Features:
- * - Click handling
- * - Disabled state support
- * - Space-themed styling
- *
- * By Kunal Das
- */
-
 import { ArrowLeft } from "lucide-react";
 
 interface BackButtonProps {

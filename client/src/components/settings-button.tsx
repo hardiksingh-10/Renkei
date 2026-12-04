@@ -1,13 +1,3 @@
-/**
- * Settings button component that opens editor configuration panel.
- * Features:
- * - Sheet trigger button
- * - Editor settings access
- * - Accessible tooltip
- *
- * By Kunal Das
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import { Settings } from "lucide-react";
 import type * as monaco from "monaco-editor";

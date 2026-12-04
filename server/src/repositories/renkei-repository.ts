@@ -3,18 +3,6 @@ import { BatchLoader, renkeiCache } from "../db/cache.js";
 import { prisma } from "../db/prisma.js";
 import { writeBehind } from "../db/write-behind.js";
 
-/**
- * Unified PostgreSQL + Prisma Repository Layer for Renkei.
- *
- * Architectural guarantees:
- * - Zero raw Prisma calls scattered across Socket.IO/uWebSockets/Next.js handlers.
- * - Strict `select` projections (never over-fetching `passwordHash` or unused columns).
- * - Single-Flight Read-Through Cache on hot paths (RBAC, room metadata, file trees).
- * - DataLoader batching (`IN` queries) for multi-user/member hydration.
- * - Write-Behind coalescing for high-frequency document/file/note edits.
- * - Cursor-based pagination for unbounded log/history tables (`ExecutionRun`, `SessionEvent`).
- */
-
 export type Permission =
 	| "view"
 	| "edit"
@@ -92,10 +80,6 @@ export interface PaginatedExecutionsDTO {
 	nextCursor: { createdAt: string; id: string } | null;
 }
 
-// -----------------------------------------------------------------------------
-// DataLoader Batchers (Microtask `IN` queries eliminating N+1 loops)
-// -----------------------------------------------------------------------------
-
 const publicUserBatchLoader = new BatchLoader<string, PublicUserDTO | null>(
 	async (userIds) => {
 		const rows = await prisma.user.findMany({
@@ -150,22 +134,12 @@ const rbacMembershipBatchLoader = new BatchLoader<string, Role | null>(
 	() => null,
 );
 
-// -----------------------------------------------------------------------------
-// Repository Implementation
-// -----------------------------------------------------------------------------
-
 export class RenkeiRepository {
-	/**
-	 * Hot-path RBAC Check:
-	 * Uses Read-Through Cache + Single-Flight coalescing + Batched Loader.
-	 * Under 20 concurrent joins/edits from same user or room -> at most 1 DB query per TTL.
-	 */
 	async getMemberRole(workspaceId: string, userId: string): Promise<Role | null> {
 		const cacheKey = `rbac:${workspaceId}:${userId}`;
 		return renkeiCache.getOrLoad<Role | null>(
 			cacheKey,
 			async () => {
-				// Fast owner short-circuit + membership lookup in 1 projection query
 				const ws = await prisma.workspace.findUnique({
 					where: { id: workspaceId },
 					select: {
@@ -186,9 +160,6 @@ export class RenkeiRepository {
 		);
 	}
 
-	/**
-	 * Batched RBAC lookup when resolving roles across loops (e.g. broadcasts/member lists).
-	 */
 	async getMemberRoleBatched(workspaceId: string, userId: string): Promise<Role | null> {
 		const cacheKey = `rbac:${workspaceId}:${userId}`;
 		const cached = renkeiCache.lru.get<Role | null>(cacheKey);
@@ -218,9 +189,6 @@ export class RenkeiRepository {
 		}
 	}
 
-	/**
-	 * Batched User Hydration (eliminates N+1 queries when fetching member lists).
-	 */
 	async getPublicUser(userId: string): Promise<PublicUserDTO | null> {
 		return renkeiCache.getOrLoad<PublicUserDTO | null>(
 			`userPublic:${userId}`,
@@ -234,11 +202,6 @@ export class RenkeiRepository {
 		return results.filter((u): u is PublicUserDTO => u !== null);
 	}
 
-	/**
-	 * Room Metadata + File Tree (Read-Through + Single-Flight).
-	 * Notice: Initial file tree query OMITS `content` (@db.Text) to avoid over-fetching MBs
-	 * when joining a room; file content is loaded lazily or from active dirty buffer.
-	 */
 	async getWorkspaceBootstrap(workspaceId: string, userId: string) {
 		const role = await this.requirePermission(workspaceId, userId, "view");
 
@@ -294,10 +257,6 @@ export class RenkeiRepository {
 		return { workspace, role, fileTree };
 	}
 
-	/**
-	 * Reads latest file content: checks dirty write-behind buffer first so peers joining
-	 * mid-typing always receive zero-lag unsaved edits without waiting for DB flush.
-	 */
 	async getFileContent(workspaceId: string, fileId: string): Promise<FileContentDTO | null> {
 		const pending = writeBehind.getPendingFileContent(workspaceId, fileId);
 		const dbRecord = await renkeiCache.getOrLoad<FileContentDTO | null>(
@@ -329,9 +288,6 @@ export class RenkeiRepository {
 		return dbRecord;
 	}
 
-	/**
-	 * Write-Behind Coalesced File Edit (never issues a synchronous DB write per keystroke).
-	 */
 	bufferFileEdit(params: {
 		workspaceId: string;
 		fileId: string;
@@ -343,23 +299,14 @@ export class RenkeiRepository {
 		return { version: entry.version, mutationCount: entry.mutationCount };
 	}
 
-	/**
-	 * Write-Behind Coalesced Collaborative Note Edit.
-	 */
 	bufferNoteEdit(workspaceId: string, sharedNote: string, baseVersion?: number): void {
 		writeBehind.enqueueWorkspaceNoteEdit({ workspaceId, sharedNote, baseVersion });
 	}
 
-	/**
-	 * Explicit Save (`Ctrl+S`) or Room Checkpoint: flushes buffered file immediately.
-	 */
 	async checkpointFile(workspaceId: string, fileId: string): Promise<number> {
 		return writeBehind.flushKeys([`file:${workspaceId}:${fileId}`]);
 	}
 
-	/**
-	 * Instant Sanctum (`/room/[roomId]`) read-through load & buffered updates.
-	 */
 	async getOrInitInstantRoom(roomCode: string, defaultCode: string) {
 		return renkeiCache.getOrLoad(`instantRoom:${roomCode}`, () =>
 			prisma.instantRoom.upsert({
@@ -387,9 +334,6 @@ export class RenkeiRepository {
 		);
 	}
 
-	/**
-	 * Cursor-Based Pagination for Execution History (constant O(1) index seek vs OFFSET).
-	 */
 	async listExecutionHistory(params: {
 		workspaceId: string;
 		userId: string;
@@ -443,9 +387,6 @@ export class RenkeiRepository {
 		};
 	}
 
-	/**
-	 * Persists execution result and emits an atomic SessionEvent in 1 transaction.
-	 */
 	async recordExecutionRun(input: {
 		id: string;
 		workspaceId: string;
@@ -511,9 +452,6 @@ export class RenkeiRepository {
 		return execution;
 	}
 
-	/**
-	 * Role Mutation with Deterministic Cache Invalidation.
-	 */
 	async updateMemberRole(params: {
 		workspaceId: string;
 		actorUserId: string;

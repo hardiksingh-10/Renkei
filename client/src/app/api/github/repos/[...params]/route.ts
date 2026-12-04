@@ -1,14 +1,3 @@
-/**
- * GitHub API route handler for fetching repository resources.
- * Provides:
- * - Branch listing
- * - File/directory contents
- * - Authentication validation
- * - Error handling
- *
- * By Kunal Das
- */
-
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
@@ -19,8 +8,6 @@ import {
 	validateGitHubPath,
 	validateGitHubRepo,
 } from "@/lib/github";
-
-// export const runtime = 'edge';
 
 export async function GET(
 	req: NextRequest,

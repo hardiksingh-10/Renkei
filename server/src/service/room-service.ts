@@ -1,14 +1,3 @@
-/**
- * Socket service for managing room lifecycle and membership.
- * Features:
- * - Room creation/joining/leaving
- * - User tracking
- * - Room state management
- * - User data sync
- *
- * By Kunal Das
- */
-
 import { CodeServiceMsg, RoomServiceMsg } from "../types/message.js";
 import type { ExecutionResult } from "../types/terminal.js";
 import type { Server, Socket } from "../types.js";
@@ -19,13 +8,10 @@ import { normalizeRoomId } from "../utils/normalize-room-id.js";
 import * as codeService from "./code-service.js";
 import * as userService from "./user-service.js";
 
-// Cache for room users to reduce repeated lookups
 const roomUsersCache = new Map<string, Record<string, string>>();
 
-// Maps note to room
 const roomNotes = new Map<string, string>();
 
-// Grace period timers for empty rooms - keeps room data alive after last user leaves
 const roomGraceTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 // How long to keep an empty room alive before deleting its data (5 minutes)
@@ -37,7 +23,6 @@ const ROOM_GRACE_PERIOD_MS = 5 * 60 * 1000;
  * If no one rejoins, the room is deleted when the timer expires.
  */
 const startGracePeriod = (roomID: string): void => {
-	// Clear any existing timer for this room
 	const existing = roomGraceTimers.get(roomID);
 	if (existing) {
 		clearTimeout(existing);
@@ -68,7 +53,6 @@ const cancelGracePeriod = (roomID: string): void => {
  * Get the room ID that a user is currently in - O(1) operation
  */
 export const getUserRoom = (socket: Socket): string | undefined => {
-	// Socket.rooms is a Set, so we convert to array only for room access
 	for (const room of socket.rooms) {
 		if (room !== socket.id) {
 			return room;
@@ -156,8 +140,6 @@ export const leave = async (socket: Socket, io: Server): Promise<void> => {
 		if (users) {
 			delete users[customId];
 			if (Object.keys(users).length === 0) {
-				// Room is empty — start grace period instead of immediate deletion.
-				// Room data (code, notes) is preserved so users can rejoin.
 				roomUsersCache.delete(roomID);
 				startGracePeriod(roomID);
 			} else {
@@ -215,7 +197,6 @@ export const getUsersInRoom = (
 	io: Server,
 	roomID: string = getUserRoom(socket) ?? "",
 ): Record<string, string> => {
-	// Return empty object if no room
 	if (!roomID) {
 		return {};
 	}

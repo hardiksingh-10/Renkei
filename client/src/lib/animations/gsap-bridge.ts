@@ -1,10 +1,3 @@
-/**
- * GSAP + ScrollTrigger Bridge for Renkei.
- * Dynamically loads GSAP + ScrollTrigger in the browser if not present,
- * provides unified gsap.context() lifecycle with cleanup,
- * and graceful fallback so above-the-fold content is never stuck at opacity: 0.
- */
-
 declare global {
 	interface Window {
 		gsap?: any;
@@ -28,7 +21,6 @@ export async function loadGsap(): Promise<{
 	if (gsapPromise) return gsapPromise;
 
 	gsapPromise = new Promise((resolve) => {
-		// Check prefers-reduced-motion
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			resolve(null);
 			return;
@@ -66,10 +58,6 @@ export async function loadGsap(): Promise<{
 	return gsapPromise;
 }
 
-/**
- * Runs the Initial Load Hero Sequence using GSAP if available,
- * or immediate settle if reduced motion / GSAP unavailable.
- */
 export function runHeroSequence(
 	scopeEl: HTMLElement,
 	selectors: {
@@ -175,9 +163,6 @@ export function runHeroSequence(
 	};
 }
 
-/**
- * Scrollytelling word-by-word reveal / scrub on a target heading.
- */
 export function runScrollScrubHeading(
 	targetEl: HTMLElement,
 	triggerEl: HTMLElement,

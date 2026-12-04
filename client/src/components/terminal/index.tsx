@@ -26,7 +26,6 @@ interface TerminalProps {
 const Terminal = ({ results, setResults, queueSnapshot }: TerminalProps) => {
 	const terminalRef = useRef<HTMLDivElement>(null);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll to bottom on new output
 	useEffect(() => {
 		const timer = setTimeout(() => {
 			if (terminalRef.current) {
@@ -89,7 +88,6 @@ const Terminal = ({ results, setResults, queueSnapshot }: TerminalProps) => {
 						<WelcomeMsg />
 						{results.map((result, index) => (
 							<Output
-								// biome-ignore lint/suspicious/noArrayIndexKey: terminal results are append-only
 								key={result.runId ?? index}
 								result={result}
 							/>

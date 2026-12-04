@@ -84,7 +84,6 @@ export async function executeCode(input: ExecuteInput): Promise<ExecutionResult>
 	const serverBase =
 		process.env.NEXT_PUBLIC_API_BASE_URL || BASE_SERVER_URL || "http://localhost:3001";
 
-	// 1. Primary: Renkei Backend Judge0 Execution Service (CE / RapidAPI + Local/Demo fallback)
 	try {
 		const response = await fetch(`${serverBase}/api/execute`, {
 			method: "POST",
@@ -150,10 +149,8 @@ export async function executeCode(input: ExecuteInput): Promise<ExecutionResult>
 			};
 		}
 	} catch {
-		// Server unreachable, try direct Judge0 or local mock fallback below
 	}
 
-	// 2. Secondary: Direct Judge0 CE / RapidAPI call when NEXT/server action is running standalone
 	const rapidApiKey =
 		process.env.JUDGE0_RAPIDAPI_KEY ||
 		process.env.X_RAPIDAPI_KEY ||
@@ -266,11 +263,9 @@ export async function executeCode(input: ExecuteInput): Promise<ExecutionResult>
 				};
 			}
 		} catch {
-			// Fall through to demo evaluator
 		}
 	}
 
-	// 3. Fallback: Local safe evaluation for JSON / Demo Sandbox
 	if (normalizedLang === "json") {
 		try {
 			const parsed = JSON.parse(input.code);

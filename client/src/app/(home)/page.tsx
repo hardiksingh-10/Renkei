@@ -20,7 +20,6 @@ export default async function Page({
 	return (
 		<MotionConfig reducedMotion="user">
 			<div className="relative min-h-screen bg-[#090B10] text-[#E6DEC8] selection:bg-[#D4AF37]/30 selection:text-[#F0CE68] overflow-x-clip">
-				{/* Deep Obsidian Radial Background Canvas (Clean & Atmospheric, NO green/cyan circular halo) */}
 				<div
 					aria-hidden="true"
 					role="presentation"
@@ -32,31 +31,18 @@ export default async function Page({
 					className="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_50%_40%,rgba(212,175,55,0.04)_0%,transparent_60%)] pointer-events-none"
 				/>
 
-				{/* Trig.js CSS-Variable Scroll Observer */}
 				<TrigScrollObserver />
 
-				{/* Faint Constellation Stars */}
 				<StarCanvas />
 
-				{/* Minimal Floating Culrav-Avishkar Navbar */}
 				<CulravNavbar />
 
-				{/* ==============================================================
-				    SECTION 1: Monumental Hero (Sanctuary)
-				============================================================== */}
 				<HeroSection />
 
-				{/* ==============================================================
-				    SECTION 2: The Pantheon of Powers — 6-Card Interactive Showcase
-				============================================================== */}
 				<PantheonPowersSection />
 
-				{/* ==============================================================
-				    SECTION 3: Enter the Sanctuary & Closing Chronicle
-				============================================================== */}
 				<SanctuaryGatewaySection roomId={roomId} />
 
-				{/* Fixed Status & About Controls (Bottom Right) */}
 				<div className="fixed right-3 bottom-2.5 z-50 flex items-center gap-x-3">
 					<Status />
 					<AboutButton />

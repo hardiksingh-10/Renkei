@@ -1,18 +1,3 @@
-/**
- * Minimal Hocuspocus Yjs WebSocket Server for RENKEI – The Unity of Olympus.
- *
- * Syncs Y.Doc binary updates & Yjs Awareness (cursors, selections, active file,
- * typing status) across connected browsers and bridges document snapshots into
- * PostgreSQL via Prisma `FileNode` / `InstantRoom`.
- *
- * Setup & Run:
- *   npm install @hocuspocus/server yjs
- *   npx tsx hocuspocus/server.ts
- *
- * Then set in client/.env:
- *   NEXT_PUBLIC_HOCUSPOCUS_URL=ws://localhost:1234
- */
-
 import { Server } from "@hocuspocus/server";
 import * as Y from "yjs";
 import { prisma } from "../src/db/prisma.js";
@@ -26,7 +11,6 @@ const server = new Server({
 	maxDebounce: 8000,
 
 	async onAuthenticate({ token, documentName }) {
-		// Allow anonymous Instant Sanctum rooms (`room:<id>`), enforce JWT on `workspace:<id>`
 		if (documentName.startsWith("room:")) {
 			return { user: { id: "guest", name: "Olympian Guest" } };
 		}

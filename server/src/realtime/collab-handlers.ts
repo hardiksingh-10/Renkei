@@ -6,12 +6,6 @@ import * as authService from "../service/auth-service.js";
 import { WorkspaceServiceMsg, RoomServiceMsg } from "../types/message.js";
 import type { Cursor, EditOp } from "../types/operation.js";
 
-/**
- * Production Integration Example:
- * Connects Socket.IO real-time room handlers + uWebSockets.js REST endpoints
- * to Renkei's PostgreSQL Repository, Single-Flight Cache, and Write-Behind Manager.
- */
-
 interface SocketPeerContext {
 	userId: string;
 	displayName: string;
@@ -21,19 +15,11 @@ interface SocketPeerContext {
 const peerRegistry = new Map<string, SocketPeerContext>();
 
 export function registerOptimizedCollabHandlers(io: Server): void {
-	// Ensure SIGTERM / SIGINT / beforeExit always flushes dirty buffers cleanly
 	registerGracefulShutdownHooks(async () => {
 		await io.close();
 	});
 
 	io.on("connection", (socket: Socket) => {
-		/**
-		 * `room:join` / `WorkspaceServiceMsg.JOIN_PROJECT`
-		 * - Checks JWT in-memory (0 DB queries)
-		 * - Checks RBAC + loads workspace metadata + file tree via Single-Flight Cache
-		 *   (20 concurrent joins -> at most 1 query each instead of 20x!)
-		 * - Stores ephemeral presence in memory (0 DB writes)
-		 */
 		socket.on(
 			WorkspaceServiceMsg.JOIN_PROJECT,
 			async ({ projectId, token }: { projectId: string; token: string }) => {
@@ -86,12 +72,6 @@ export function registerOptimizedCollabHandlers(io: Server): void {
 			},
 		);
 
-		/**
-		 * `file:edit` / `doc:update`
-		 * - Verifies RBAC against 30s TTL Single-Flight Cache (0 DB queries on typing!)
-		 * - Broadcasts delta immediately over Socket.IO to all peers in room (<5ms)
-		 * - Enqueues full snapshot into Write-Behind Dirty Buffer (coalesced every 1.8s or 25 edits)
-		 */
 		socket.on(
 			WorkspaceServiceMsg.FILE_EDIT,
 			async ({
@@ -135,9 +115,6 @@ export function registerOptimizedCollabHandlers(io: Server): void {
 			},
 		);
 
-		/**
-		 * `cursor:move` — Pure ephemeral pub/sub + in-memory state. Zero DB queries!
-		 */
 		socket.on(
 			WorkspaceServiceMsg.FILE_CURSOR,
 			({
@@ -167,9 +144,6 @@ export function registerOptimizedCollabHandlers(io: Server): void {
 			},
 		);
 
-		/**
-		 * `doc:update` (Collaborative Markdown Note) — Coalesced Write-Behind Buffer.
-		 */
 		socket.on(RoomServiceMsg.UPDATE_MD, (note: string) => {
 			const ctx = peerRegistry.get(socket.id);
 			if (!ctx) return;
@@ -177,11 +151,6 @@ export function registerOptimizedCollabHandlers(io: Server): void {
 			renkeiRepo.bufferNoteEdit(ctx.workspaceId, note);
 		});
 
-		/**
-		 * `room:leave` / `disconnecting`
-		 * Removes ephemeral presence; if this was the LAST peer in the room,
-		 * immediately flushes all dirty buffers for that workspace to PostgreSQL.
-		 */
 		const handleDisconnect = async () => {
 			const ctx = peerRegistry.get(socket.id);
 			if (!ctx) return;
@@ -208,10 +177,6 @@ export function registerOptimizedCollabHandlers(io: Server): void {
 	});
 }
 
-/**
- * Example uWebSockets.js REST API Route using the Repository Layer:
- * Fetches cursor-paginated execution history & forces a file checkpoint save.
- */
 export function registerOptimizedApiRoutes(app: TemplatedApp): void {
 	app.get("/api/v2/projects/:projectId/executions", (res: HttpResponse, req: HttpRequest) => {
 		const projectId = req.getParameter(0) ?? "";

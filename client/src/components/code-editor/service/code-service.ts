@@ -1,36 +1,8 @@
-/**
- * Code update service functions for the Monaco Editor.
- * Features:
- * - Edit operation handling
- * - Editor state management
- * - Change synchronization
- *
- * By Kunal Das
- */
-
 import type { EditOp } from "@/types/operation";
 
 import type * as monaco from "monaco-editor";
 import type { RefObject } from "react";
 
-/**
- * Update the code in the editor.
- * @param op - Edit operation containing range and text
- * @param editorInstanceRef - Reference to Monaco editor instance
- * @param skipUpdateRef - Reference to skip update flag
- *
- * @example
- * ```typescript
- * updateCode(
- *   editOperation,
- *   editorRef,
- *   skipUpdateRef
- * );
- * ```
- *
- * @remarks
- * Uses [`EditOp`](@/types/operation.ts) type for operation data
- */
 export const updateCode = (
   op: EditOp,
   editorInstanceRef: RefObject<monaco.editor.IStandaloneCodeEditor | null>,

@@ -1,14 +1,3 @@
-/**
- * GitHub API utility function for committing file changes.
- * Features:
- * - Repository path validation
- * - Directory/file path handling
- * - Commit data formatting
- * - Error handling
- *
- * By Kunal Das
- */
-
 import type { CommitResponse } from "@/components/repo-browser/types/github";
 import {
 	type ExtendedTreeDataItem,
@@ -60,7 +49,6 @@ export const commitChanges = async (
 
 		return (await response.json()) as CommitResponse;
 	} catch (error) {
-		// Rethrow the error but ensure it's an Error object
 		throw error instanceof Error ? error : new Error(String(error));
 	}
 };

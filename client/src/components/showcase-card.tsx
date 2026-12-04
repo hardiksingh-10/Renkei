@@ -16,7 +16,6 @@ const ShowcaseCard = ({ image }: { image: ShowcaseImage }) => {
 
 	return (
 		<div className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#D4AF37]/25 bg-[#121620]/95 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(212,175,55,0.55)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_30px_rgba(212,175,55,0.22)] min-w-0">
-			{/* Hover border illumination + glow */}
 			<div
 				className="absolute inset-0 rounded-[24px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"
 				style={{
@@ -29,7 +28,6 @@ const ShowcaseCard = ({ image }: { image: ShowcaseImage }) => {
 				}}
 			/>
 
-			{/* Colored ambient glow */}
 			<div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 pointer-events-none">
 				<div
 					className="absolute left-1/2 -top-32 size-64 -translate-x-1/2 rounded-full blur-3xl"
@@ -45,7 +43,6 @@ const ShowcaseCard = ({ image }: { image: ShowcaseImage }) => {
 				/>
 			</div>
 
-			{/* Preview Image with Aspect Ratio and Hairline Gold Border */}
 			<div className="relative aspect-video w-full overflow-hidden border-b border-[#D4AF37]/15 shrink-0 bg-[#0B0D12]">
 				<Image
 					alt={image.alt}
@@ -58,13 +55,11 @@ const ShowcaseCard = ({ image }: { image: ShowcaseImage }) => {
 
 				<div className="absolute inset-0 bg-gradient-to-t from-[#121620] via-[#121620]/35 to-transparent" />
 
-				{/* Mythic Corner Glyph */}
 				<div className="absolute top-3 right-3 font-serif text-[11px] text-[#D4AF37]/70 select-none">
 					✦
 				</div>
 			</div>
 
-			{/* Content Area with Generous Internal Padding (p-5 sm:p-6) */}
 			<div className="relative flex flex-1 flex-col justify-between p-5 sm:p-6 min-w-0">
 				<div>
 					<div className="mb-2.5 flex items-center gap-3">

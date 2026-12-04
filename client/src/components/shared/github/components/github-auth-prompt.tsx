@@ -1,10 +1,3 @@
-/**
- * GitHub authentication prompt component.
- * Displays login button or loading spinner based on auth state.
- *
- * By Kunal Das
- */
-
 import Image from "next/image";
 
 import { useTheme } from "next-themes";
@@ -30,7 +23,6 @@ export const GithubAuthPrompt = ({
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: status div for auth loading/prompt state
     <div
       className="flex flex-1 flex-col items-center justify-center gap-4"
       role="status"

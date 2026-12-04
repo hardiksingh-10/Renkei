@@ -1,13 +1,3 @@
-/**
- * Open note button component that handles markdown file loading.
- * Features:
- * - File input handling
- * - Markdown content reading
- * - Socket-based sync
- *
- * By Kunal Das
- */
-
 import { RoomServiceMsg } from "@/types/message";
 
 import { ButtonWithTooltip, type MDXEditorMethods } from "@mdxeditor/editor";
