@@ -1,13 +1,3 @@
-/**
- * Socket service for handling scroll position synchronization.
- * Features:
- * - Room-based scroll updates
- * - User identification
- * - Socket messaging
- *
- * By Kunal Das
- */
-
 import { ScrollServiceMsg } from "../types/message.js";
 import type { Scroll } from "../types/scroll.js";
 import type { Socket } from "../types.js";

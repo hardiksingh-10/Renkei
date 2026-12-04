@@ -96,7 +96,6 @@ function computeChanges(
 		}
 	}
 
-	// Detect renames when an added file shares identical non-empty content or basename with a deleted file
 	const matchedAdded = new Set<string>();
 	const matchedDeleted = new Set<string>();
 	const renamed: GitChangeEntry[] = [];
@@ -483,7 +482,6 @@ export function createBranch(
 		project.git.branches.push(clean);
 	}
 
-	// Copy current branch commit history reference point if new branch has no commits yet
 	const existingBranchCommits = project.git.commits.filter((c) => c.branch === clean);
 	if (existingBranchCommits.length === 0) {
 		const currentSnapshot = getLatestBranchSnapshot(project.git.commits, project.git.branch);
@@ -608,7 +606,6 @@ export async function importFromForge(params: {
 		...(params.providerHint ? { providerHint: params.providerHint } : {}),
 	});
 
-	// Replace workspace file tree with cloned repository files
 	store.data.files = store.data.files.filter((f) => f.projectId !== params.projectId);
 	const now = new Date().toISOString();
 

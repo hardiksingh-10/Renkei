@@ -1,14 +1,3 @@
-/**
- * Editor configuration component for Monaco editor settings.
- * Features:
- * - Settings search and filtering
- * - Import/export settings
- * - Real-time setting updates
- * - Settings persistence
- *
- * By Kunal Das
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import { Download, Folder, Search } from "lucide-react";
 import type * as monaco from "monaco-editor";
@@ -62,7 +51,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 	}
 
 	useEffect(() => {
-		// Load saved settings from localStorage and apply them
 		const savedSettings = localStorage.getItem(EDITOR_SETTINGS_KEY);
 		let storedSettings = {};
 
@@ -75,7 +63,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 			}
 		}
 
-		// Get current editor options to fill in any missing settings
 		// @ts-expect-error - Monaco editor internal API
 		const currentValues = (editor.getOptions() as EditorOptionsInternal)
 			._values;
@@ -83,17 +70,14 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 			Number.isNaN(Number(key)),
 		);
 
-		// Merge stored settings with current editor values
 		const mergedSettings = optionKeys.reduce(
 			(acc, key, index) => {
-				// Skip if we already have this setting
 				if (key in storedSettings) {
 					return acc;
 				}
 
 				const value = currentValues[index];
 
-				// Only include valid values
 				if (value !== null && value !== undefined) {
 					if (typeof value === "object" && "enabled" in value) {
 						// @ts-expect-error - Monaco editor internal API
@@ -126,7 +110,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 					return;
 				}
 
-				// Handle objects with 'enabled' property (like minimap)
 				if (typeof value === "object" && value !== null && "enabled" in value) {
 					options[`${key}.enabled`] = {
 						title: formatTitle(key),
@@ -136,13 +119,11 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 					return;
 				}
 
-				// Skip other objects or unsupported types
 				if (typeof value === "object" || value === null) {
 					return;
 				}
 
 				const type = typeof value;
-				// if (!['boolean', 'string', 'number'].includes(type)) return;
 
 				const resolveOptionType = ():
 					| "boolean"
@@ -192,7 +173,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 
 	const updateSetting = useCallback(
 		(key: string, value: unknown) => {
-			// For boolean settings that use .enabled format
 			if (key.endsWith(".enabled")) {
 				const mainKey = key.replace(".enabled", "");
 				const newSettings = {
@@ -209,7 +189,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 				return;
 			}
 
-			// For all other settings
 			const newSettings = {
 				...settings,
 				[key]: value,
@@ -230,7 +209,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 		([key, option]: [string, EditorOption]) => {
 			const id = `setting-${key}`;
 
-			// Helper to get boolean value regardless of format
 			const getBooleanValue = (key: string) => {
 				// @ts-expect-error - Monaco editor internal API
 				const setting = settings[key.replace(".enabled", "")];
@@ -240,7 +218,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 				return setting;
 			};
 
-			// Get value based on type
 			const getValue = () => {
 				if (option.type === "boolean") {
 					return getBooleanValue(key);
@@ -277,7 +254,7 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 								{option.title}
 							</Label>
 							<Select
-								onValueChange={(value) => updateSetting(key, value)} // Ensure string value with fallback
+								onValueChange={(value) => updateSetting(key, value)}
 								value={String(value || "")}
 							>
 								<SelectTrigger className="w-full" id={id}>
@@ -303,7 +280,7 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 							<Input
 								aria-label={option.title}
 								className="max-w-[50%]"
-								id={id} // Provide fallback for undefined
+								id={id}
 								onChange={(e) => updateSetting(key, Number(e.target.value))}
 								type="number"
 								value={value ?? ""}
@@ -320,7 +297,7 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 							<Input
 								aria-label={option.title}
 								id={id}
-								onChange={(e) => updateSetting(key, e.target.value)} // Convert to string and provide fallback
+								onChange={(e) => updateSetting(key, e.target.value)}
 								type="text"
 								value={String(value ?? "")}
 							/>
@@ -332,7 +309,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 	);
 
 	return (
-		// biome-ignore lint/a11y/useSemanticElements: grouping editor configuration controls
 		<div
 			aria-label="Editor Configuration"
 			className={cn("space-y-2", className)}
@@ -395,7 +371,6 @@ export function EditorConfig({ monaco, editor, className }: EditorConfigProps) {
 				{filteredSettings.length > 0 ? (
 					filteredSettings.map(renderSetting)
 				) : (
-					// biome-ignore lint/a11y/useSemanticElements: status div for empty state
 					<div
 						aria-live="polite"
 						className="flex items-center justify-center py-8 text-center"

@@ -1,13 +1,3 @@
-/**
- * Error boundary component for handling runtime errors.
- * Features:
- * - Error reporting
- * - Recovery options
- * - Development error details
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { Bug, Home, RefreshCcw } from "lucide-react";

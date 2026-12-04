@@ -4,7 +4,7 @@ import type { PublicUser, UserPreferences, UserRecord } from "../db/types.js";
 
 const JWT_SECRET =
 	process.env.JWT_SECRET || "renkei-dev-secret-change-in-production";
-const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 function base64UrlEncode(input: string | Buffer): string {
 	return Buffer.from(input)

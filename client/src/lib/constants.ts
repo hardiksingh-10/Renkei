@@ -1,7 +1,3 @@
-/**
- * Configuration constants for Renkei environment, URLs, OAuth and application settings.
- */
-
 export const IS_DEV_ENV =
 	process.env.VERCEL_ENV === "development" ||
 	process.env.NEXT_PUBLIC_ENV === "development" ||

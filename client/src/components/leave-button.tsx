@@ -1,13 +1,3 @@
-/**
- * Navigation button component that handles room leaving confirmation.
- * Features:
- * - Dialog trigger
- * - Accessible controls
- * - Styling customization
- *
- * By Kunal Das
- */
-
 import { LogOut } from "lucide-react";
 import { type FocusEvent, useRef } from "react";
 import { LeaveDialog, type LeaveDialogRef } from "@/components/leave-dialog";

@@ -1,14 +1,3 @@
-/**
- * WebRTC peer connection utilities for video/audio streaming.
- * Features:
- * - Peer creation and cleanup
- * - Targeted signal routing
- * - Stream handling
- * - Error handling
- *
- * By Kunal Das
- */
-
 import { StreamServiceMsg } from "@/types/message";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import Peer from "simple-peer";
@@ -17,7 +6,6 @@ import { toast } from "sonner";
 import { getSocket } from "@/lib/socket";
 import { parseError } from "@/lib/utils";
 
-// Create a new peer connection for a specific user
 export const createPeer = (
   userID: string,
   initiator: boolean,
@@ -30,19 +18,15 @@ export const createPeer = (
 ) => {
   const socket = getSocket();
   try {
-    // Clean up existing peer if it exists
     cleanupPeer(userID, peersRef, setRemoteStreams);
 
-    // Create peer with stream config
     const peer = new Peer({
       initiator,
-      // Only include stream if it exists and has active tracks
       stream: streamRef.current?.getTracks().length
         ? streamRef.current
         : undefined,
     });
 
-    // Send signals to the specific target user, not broadcast
     peer.on("signal", (signal) => {
       socket.emit(StreamServiceMsg.SIGNAL, { signal, targetUserID: userID });
     });
@@ -63,10 +47,8 @@ export const createPeer = (
       console.log(`Peer connection established with ${userID}`);
     });
 
-    // Store peer before processing pending signals
     peersRef.current[userID] = peer;
 
-    // Process any pending signals
     const pendingSignals = pendingSignalsRef.current[userID] || [];
     for (const signal of pendingSignals) {
       try {
@@ -86,7 +68,6 @@ export const createPeer = (
   }
 };
 
-// Handle incoming signals from a specific user
 export const handleSignal = (
   signal: Peer.SignalData,
   userID: string,
@@ -100,9 +81,6 @@ export const handleSignal = (
   try {
     const existingPeer = peersRef.current[userID];
 
-    // If we receive an offer but already have a peer, the remote side is
-    // re-establishing the connection (e.g. after toggling camera or reload).
-    // Clean up our old peer to accept the new connection.
     if (
       existingPeer &&
       !existingPeer.destroyed &&
@@ -114,14 +92,11 @@ export const handleSignal = (
     const peer = peersRef.current[userID];
 
     if (!peer || peer.destroyed) {
-      // Queue signal and create new non-initiator peer
       if (!pendingSignalsRef.current[userID]) {
         pendingSignalsRef.current[userID] = [];
       }
       pendingSignalsRef.current[userID].push(signal);
 
-      // createPeer processes pending signals internally, so we return
-      // to avoid double-processing the signal
       createPeer(
         userID,
         false,
@@ -133,14 +108,12 @@ export const handleSignal = (
       return;
     }
 
-    // Peer exists and is healthy, signal directly
     peer.signal(signal);
   } catch (error) {
     console.error(`Error handling peer signal:\n${parseError(error)}`);
   }
 };
 
-// Clean up a peer connection
 export const cleanupPeer = (
   userID: string,
   peersRef: RefObject<Record<string, Peer.Instance>>,
@@ -162,7 +135,6 @@ export const cleanupPeer = (
     delete peersRef.current[userID];
   }
 
-  // Always clean up remote streams for this user
   setRemoteStreams((prev) => {
     const newStreams = { ...prev };
     delete newStreams[userID];

@@ -164,7 +164,6 @@ export function getProjectDetails(projectId: string, userId: string) {
 		activeError: null,
 	};
 
-	// Mask secret env vars for non-owners
 	const sanitizedEnv = {
 		...project.env,
 		variables: project.env.variables.map((v) => ({

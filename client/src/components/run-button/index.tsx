@@ -1,14 +1,3 @@
-/**
- * Run button component for code execution control.
- * Features:
- * - Code execution triggering
- * - Execution cancellation
- * - Args/stdin input handling
- * - Status indication
- *
- * By Kunal Das
- */
-
 import { CodeServiceMsg } from "@/types/message";
 import type { ExecutionResult } from "@/types/terminal";
 import type { Monaco } from "@monaco-editor/react";

@@ -1,14 +1,3 @@
-/**
- * Animated grid background component with parallax effect and moving lights.
- * Features:
- * - Responsive grid layout
- * - Animated light trails
- * - Mouse-based parallax
- * - Dynamic sizing
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { Mesh, Program, Renderer, Triangle, Vec3 } from "ogl";
@@ -24,7 +13,7 @@ export default function Orb({
 }) {
 	const ctnDom = useRef<HTMLDivElement | null>(null);
 
-	const vert = /* glsl */ `
+	const vert = `
     precision highp float;
     attribute vec2 position;
     attribute vec2 uv;
@@ -35,7 +24,7 @@ export default function Orb({
     }
   `;
 
-	const frag = /* glsl */ `
+	const frag = `
     precision highp float;
 
     uniform float iTime;

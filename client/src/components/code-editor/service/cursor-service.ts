@@ -1,13 +1,3 @@
-/**
- * Monaco editor cursor management utilities.
- * Features:
- * - Multi-user cursor tracking
- * - Viewport line visibility checks
- * - Cursor style handling
- *
- * By Kunal Das
- */
-
 import type { Cursor } from "@/types/operation";
 
 import type { Monaco } from "@monaco-editor/react";
@@ -19,11 +9,8 @@ import { userMap } from "@/lib/services/user-map";
 
 import { createCursorStyle } from "../utils";
 
-const VIEWPORT_PADDING = 0.1; // pixels to consider as padding when checking if line is in viewport
+const VIEWPORT_PADDING = 0.1;
 
-/**
- * Checks if a line number is within the editor's viewport
- */
 const isLineInViewport = (
   monaco: Monaco,
   editor: monaco.editor.IStandaloneCodeEditor,
@@ -35,11 +22,9 @@ const isLineInViewport = (
     return false;
   }
 
-  // Get viewport information
   const viewportTop = visibleRanges[0].startLineNumber;
   const viewportBottom = visibleRanges.at(-1)?.endLineNumber ?? 0;
 
-  // Convert padding to approximate line numbers
   const lineHeight = editor.getOption(monaco.editor.EditorOption.lineHeight);
   const paddingLines = Math.ceil(padding / lineHeight);
 
@@ -49,15 +34,6 @@ const isLineInViewport = (
   );
 };
 
-/**
- * Show cursor and selection when other users type or select text.
- * @param userID User identifier
- * @param cursor Cursor data
- * @param editorInstanceRef Editor instance reference
- * @param monacoInstanceRef Monaco instance reference
- * @param cursorDecorationsRef Cursor decorations reference
- * @param cleanupTimeoutsRef Cleanup timeouts reference
- */
 export const updateCursor = (
   userID: string,
   cursor: Cursor,
@@ -74,10 +50,8 @@ export const updateCursor = (
     return;
   }
 
-  // Prevent duplicate cursor events
   if (storage.getFollowUserId() === userID) {
     const cursorLine = cursor[0];
-    // Only center the line if it's outside the viewport
     if (!isLineInViewport(monacoInstance, editor, cursorLine)) {
       editor.revealLineInCenter(cursorLine);
     }
@@ -85,7 +59,6 @@ export const updateCursor = (
 
   const name = userMap.get(userID) || "Unknown";
 
-  // Clean up previous decoration
   cursorDecorationsRef.current[userID]?.clear();
 
   const { backgroundColor, color } = userMap.getColors(userID);
@@ -93,7 +66,6 @@ export const updateCursor = (
 
   const decorations: monaco.editor.IModelDeltaDecoration[] = [];
 
-  // Add cursor decoration
   decorations.push({
     range: {
       startLineNumber: cursor[0],
@@ -111,7 +83,6 @@ export const updateCursor = (
     },
   });
 
-  // Add selection decoration if there is a selection
   const hasSelection =
     cursor[2] !== undefined &&
     cursor[3] !== undefined &&
@@ -142,10 +113,8 @@ export const updateCursor = (
     });
   }
 
-  // Create decorations collection
   const cursorDecoration = editor.createDecorationsCollection(decorations);
 
-  // Update styles
   const styleId = `cursor-style-${userID}`;
   let styleElement = document.getElementById(styleId);
   if (!styleElement) {
@@ -162,21 +131,14 @@ export const updateCursor = (
     hasSelection,
   );
 
-  // Store decoration
   cursorDecorationsRef.current[userID] = cursorDecoration;
 
-  // Remove any existing timeout if present
   if (cleanupTimeoutsRef.current[userID]) {
     clearTimeout(cleanupTimeoutsRef.current[userID]);
     delete cleanupTimeoutsRef.current[userID];
   }
 };
 
-/**
- * Remove cursor and selection when a user leaves.
- * @param userID User identifier.
- * @param cursorDecorationsRef Cursor decorations reference.
- */
 export const removeCursor = (
   userID: string,
   cursorDecorationsRef: RefObject<

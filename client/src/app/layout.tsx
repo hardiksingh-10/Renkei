@@ -1,15 +1,3 @@
-/**
- * Root layout component that wraps all pages.
- * Provides global configuration and providers including:
- * - Fonts (Geist Sans and Mono)
- * - Metadata and SEO settings
- * - Theme provider
- * - Toast notifications
- * - Analytics
- *
- * By Kunal Das
- */
-
 import { Cinzel, JetBrains_Mono, Orbitron, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { AuthProvider } from "@/components/auth-provider";
@@ -52,8 +40,6 @@ const jetBrainsMono = JetBrains_Mono({
 	variable: "--font-jetbrains-mono",
 	subsets: ["latin"],
 });
-
-// export const runtime = 'edge';
 
 export const metadata: Metadata = {
 	title: {

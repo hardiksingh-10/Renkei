@@ -1,14 +1,3 @@
-/**
- * GitHub API route handler for fetching file content.
- * Features:
- * - Authentication verification
- * - Parameter validation
- * - Repository content retrieval
- * - Error handling
- *
- * By Kunal Das
- */
-
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -18,8 +7,6 @@ import {
   validateGitHubPath,
   validateGitHubRepo,
 } from "@/lib/github";
-
-// export const runtime = 'edge';
 
 export async function GET(request: Request) {
   try {
@@ -33,14 +20,12 @@ export async function GET(request: Request) {
       );
     }
 
-    // Parse URL parameters
     const { searchParams } = new URL(request.url);
     const repo = searchParams.get("repo");
     const branch = searchParams.get("branch");
     const path = searchParams.get("path");
     const filename = searchParams.get("filename");
 
-    // Validate required parameters
     if (!(repo && branch && filename)) {
       return NextResponse.json(
         { error: "Missing required parameters" },
@@ -62,7 +47,6 @@ export async function GET(request: Request) {
       );
     }
 
-    // Construct the file path
     const filePath = path ? `${path}/${filename}` : filename;
     const encodedRepo = repo.split("/").map(encodeURIComponent).join("/");
     const encodedFilePath = filePath
@@ -71,7 +55,6 @@ export async function GET(request: Request) {
       .join("/");
     const encodedBranch = encodeURIComponent(branch);
 
-    // Fetch file content from GitHub
     const response = await fetch(
       `${GITHUB_API_URL}/repos/${encodedRepo}/contents/${encodedFilePath}?ref=${encodedBranch}`,
       {
@@ -94,10 +77,8 @@ export async function GET(request: Request) {
       );
     }
 
-    // Get the raw content
     const content = await response.text();
 
-    // Get file metadata from GitHub
     const metadataResponse = await fetch(
       `${GITHUB_API_URL}/repos/${encodedRepo}/contents/${encodedFilePath}?ref=${encodedBranch}`,
       {

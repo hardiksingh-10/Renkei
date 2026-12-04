@@ -78,7 +78,6 @@ export function ExecutionResultsDock({
 
 	return (
 		<div className="flex h-full flex-col bg-[#0B0D12] text-[#F4EFE6]">
-			{/* Top Dock Header & Tabs */}
 			<div className="flex flex-wrap min-h-9 shrink-0 items-center justify-between gap-2 border-b border-[#D4AF37]/25 bg-[#121620] px-3 py-1">
 				<div className="flex flex-wrap items-center gap-2 min-w-0">
 					<div className="flex flex-wrap items-center gap-1 rounded-md border border-[#D4AF37]/25 bg-[#090B10] p-0.5">
@@ -126,10 +125,8 @@ export function ExecutionResultsDock({
 				</div>
 			</div>
 
-			{/* FIFO Queue & Latest Attribution Bar */}
 			<RunQueueBar snapshot={queueSnapshot} />
 
-			{/* Tab Body */}
 			{activeTab === "history" ? (
 				<div className="flex-1 space-y-2 overflow-y-auto p-3 font-mono text-xs">
 					{executions.length === 0 ? (
@@ -224,7 +221,6 @@ export function ExecutionResultsDock({
 				</div>
 			) : (
 				<>
-					{/* Active Judge0 Execution Response Card + Terminal Stream */}
 					<div className="flex-1 space-y-2.5 overflow-y-auto p-3 font-mono text-xs">
 						{selectedExecution && selectedBadge && (
 							<div className="rounded-xl border border-[#D4AF37]/30 bg-[#121620]/90 p-3 space-y-2">
@@ -303,7 +299,6 @@ export function ExecutionResultsDock({
 							</div>
 						)}
 
-						{/* Scrollable Terminal Log Stream */}
 						<div className="space-y-1.5">
 							{terminalLogs.map((log) => (
 								<div key={log.id} className="whitespace-pre-wrap">
@@ -328,7 +323,6 @@ export function ExecutionResultsDock({
 						</div>
 					</div>
 
-					{/* Interactive Terminal Command Prompt */}
 					<form
 						onSubmit={onTerminalSubmit}
 						className="flex items-center gap-2 border-t border-[#D4AF37]/20 bg-[#121620]/60 px-3 py-1.5 font-mono text-xs"

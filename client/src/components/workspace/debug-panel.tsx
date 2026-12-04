@@ -43,7 +43,6 @@ export function DebugPanel({
 				Olympian Debugger ✦
 			</div>
 
-			{/* Active Error / Stack Trace */}
 			{debugState.activeError && (
 				<div className="mb-4 rounded-lg border border-red-500/35 bg-red-500/10 p-2.5">
 					<div className="flex items-center justify-between">
@@ -83,7 +82,6 @@ export function DebugPanel({
 				</div>
 			)}
 
-			{/* Watch Expressions */}
 			<div className="mb-4">
 				<div className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-slate-400">
 					<Eye className="size-3.5" />
@@ -132,7 +130,6 @@ export function DebugPanel({
 				</div>
 			</div>
 
-			{/* Breakpoints */}
 			<div>
 				<div className="mb-1.5 text-[11px] font-semibold text-slate-400">
 					Shared Breakpoints

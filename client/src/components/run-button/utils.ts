@@ -1,13 +1,3 @@
-/**
- * Utility functions for code execution control.
- * Features:
- * - Execution cancellation
- * - Output formatting
- * - Socket messaging
- *
- * By Kunal Das
- */
-
 import { CodeServiceMsg } from "@/types/message";
 import { type ExecutionResult, ExecutionResultType } from "@/types/terminal";
 import type { Monaco } from "@monaco-editor/react";
@@ -68,7 +58,6 @@ export const executeCode = async (
 	setIsRunning(true);
 	socket.emit(CodeServiceMsg.EXEC, true);
 
-	// Create new AbortController for this execution
 	abortControllerRef.current = new AbortController();
 
 	try {
@@ -154,7 +143,6 @@ export const executeCode = async (
 		setOutput((currentOutput) => [...currentOutput, resultWithTimestamp]);
 		socket.emit(CodeServiceMsg.UPDATE_TERM, resultWithTimestamp);
 	} catch (error) {
-		// Don't show error message if the request was cancelled
 		if (error instanceof DOMException && error.name === "AbortError") {
 			return;
 		}

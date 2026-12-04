@@ -76,14 +76,6 @@ export type QueueJobRunner = (
 	provider?: string;
 }>;
 
-/**
- * Deterministic Execution Priority & Queue Controller.
- *
- * Prevents concurrent multi-user Run collisions by:
- * 1. Freezing an immutable `codeSnapshot`, `docVersion`, `snapshotHash`, and `triggeredBy` attribution per Run click.
- * 2. Locking Judge0 / sandbox execution sequentially (`FIFO — First-Run First-Served`) so subsequent runs queue visibly instead of dropping or interleaving.
- * 3. Tracking stale-code edits ("Code updated by Zeus since Run #12") non-blockingly.
- */
 export class ExecutionQueueController {
 	private nextRunNumber = 1;
 	private activeJob: QueuedRunJob | null = null;
@@ -244,7 +236,6 @@ export class ExecutionQueueController {
 			this.abortController = null;
 			this.notify();
 
-			// FIFO: Immediately dispatch next queued run if present
 			const next = this.queue.shift();
 			if (next) {
 				void this.startJob(next);

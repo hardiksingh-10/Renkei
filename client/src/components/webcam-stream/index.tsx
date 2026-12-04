@@ -1,9 +1,3 @@
-/**
- * Webcam streaming component that enables video/audio communication.
- *
- * By Kunal Das
- */
-
 import type { User } from "@/types/user";
 
 import {
@@ -34,7 +28,6 @@ interface WebcamStreamProps {
 const WebcamStream = ({ users }: WebcamStreamProps) => {
   const [micOn, setMicOn] = useState(false);
 
-  // Custom hooks for state management
   const {
     videoDevices,
     audioInputDevices,
@@ -78,7 +71,6 @@ const WebcamStream = ({ users }: WebcamStreamProps) => {
     setMicOn,
   });
 
-  // Socket events management
   useSocketEvents({
     speakerOn,
     streamRef,
@@ -102,7 +94,6 @@ const WebcamStream = ({ users }: WebcamStreamProps) => {
         videoRef={videoRef}
       />
 
-      {/* Controls */}
       <div className="absolute bottom-10 left-1/2 flex -translate-x-1/2 items-center gap-4">
         <div className="flex items-center gap-2">
           <DeviceControls

@@ -1,13 +1,3 @@
-/**
- * Global error boundary component for handling runtime errors.
- * Features:
- * - Error reporting
- * - Recovery options
- * - Development error details
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { Geist, Geist_Mono } from "next/font/google";

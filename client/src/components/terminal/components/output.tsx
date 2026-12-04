@@ -1,8 +1,3 @@
-/**
- * Terminal output component displaying Judge0 status, execution metrics (time/memory),
- * stdout, compile_output, stderr, and collaborative attribution.
- */
-
 import {
 	formatJudge0MemoryKb,
 	formatJudge0TimeSeconds,

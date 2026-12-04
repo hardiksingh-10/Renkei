@@ -12,10 +12,6 @@ interface RunQueueBarProps {
 	snapshot: RunQueueSnapshot;
 }
 
-/**
- * Displays active run status, queued teammate runs, and latest attribution cleanly
- * without exposing internal engine or queue-implementation labels when idle.
- */
 export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 	const { activeJob, queuedJobs, latestCompletedJob, driftNotice } = snapshot;
 
@@ -40,7 +36,6 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/25 bg-[#121620] px-3 py-1.5 text-[11px]">
 			<div className="flex flex-wrap items-center gap-2 min-w-0">
-				{/* Currently Compiling & Running Job */}
 				{activeJob && (
 					<span
 						className="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap animate-pulse"
@@ -57,7 +52,6 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 					</span>
 				)}
 
-				{/* Queued Jobs */}
 				{queuedJobs.map((job) => (
 					<span
 						key={job.runId}
@@ -72,7 +66,6 @@ export function RunQueueBar({ snapshot }: RunQueueBarProps) {
 				))}
 			</div>
 
-			{/* Right: Latest Output Attribution + Drift Notice */}
 			<div className="flex flex-wrap items-center gap-2 min-w-0">
 				{driftNotice && (
 					<span

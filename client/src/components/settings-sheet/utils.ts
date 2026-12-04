@@ -1,13 +1,3 @@
-/**
- * Utility functions for editor settings management.
- * Features:
- * - Settings export to JSON
- * - Title case formatting
- * - Settings file handling
- *
- * By Kunal Das
- */
-
 import type * as monaco from "monaco-editor";
 import type { ChangeEvent } from "react";
 import { toast } from "sonner";
@@ -17,7 +7,6 @@ import { EDITOR_SETTINGS_KEY } from "@/lib/constants";
 const CAMEL_CASE_BOUNDARY_PATTERN = /([A-Z])/g;
 const FIRST_CHARACTER_PATTERN = /^./;
 
-// Convert camelCase to Title Case
 export const formatTitle = (key: string): string => {
   return key
     .replace(CAMEL_CASE_BOUNDARY_PATTERN, " $1")

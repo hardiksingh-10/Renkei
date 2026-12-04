@@ -1,14 +1,3 @@
-/**
- * Code editor component that provides real-time collaborative editing.
- * Features:
- * - Monaco editor integration
- * - Multi-cursor support
- * - Real-time sync
- * - Scroll synchronization
- *
- * By Kunal Das
- */
-
 import {
 	CodeServiceMsg,
 	RoomServiceMsg,
@@ -75,7 +64,6 @@ const CodeEditor = memo(function CodeEditor({
 	const cleanupTimeoutsRef = useRef<Record<string, NodeJS.Timeout>>({});
 	const disposablesRef = useRef<monaco.IDisposable[]>([]);
 
-	// Initialize editor theme (Enforce Olympian Theme)
 	useEffect(() => {
 		const storedTheme = localStorage.getItem("editorTheme");
 		const targetTheme =
@@ -89,12 +77,10 @@ const CodeEditor = memo(function CodeEditor({
 		localStorage.setItem("editorTheme", targetTheme);
 	}, [resolvedTheme]);
 
-	// Apply theme changes
 	useEffect(() => {
 		editorInstanceRef.current?.updateOptions({ theme });
 	}, [theme]);
 
-	// Setup socket event listeners after Monaco is ready
 	useEffect(() => {
 		if (!isMonacoReady) {
 			return;
@@ -125,7 +111,6 @@ const CodeEditor = memo(function CodeEditor({
 			cursorService.removeCursor(userID, cursorDecorationsRef),
 		);
 
-		// Cleanup socket listeners
 		return () => {
 			socket.off(CodeServiceMsg.UPDATE_CODE);
 			socket.off(CodeServiceMsg.UPDATE_CURSOR);
@@ -134,7 +119,6 @@ const CodeEditor = memo(function CodeEditor({
 		};
 	}, [isMonacoReady, socket]);
 
-	// Bind Yjs + Hocuspocus Awareness cleanly once Monaco mounts
 	useEffect(() => {
 		if (!isMonacoReady || !collabSession || !editorInstanceRef.current || !monacoInstanceRef.current) {
 			return;
@@ -151,22 +135,18 @@ const CodeEditor = memo(function CodeEditor({
 		};
 	}, [isMonacoReady, collabSession, fileKey, defaultCode]);
 
-	// Cleanup on unmount
 	useEffect(() => {
 		return () => {
-			// Clean up Monaco disposables
 			for (const disposable of disposablesRef.current) {
 				disposable.dispose();
 			}
 			disposablesRef.current = [];
 
-			// Clean up decorations
 			for (const decoration of Object.values(cursorDecorationsRef.current)) {
 				decoration.clear();
 			}
 			cursorDecorationsRef.current = {};
 
-			// Clean up timeouts
 			for (const timeout of Object.values(cleanupTimeoutsRef.current)) {
 				clearTimeout(timeout);
 			}
@@ -178,15 +158,12 @@ const CodeEditor = memo(function CodeEditor({
 		editor: monaco.editor.IStandaloneCodeEditor,
 		monaco: Monaco,
 	) => {
-		// Set up refs first
 		editorInstanceRef.current = editor;
 		monacoInstanceRef.current = monaco;
 
-		// Call the provided ref callbacks
 		editorRef(editor);
 		monacoRef(monaco);
 
-		// Set up the editor with the default configuration
 		editorService.handleOnMount(
 			editor,
 			monaco,
@@ -195,7 +172,6 @@ const CodeEditor = memo(function CodeEditor({
 			defaultCode,
 		);
 
-		// Mark Monaco as ready
 		setIsMonacoReady(true);
 	};
 

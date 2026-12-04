@@ -25,7 +25,6 @@ export default function InviteAcceptPage() {
 	const [inviteRole, setInviteRole] = useState<string | null>(null);
 	const [joining, setJoining] = useState(false);
 
-	// Load invite preview & invited person's name (?as=... or stored invite name)
 	useEffect(() => {
 		if (!token) return;
 		const urlAs =
@@ -87,11 +86,8 @@ export default function InviteAcceptPage() {
 		}
 	};
 
-	// Auto-redirect only if user is logged in AND there's no custom name prompt pending (or once preview loads without URL override)
 	useEffect(() => {
 		if (loading || !user || !token || joining || error) return;
-		// Wait briefly so user sees or confirms the prefilled invited display name when present;
-		// if no custom displayName was specified on the invite, admit immediately.
 		const urlAs =
 			typeof window !== "undefined"
 				? new URLSearchParams(window.location.search).get("as")

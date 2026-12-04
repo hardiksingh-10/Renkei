@@ -1,45 +1,17 @@
-/**
- * Global CSS
- * Tailwind CSS v4+
- *
- * Optimized for:
- * - Tailwind v4 theme system
- * - shadcn/ui
- * - MDXEditor
- * - CodeMirror
- * - Next.js App Router
- *
- * By Kunal Das
- */
-
-/* =========================================
-   Imports
-========================================= */
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* =========================================
-   Variants & Plugins
-========================================= */
-
 @custom-variant dark (&:is(.dark *));
 @plugin "@tailwindcss/typography";
 
-/* =========================================
-   Theme Tokens
-========================================= */
-
 @theme inline {
-	/* Fonts */
 	--font-sans: var(--font-jakarta), var(--font-outfit);
 	--font-display: var(--font-cinzel), var(--font-orbitron);
 	--font-mono: var(--font-jetbrains-mono);
 	--font-heading: var(--font-cinzel), var(--font-sans);
 	--font-mythic: var(--font-cinzel);
 
-	/* Radius — scaled from the base --radius value in :root */
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);
@@ -48,7 +20,6 @@
 	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);
 
-	/* Core Colors */
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
@@ -69,14 +40,12 @@
 	--color-input: var(--input);
 	--color-ring: var(--ring);
 
-	/* Chart Colors */
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
 	--color-chart-3: var(--chart-3);
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
 
-	/* Sidebar */
 	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
 	--color-sidebar-primary: var(--sidebar-primary);
@@ -86,7 +55,6 @@
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-ring: var(--sidebar-ring);
 
-	/* Custom Animations */
 	--animate-scale-up-center: scale-up-center 0.4s
 		cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 	--animate-fade-in: fade-in 0.4s cubic-bezier(0.19, 1, 0.22, 1) both;
@@ -100,12 +68,7 @@
 	--animate-pulse: pulse 2s ease-in-out infinite;
 }
 
-/* =========================================
-   Base Layer
-========================================= */
-
 @layer base {
-	/* Dark theme (default) */
 	:root {
 		--radius: 0.625rem;
 
@@ -152,9 +115,6 @@
 		--sidebar-border: oklch(1 0 0 / 10%);
 		--sidebar-ring: oklch(0.556 0 0);
 
-		/* ── Olympus Obsidian & Gold Sanctuary Tokens ──────────────────
-		   Theme variables for RENKEI — The Unity of Olympus
-		─────────────────────────────────────────────────────────────── */
 		--obsidian: #0b0d12;
 		--obsidian-surface: #121620;
 		--obsidian-elevated: #191e2b;
@@ -175,13 +135,11 @@
 		--panel-background: #0b0d12;
 		--status-bar-text: #d4af37;
 
-		/* Olympian accent tokens used in panel borders / handles */
 		--space-accent-cyan: rgba(212, 175, 55, 0.28);
 		--space-accent-cyan-hover: rgba(212, 175, 55, 0.55);
 		--space-panel-border: rgba(212, 175, 55, 0.2);
 	}
 
-	/* Element resets */
 	* {
 		@apply border-border outline-ring/50;
 	}
@@ -205,7 +163,6 @@
 		-webkit-font-smoothing: antialiased;
 	}
 
-	/* ── Universal Greek Mythology Theme: Dark Notepad & MDXEditor ── */
 	.dark-editor,
 	.dark-editor .mdxeditor,
 	.dark-editor .mdxeditor-rich-text-editor,
@@ -231,7 +188,6 @@
 		color: rgb(254 226 226);
 	}
 
-	/* Custom scrollbar */
 	::-webkit-scrollbar {
 		width: 0.375rem;
 		height: 0.375rem;
@@ -258,10 +214,6 @@
 		background: #2a3a60;
 	}
 }
-
-/* =========================================
-   Keyframes
-========================================= */
 
 @keyframes cursorLabelFadeOut {
 	from {
@@ -456,12 +408,7 @@
 	}
 }
 
-/* =========================================
-   Component Layer
-========================================= */
-
 @layer components {
-	/* --- Dark Editor (MDXEditor) --- */
 	.dark-editor {
 		--accentBase: #0d1520;
 		--accentBgSubtle: #111927;
@@ -487,7 +434,6 @@
 		color: var(--color-foreground);
 	}
 
-	/* --- MDXEditor UI overrides --- */
 	.mdxeditor-diff-source-wrapper > div._markdownParseError_uazmk_1211 {
 		height: fit-content !important;
 	}
@@ -556,14 +502,12 @@
 		display: inline-flex !important;
 	}
 
-	/* --- MDXEditor popup container --- */
 	.mdxeditor-popup-container div {
 		max-height: 55vh;
 		overflow-y: auto;
 		border-radius: 0.375rem;
 	}
 
-	/* --- CodeMirror --- */
 	.cm-editor {
 		background: var(--color-background);
 		padding-top: 1.5rem !important;
@@ -582,16 +526,11 @@
 	}
 }
 
-/* =========================================
-   Utilities Layer
-========================================= */
-
 @layer utilities {
 	.text-balance {
 		text-wrap: balance;
 	}
 
-	/* Space/nebula background — landing page */
 	.bg-space {
 		background: radial-gradient(
 			circle at 50% 20%,
@@ -603,14 +542,6 @@
 		);
 	}
 
-	/* ── Space editor background ─────────────────────────────────────
-	   Applied to the <main> wrapper of the room/editor page.
-	   Three layered radial gradients create a deep-space atmosphere:
-	   1. Purple nebula in the top-right quadrant
-	   2. Blue nebula in the bottom-left quadrant
-	   3. Faint cyan core at centre
-	   4. True-black base underneath
-	──────────────────────────────────────────────────────────────── */
 	.bg-editor-space {
 		background:
 			radial-gradient(
@@ -631,11 +562,6 @@
 			radial-gradient(circle at 50% 50%, #06091a 0%, #030810 50%, #010204 100%);
 	}
 
-	/* ── Nebula overlay blobs ────────────────────────────────────────
-	   Absolutely-positioned soft glows that float behind the panels.
-	   The `nebula` keyframe (already defined above) gives them a slow
-	   organic drift so the background feels alive.
-	──────────────────────────────────────────────────────────────── */
 	.editor-nebula {
 		position: absolute;
 		border-radius: 9999px;
@@ -685,12 +611,10 @@
 		animation: nebula 19s ease-in-out infinite 8s;
 	}
 
-	/* Room card ambient glow */
 	.room-card-glow {
 		animation: cardGlow 5s ease-in-out infinite;
 	}
 
-	/* Panel entrance fade */
 	.panel-fade {
 		animation: panelFade 0.28s ease forwards;
 	}
@@ -703,7 +627,6 @@
 		animation: orbit-pulse 2s ease-in-out infinite;
 	}
 
-	/* ── Olympian Mythic Utility Classes ──────────────────────────── */
 	.font-mythic {
 		font-family: var(--font-cinzel), "Cinzel", Georgia, serif;
 		letter-spacing: 0.05em;
@@ -768,7 +691,6 @@
 		animation: forgeIgnite 2.2s ease-in-out infinite;
 	}
 
-	/* Greek Meander / Key motif border pattern */
 	.greek-border-gold {
 		position: relative;
 		border: 1px solid rgba(212, 175, 55, 0.35);

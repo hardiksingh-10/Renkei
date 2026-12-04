@@ -1,14 +1,3 @@
-/**
- * Room access form that handles room creation and joining.
- * Features:
- * - Room creation form
- * - Room joining form
- * - Form validation
- * - Redirection handling
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -51,7 +40,6 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
 			await joinPromise;
 			setIsSuccessful(true);
 		} catch {
-			// Toast already handles the error
 		} finally {
 			setIsJoining(false);
 		}
@@ -73,7 +61,6 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
 			await createPromise;
 			setIsSuccessful(true);
 		} catch {
-			// Toast already handles the error
 		} finally {
 			setIsCreating(false);
 		}
@@ -89,18 +76,15 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
 	return (
 		<>
 			<div className="w-full max-w-[510px]">
-				{/* ── Glass card ── */}
 				<div
 					role="region"
 					aria-label="Room access form"
 					className="relative overflow-hidden rounded-[24px] border border-[#D4AF37]/35 bg-[#121620]/95 p-5 sm:p-[30px] backdrop-blur-[32px] shadow-[0_16px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(212,175,55,0.15)]"
 				>
-					{/* Top shimmer line */}
 					<div
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(212,175,55,0.7),rgba(240,206,104,0.4),transparent)]"
 					/>
-					{/* Bottom shimmer line */}
 					<div
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(249,115,22,0.3),rgba(212,175,55,0.2),transparent)]"
@@ -163,7 +147,6 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
 							</div>
 						) : (
 							<Tabs defaultValue="create" className="w-full">
-								{/* ── Tab strip ── */}
 								<TabsList className="mb-7 grid h-auto! w-full grid-cols-2 rounded-[16px] border border-[#D4AF37]/25 bg-[#0B0D12] p-1.5 gap-1.5">
 									<TabsTrigger
 										value="create"

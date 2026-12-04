@@ -1,18 +1,6 @@
-/**
- * Robots.txt configuration that defines crawler access rules.
- * Specifies:
- * - Allowed paths
- * - Disallowed paths
- * - Host URL
- *
- * By Kunal Das
- */
-
 import type { MetadataRoute } from "next";
 
 import { BASE_CLIENT_URL } from "@/lib/constants";
-
-// export const runtime = 'edge';
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -1,14 +1,3 @@
-/**
- * Follow user component that enables cursor/scroll following functionality.
- * Features:
- * - User selection dropdown
- * - Follow mode toggle
- * - Active follower indicator
- * - Mobile support
- *
- * By Kunal Das
- */
-
 import type { User } from "@/types/user";
 
 import { Check, Navigation, NavigationOff } from "lucide-react";

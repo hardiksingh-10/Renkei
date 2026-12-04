@@ -1,12 +1,3 @@
-/**
- * Type definitions for latency test results and statistics.
- * Includes:
- * - Test result data structure
- * - Statistical calculation types
- *
- * By Kunal Das
- */
-
 export interface TestResult {
   http: number;
   id: number;

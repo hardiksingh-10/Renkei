@@ -1,13 +1,3 @@
-/**
- * GitHub authentication utility functions.
- * Features:
- * - Cookie management
- * - OAuth token handling
- * - User data types
- *
- * By Kunal Das
- */
-
 import type { RequestCookie } from "next/dist/compiled/@edge-runtime/cookies";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -28,7 +18,6 @@ interface GithubUser {
 const ACCESS_TOKEN = "access_token" as const;
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 
-// Centralized cookie management
 export const authCookie = {
   set: async (token: string, isDev: boolean = IS_DEV_ENV) => {
     const cookieStore = await cookies();
@@ -51,7 +40,6 @@ export const authCookie = {
   },
 };
 
-// Shared authentication check
 export const verifyGithubAuth = async () => {
   const token = await authCookie.get();
   if (!token) {
@@ -77,7 +65,6 @@ export const verifyGithubAuth = async () => {
   }
 };
 
-// Input validation for SSRF prevention
 const GITHUB_OWNER_REPO_RE = /^[a-zA-Z0-9._-]+$/;
 const GITHUB_PATH_SEGMENT_RE = /^[a-zA-Z0-9._\-/]+$/;
 
@@ -85,7 +72,6 @@ export const validateGitHubOwner = (value: string): boolean =>
   GITHUB_OWNER_REPO_RE.test(value) && value.length <= 100;
 
 export const validateGitHubRepo = (value: string): boolean => {
-  // repo can be "owner/repo" or just "name"
   const parts = value.split("/");
   return (
     parts.length <= 2 &&
@@ -105,9 +91,7 @@ export const validateGitHubBranch = (value: string): boolean =>
   !value.includes("..") &&
   value.length <= 255;
 
-// API route handlers
 export const githubAuthHandlers = {
-  // Consolidated check/get endpoint
   async check() {
     const userData = await verifyGithubAuth();
     return userData

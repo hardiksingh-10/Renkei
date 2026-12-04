@@ -91,7 +91,6 @@ function handleError(
 }
 
 export function registerHttpRoutes(app: TemplatedApp): void {
-	// CORS Preflight
 	app.options("/*", (res, req) => {
 		const origin = req.getHeader("origin");
 		res.cork(() => {
@@ -104,7 +103,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		});
 	});
 
-	// Auth routes
 	app.post("/api/auth/register", (res, req) => {
 		const origin = req.getHeader("origin");
 		let aborted = false;
@@ -201,7 +199,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// Projects collection
 	app.get("/api/projects", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -244,7 +241,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// Project detail & mutations
 	app.get("/api/projects/:id", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -321,7 +317,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		}
 	});
 
-	// Files & folders
 	app.post("/api/projects/:id/files", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -466,7 +461,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		}
 	});
 
-	// Direct instant execution endpoint for Sanctum / Room IDE (all 14 languages)
 	app.post("/api/execute", (res, req) => {
 		const origin = req.getHeader("origin");
 		let aborted = false;
@@ -495,7 +489,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// Execution & history
 	app.post("/api/projects/:id/execute", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -551,7 +544,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		}
 	});
 
-	// Collaboration & Invites
 	app.post("/api/projects/:id/invites", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -674,7 +666,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		}
 	});
 
-	// Git Version Control
 	app.get("/api/projects/:id/git", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -873,7 +864,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// Git Forge Auth & Remote Sync (GitHub / GitLab / Gitea)
 	app.get("/api/forge/auth", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -1240,7 +1230,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// Shared Environment
 	app.get("/api/projects/:id/env", (res, req) => {
 		const origin = req.getHeader("origin");
 		const userId = getAuthUserId(req);
@@ -1281,7 +1270,6 @@ export function registerHttpRoutes(app: TemplatedApp): void {
 		})();
 	});
 
-	// AI Coding Assistant (Athena AI) & Inline Suggester (Oracle)
 	app.post("/api/ai/assist", (res, req) => {
 		const origin = req.getHeader("origin");
 		let aborted = false;

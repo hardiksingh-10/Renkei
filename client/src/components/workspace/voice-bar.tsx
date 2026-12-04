@@ -130,7 +130,6 @@ export function VoiceBar({ users, myCustomId }: VoiceBarProps) {
 				});
 				streamRef.current = stream;
 
-				// Setup speaking level detector
 				const ctx = new AudioContext();
 				const src = ctx.createMediaStreamSource(stream);
 				const analyser = ctx.createAnalyser();

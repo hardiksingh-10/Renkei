@@ -11,10 +11,8 @@ export function PantheonPowersSection() {
 			id="powers"
 			className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 overflow-x-clip"
 		>
-			{/* Section Ceremonial Divider */}
 			<CeremonialDivider label="ACT I • THE SIX REALMS OF RENKEI" />
 
-			{/* Section Header with Smooth Viewport Rise */}
 			<motion.div
 				initial={{ opacity: 0, y: 26 }}
 				whileInView={{ opacity: 1, y: 0 }}
@@ -33,7 +31,6 @@ export function PantheonPowersSection() {
 				</p>
 			</motion.div>
 
-			{/* 3×2 Grid of Interactive Cards */}
 			<ShowcaseGrid />
 		</section>
 	);

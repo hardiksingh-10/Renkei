@@ -1,13 +1,3 @@
-/**
- * Socket service for handling pointer/cursor position updates.
- * Features:
- * - Real-time pointer sync
- * - Room-based updates
- * - User identity handling
- *
- * By Kunal Das
- */
-
 import { PointerServiceMsg } from "../types/message.js";
 import type { Pointer } from "../types/pointer.js";
 import type { Socket } from "../types.js";

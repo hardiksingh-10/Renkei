@@ -1,13 +1,3 @@
-/**
- * Spinner loading indicator component with customizable variants.
- * Features:
- * - Size variants: sm, default, lg
- * - Color variants: default, primary, secondary, destructive, muted
- * - Smooth animation
- *
- * By Kunal Das
- */
-
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
@@ -43,7 +33,6 @@ export interface SpinnerProps
 }
 
 const Spinner = ({ className, variant, size = "default" }: SpinnerProps) => (
-  // biome-ignore lint/a11y/useSemanticElements: spinner component using div for styling
   <div
     aria-label="Loading"
     className={cn(
@@ -59,7 +48,6 @@ const Spinner = ({ className, variant, size = "default" }: SpinnerProps) => (
       <div
         aria-hidden="true"
         className="absolute top-[4.4%] left-[46.5%] h-[24%] w-[7%] origin-[center_190%] animate-spinner rounded-full opacity-[0.1] will-change-transform"
-        // biome-ignore lint/suspicious/noArrayIndexKey: static spinner bars never reorder
         key={i}
         style={{
           transform: `rotate(${i * 30}deg)`,

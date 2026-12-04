@@ -51,7 +51,6 @@ function LoginForm() {
 
 	return (
 		<div className="relative flex min-h-screen items-center justify-center bg-[#090B10] p-3 sm:p-4 text-[#E6DEC8] overflow-x-hidden overflow-y-auto selection:bg-[#D4AF37]/30 selection:text-[#F0CE68]">
-			{/* Ambient Olympian Obsidian & Radial Gold Depth */}
 			<div
 				aria-hidden="true"
 				className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,#191E2B_0%,#0F131C_45%,#090B10_100%)] pointer-events-none"
@@ -63,7 +62,6 @@ function LoginForm() {
 			<StarCanvas />
 
 			<div className="relative w-full max-w-md rounded-2xl border border-[#D4AF37]/35 bg-[#121620]/95 p-5 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.18)] backdrop-blur-2xl">
-				{/* Top Branding */}
 				<div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/15 pb-4">
 					<Link href="/" className="group flex items-center gap-2.5 transition">
 						<OlympusEmblem size={24} className="shrink-0 transition-transform group-hover:scale-105" />
@@ -81,7 +79,6 @@ function LoginForm() {
 					</span>
 				</div>
 
-				{/* Engraved Serif Heading */}
 				<h1 className="font-['Cinzel',serif] text-2xl font-bold tracking-wide text-[#F4EFE6]">
 					Enter the Sacred Sanctum
 				</h1>
@@ -129,7 +126,6 @@ function LoginForm() {
 					</Button>
 				</form>
 
-				{/* Divider */}
 				<div className="my-5 flex items-center gap-3">
 					<div className="h-px flex-1 bg-[#D4AF37]/20" />
 					<span className="font-serif text-[10px] text-[#D4AF37]/60 tracking-widest uppercase">
@@ -138,7 +134,6 @@ function LoginForm() {
 					<div className="h-px flex-1 bg-[#D4AF37]/20" />
 				</div>
 
-				{/* Instant Demo Login Button */}
 				<Button
 					type="button"
 					variant="outline"
@@ -150,7 +145,6 @@ function LoginForm() {
 					Instant Demo Login (demo@renkei.dev)
 				</Button>
 
-				{/* Register Link */}
 				<p className="mt-5 text-center text-xs text-[#E6DEC8]/60">
 					Don&apos;t have an account?{" "}
 					<Link

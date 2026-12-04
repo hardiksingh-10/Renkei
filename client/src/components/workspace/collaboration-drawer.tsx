@@ -129,7 +129,6 @@ export function CollaborationDrawer({
 					</DialogDescription>
 				</DialogHeader>
 
-				{/* RBAC Summary */}
 				<div className="min-w-0 rounded-xl border border-[#D4AF37]/20 bg-[#121620] p-3 text-[11px] text-[#E6DEC8]">
 					<div className="mb-1.5 flex items-center gap-1.5 font-['Cinzel',serif] font-bold text-[#F0CE68]">
 						<Shield className="size-3.5 shrink-0 text-[#D4AF37]" />
@@ -151,7 +150,6 @@ export function CollaborationDrawer({
 					</div>
 				</div>
 
-				{/* Invite Form */}
 				{canManage && (
 					<form onSubmit={handleInvite} className="min-w-0 space-y-2 pt-1">
 						<div className="text-[11px] font-['Cinzel',serif] font-semibold text-[#F0CE68] uppercase tracking-wider">
@@ -208,7 +206,6 @@ export function CollaborationDrawer({
 					</form>
 				)}
 
-				{/* Members List */}
 				<div className="max-h-56 min-w-0 space-y-2 overflow-y-auto pr-1">
 					<div className="text-xs font-semibold text-slate-400 uppercase">
 						Members ({members.length})

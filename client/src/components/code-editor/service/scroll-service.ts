@@ -1,13 +1,3 @@
-/**
- * Monaco editor scroll sync service.
- * Features:
- * - Scroll position tracking
- * - Follow mode support
- * - User-specific scroll syncing
- *
- * By Kunal Das
- */
-
 import type { Scroll } from "@/types/scroll";
 
 import type * as monaco from "monaco-editor";
@@ -26,7 +16,7 @@ export const updateScroll = (
   }
 
   if (storage.getFollowUserId() !== userID) {
-    return; // Prevent duplicate scroll events
+    return;
   }
 
   editor.setScrollPosition({ scrollLeft: scroll[0], scrollTop: scroll[1] });

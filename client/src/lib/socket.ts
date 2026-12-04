@@ -1,13 +1,3 @@
-/**
- * Socket client configuration for real-time communication.
- * Features:
- * - Socket.IO connection setup
- * - Server URL configuration
- * - Connection management
- *
- * By Kunal Das
- */
-
 import type {
 	ClientToServerEvents,
 	ServerToClientEvents,
@@ -20,9 +10,6 @@ type TypedSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 let socketInstance: TypedSocket | null = null;
 
-/**
- * Returns a singleton typed socket instance
- */
 export const getSocket = (): TypedSocket => {
 	if (!socketInstance) {
 		socketInstance = io(BASE_SERVER_URL, {

@@ -63,9 +63,6 @@ class QueryTelemetryCollector {
 		};
 	}
 
-	/**
-	 * Measures exact Prisma queries issued inside an async workflow.
-	 */
 	async measure<T>(
 		label: string,
 		fn: () => Promise<T>,
@@ -127,9 +124,6 @@ function createPrismaClient(): PrismaClient<Prisma.PrismaClientOptions, "query" 
 	return client;
 }
 
-/**
- * Hot-reload-safe singleton Prisma client (works across Next.js & Node uWebSockets/Socket.IO).
- */
 export const prisma = globalThis.__renkeiPrisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {

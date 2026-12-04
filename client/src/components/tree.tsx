@@ -1,16 +1,3 @@
-/**
- * Tree view component for displaying hierarchical data.
- * Features:
- * - Item expansion/collapse
- * - Item selection
- * - Loading states
- * - Scrollable interface
- *
- * Modified by Kunal Das (https://github.com/kunaldasx) from a comment
- * on an issue in shadcn-ui/ui by WangLarry (https://github.com/WangLarry).
- * Reference: https://github.com/shadcn-ui/ui/issues/355#issuecomment-1703767574
- */
-
 "use client";
 
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
@@ -29,7 +16,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useResizeObserver } from "@/hooks/use-resize-observer";
 
-// Base interface for tree items
 interface TreeDataItem {
   children?: TreeDataItem[];
   icon?: LucideIcon;

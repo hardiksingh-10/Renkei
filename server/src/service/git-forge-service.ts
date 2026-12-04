@@ -66,7 +66,6 @@ function saveForgeSessions(data: Record<string, StoredForgeSession>): void {
 		fs.mkdirSync(path.dirname(FORGE_SESSION_PATH), { recursive: true });
 		fs.writeFileSync(FORGE_SESSION_PATH, JSON.stringify(data, null, 2), "utf-8");
 	} catch {
-		// Non-fatal in read-only filesystems
 	}
 }
 
@@ -116,7 +115,6 @@ export function parseForgeTarget(
 		throw new Error("Repository URL or owner/repo slug is required.");
 	}
 
-	// Plain "owner/repo" slug
 	if (!trimmed.includes("://") && /^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(trimmed)) {
 		const [owner = "", repo = ""] = trimmed.split("/");
 		const provider = providerHint || "github";
@@ -371,7 +369,6 @@ export async function getForgeAuthStatus(
 				};
 			}
 		} catch {
-			// Ignore network errors during passive auth check
 		}
 	}
 
@@ -621,13 +618,11 @@ export async function cloneForgeRepository(params: {
 		};
 	}
 
-	// GitHub (or Gitea) tree fetch
 	const commitsRes = await fetch(
 		`${forge.apiBaseUrl}/repos/${forge.owner}/${forge.repo}/commits?sha=${encodeURIComponent(targetBranch)}&per_page=1`,
 		{ headers },
 	);
 	if (!commitsRes.ok) {
-		// Handle empty repository cleanly
 		if (commitsRes.status === 409 || commitsRes.status === 404) {
 			return {
 				forge,
@@ -969,7 +964,6 @@ export async function pushSnapshotToForge(params: {
 		};
 	}
 
-	// GitHub Atomic Tree -> Commit -> Ref Push
 	const encodedRepo = `${forge.owner}/${forge.repo}`;
 	const refRes = await fetch(
 		`${forge.apiBaseUrl}/repos/${encodedRepo}/git/ref/heads/${encodeURIComponent(branch)}`,
@@ -990,7 +984,6 @@ export async function pushSnapshotToForge(params: {
 			);
 		}
 	} else if (refRes.status === 409) {
-		// Empty GitHub repository (no commits yet) -> bootstrap with first file via Contents API
 		const seedFile = files[0]!;
 		const bootRes = await fetch(
 			`${forge.apiBaseUrl}/repos/${encodedRepo}/contents/${seedFile.path.split("/").map(encodeURIComponent).join("/")}`,
@@ -1018,7 +1011,6 @@ export async function pushSnapshotToForge(params: {
 		throw new Error(await parseForgeError(refRes, forge.provider));
 	}
 
-	// If creating a new branch that doesn't exist yet on remote, check default branch head if any
 	if (!parentSha) {
 		const repoRes = await fetch(`${forge.apiBaseUrl}/repos/${encodedRepo}`, { headers });
 		if (repoRes.ok) {
@@ -1037,7 +1029,6 @@ export async function pushSnapshotToForge(params: {
 		}
 	}
 
-	// Build full atomic tree containing exact current workspace snapshot
 	const treePayload = files.map((f) => ({
 		path: f.path,
 		mode: "100644" as const,

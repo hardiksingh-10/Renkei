@@ -2,19 +2,6 @@ import type { Prisma } from "@prisma/client";
 import { renkeiCache } from "./cache.js";
 import { disconnectPrisma, prisma } from "./prisma.js";
 
-/**
- * Write-Behind Coalescing Persistence Manager + Ephemeral Presence Store.
- *
- * Keystroke & document edits NEVER execute immediate per-keystroke SQL `UPDATE`s.
- * Instead, rapid edits coalesce inside an in-memory dirty buffer keyed by resource
- * (`file:<workspaceId>:<fileId>`, `note:<workspaceId>`, `room:<roomCode>`) and flush
- * inside a batched `prisma.$transaction([...])` only when:
- *   1. Debounce window expires after typing pauses (`debounceMs`, default 1800ms),
- *   2. Max-wait ceiling is reached during nonstop typing (`maxWaitMs`, default 8000ms),
- *   3. Mutation batch threshold is reached (`maxMutations`, default 25 edits), or
- *   4. Explicit checkpoint (`Ctrl+S`), last peer disconnect, or `SIGTERM`/`SIGINT` shutdown.
- */
-
 export type DirtyBufferKind = "file" | "workspace_note" | "instant_room";
 
 interface BaseDirtyEntry {
@@ -57,10 +44,6 @@ export type DirtyEntry =
 	| WorkspaceNoteDirtyEntry
 	| InstantRoomDirtyEntry;
 
-/**
- * Ephemeral live cursor & presence state — strictly in-memory / pub-sub.
- * Never written to PostgreSQL so 60fps pointer/cursor traffic creates 0 DB load.
- */
 export interface EphemeralPeerState {
 	socketId: string;
 	userId: string;
@@ -113,10 +96,6 @@ export class WriteBehindManager {
 		};
 	}
 
-	// ---------------------------------------------------------------------------
-	// 1. Ephemeral Presence & Cursor State (Zero PostgreSQL Writes)
-	// ---------------------------------------------------------------------------
-
 	setEphemeralPresence(roomKey: string, peer: EphemeralPeerState): void {
 		let roomMap = this.ephemeralRooms.get(roomKey);
 		if (!roomMap) {
@@ -156,10 +135,6 @@ export class WriteBehindManager {
 		return roomMap ? [...roomMap.values()] : [];
 	}
 
-	// ---------------------------------------------------------------------------
-	// 2. Dirty-Buffer Mutation Coalescing
-	// ---------------------------------------------------------------------------
-
 	enqueueFileEdit(params: {
 		workspaceId: string;
 		fileId: string;
@@ -198,7 +173,6 @@ export class WriteBehindManager {
 			this.buffers.set(key, entry);
 		}
 
-		// Keep read cache fresh immediately so new room joiners read latest unsaved buffer
 		renkeiCache.set(`fileContent:${params.fileId}`, {
 			content: entry.content,
 			version: entry.version,
@@ -299,10 +273,6 @@ export class WriteBehindManager {
 		return this.buffers.get(`file:${workspaceId}:${fileId}`) as FileDirtyEntry | undefined;
 	}
 
-	// ---------------------------------------------------------------------------
-	// 3. Triple Flush Scheduler (Debounce + MaxWait + Batch Size Threshold)
-	// ---------------------------------------------------------------------------
-
 	private clearTimers(entry: DirtyEntry): void {
 		if (entry.debounceTimer) {
 			clearTimeout(entry.debounceTimer);
@@ -319,14 +289,12 @@ export class WriteBehindManager {
 			return;
 		}
 
-		// Threshold trigger: flush immediately if continuous edits exceed maxMutations
 		if (entry.mutationCount >= this.config.maxMutations) {
 			this.clearTimers(entry);
 			void this.flushKeys([entry.key]);
 			return;
 		}
 
-		// Reset trailing debounce timer on each mutation
 		if (entry.debounceTimer) {
 			clearTimeout(entry.debounceTimer);
 		}
@@ -335,7 +303,6 @@ export class WriteBehindManager {
 			void this.flushKeys([entry.key]);
 		}, this.config.debounceMs);
 
-		// Start max-wait cap timer once per dirty cycle
 		if (!entry.maxWaitTimer) {
 			entry.maxWaitTimer = setTimeout(() => {
 				this.clearTimers(entry);
@@ -343,10 +310,6 @@ export class WriteBehindManager {
 			}, this.config.maxWaitMs);
 		}
 	}
-
-	// ---------------------------------------------------------------------------
-	// 4. Batched Transaction Flush with Optimistic Concurrency Control
-	// ---------------------------------------------------------------------------
 
 	async flushKeys(keys: string[]): Promise<number> {
 		const snapshotEntries: DirtyEntry[] = [];
@@ -356,7 +319,6 @@ export class WriteBehindManager {
 			if (!entry || !entry.dirty) continue;
 			this.clearTimers(entry);
 
-			// Clone current snapshot and clear dirty flag optimistically
 			snapshotEntries.push({ ...entry });
 			entry.dirty = false;
 			entry.mutationCount = 0;
@@ -376,7 +338,6 @@ export class WriteBehindManager {
 
 		const flushPromise = this.persistBatch(snapshotEntries)
 			.catch((err) => {
-				// Re-mark dirty so edits are not lost on transient DB errors
 				for (const snap of snapshotEntries) {
 					const live = this.buffers.get(snap.key);
 					if (live) {
@@ -400,7 +361,6 @@ export class WriteBehindManager {
 
 		for (const snap of entries) {
 			if (snap.kind === "file") {
-				// Optimistic versioned update inside single batched transaction
 				operations.push(
 					prisma.fileNode.updateMany({
 						where: { id: snap.fileId, workspaceId: snap.workspaceId },
@@ -453,7 +413,6 @@ export class WriteBehindManager {
 		this.stats.batchesFlushed += 1;
 		this.stats.entriesPersisted += entries.length;
 
-		// Advance local version counters & prune clean buffers after persist
 		for (const snap of entries) {
 			const live = this.buffers.get(snap.key);
 			if (live) {
@@ -501,9 +460,6 @@ export class WriteBehindManager {
 		};
 	}
 
-	/**
-	 * Clears timers and in-memory buffers without hitting the database (for isolated tests).
-	 */
 	dispose(): void {
 		for (const entry of this.buffers.values()) {
 			this.clearTimers(entry);
@@ -512,10 +468,6 @@ export class WriteBehindManager {
 		this.ephemeralRooms.clear();
 	}
 
-	/**
-	 * Graceful shutdown sequence for SIGTERM / SIGINT / beforeExit.
-	 * Flushes all buffered edits in a final batched transaction before closing Prisma.
-	 */
 	async shutdown(signal: string): Promise<void> {
 		if (this.isShuttingDown) return;
 		this.isShuttingDown = true;

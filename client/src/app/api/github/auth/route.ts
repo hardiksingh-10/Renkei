@@ -1,11 +1,3 @@
-/**
- * GitHub OAuth & Personal Access Token (PAT) API route handler.
- * Handles authentication flow with:
- * - OAuth callback processing
- * - PAT verification & httpOnly cookie setup
- * - Authentication status check & session cleanup
- */
-
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 

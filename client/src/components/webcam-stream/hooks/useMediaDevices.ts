@@ -1,10 +1,3 @@
-/**
- * Custom hook for managing media devices (camera, microphone, speaker).
- * Handles device enumeration, selection, and permission management.
- *
- * By Kunal Das
- */
-
 import { useCallback, useEffect, useState } from "react";
 
 import { toast } from "sonner";
@@ -28,7 +21,6 @@ export const useMediaDevices = () => {
 	const [selectedAudioInput, setSelectedAudioInput] = useState<string>("");
 	const [selectedAudioOutput, setSelectedAudioOutput] = useState<string>("");
 
-	// Initialize device enumeration (no getUserMedia - avoids camera flash)
 	useEffect(() => {
 		const handleDeviceChange = async () => {
 			await enumerateDevices(

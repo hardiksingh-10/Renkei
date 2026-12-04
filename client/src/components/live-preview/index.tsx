@@ -1,13 +1,3 @@
-/**
- * Live preview component that renders HTML in a lightweight iframe.
- * Features:
- * - Real-time preview updates
- * - Tailwind CSS support
- * - Olympian Obsidian & Gold theme-aware rendering
- * - Pre-installed CDN libraries cached by the browser
- *
- * By Kunal Das & Renkei Team
- */
 import { DISABLE_TAILWIND_CDN_WARN, PREVIEW_CDN } from "@/lib/constants";
 import { HelpPopover } from "./components/help-popover";
 

@@ -1,13 +1,3 @@
-/**
- * Media stream utilities for webcam interface.
- * Features:
- * - Stream initialization with device selection
- * - Peer connection recreation on stream change
- * - Device switching
- *
- * By Kunal Das
- */
-
 import type { Dispatch, RefObject, SetStateAction } from "react";
 
 import { isMobile } from "react-device-detect";
@@ -18,7 +8,6 @@ import { parseError } from "@/lib/utils";
 
 import { cleanupPeer, createPeer } from "./peer";
 
-// Get local media stream and recreate peer connections with the new stream
 export const getMedia = async (
   selectedVideoDevice: string,
   selectedAudioInput: string,
@@ -34,14 +23,12 @@ export const getMedia = async (
   pendingSignalsRef: RefObject<Record<string, Peer.SignalData[]>>,
 ) => {
   try {
-    // Stop any existing tracks before requesting new ones
     if (streamRef.current) {
       for (const track of streamRef.current.getTracks()) {
         track.stop();
       }
     }
 
-    // Build video constraints based on platform and selected device
     const videoConstraints: MediaTrackConstraints = isMobile
       ? {
           facingMode: cameraFacingMode,
@@ -58,29 +45,23 @@ export const getMedia = async (
           aspectRatio: { ideal: 16 / 9 },
         };
 
-    // Build audio constraints
     const audioConstraints: boolean | MediaTrackConstraints = selectedAudioInput
       ? { deviceId: { exact: selectedAudioInput } }
       : true;
 
-    // Get new stream
     const newStream = await navigator.mediaDevices.getUserMedia({
       video: videoConstraints,
       audio: audioConstraints,
     });
 
-    // Set audio track state based on mic status
     for (const track of newStream.getAudioTracks()) {
       track.enabled = micOn;
     }
 
-    // Update stream reference before peer recreation
     streamRef.current = newStream;
 
-    // Update video element
     if (videoRef.current) {
       videoRef.current.srcObject = newStream;
-      // Set audio output if supported
       if ("setSinkId" in videoRef.current && selectedAudioOutput) {
         try {
           await (
@@ -94,9 +75,6 @@ export const getMedia = async (
       }
     }
 
-    // Recreate all peer connections with the new stream.
-    // This is more reliable than trying to add/remove individual tracks,
-    // which can leave stale tracks and cause negotiation issues.
     const peerUserIDs = Object.keys(peersRef.current);
     for (const userID of peerUserIDs) {
       cleanupPeer(userID, peersRef, setRemoteStreams);
@@ -117,7 +95,6 @@ export const getMedia = async (
   }
 };
 
-// Switch video device (calls getMedia with the new device)
 export const switchVideoDevice = (
   deviceId: string,
   streamRef: RefObject<MediaStream | null>,
@@ -146,7 +123,6 @@ export const switchVideoDevice = (
   );
 };
 
-// Switch audio input device (calls getMedia with the new device)
 export const switchAudioDevice = (
   deviceId: string,
   streamRef: RefObject<MediaStream | null>,

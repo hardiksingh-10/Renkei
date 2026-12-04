@@ -1,13 +1,3 @@
-/**
- * Help popover component for live preview functionality.
- * Features:
- * - Usage instructions
- * - Pre-installed libraries list
- * - External links
- *
- * By Kunal Das
- */
-
 import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

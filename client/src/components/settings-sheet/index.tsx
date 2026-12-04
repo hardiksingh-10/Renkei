@@ -1,14 +1,3 @@
-/**
- * Settings dialog component for Monaco editor configuration.
- * Features:
- * - Theme selection
- * - Editor preferences
- * - GitHub connection
- * - Settings import/export
- *
- * By Kunal Das
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import { Unplug } from "lucide-react";
 import type * as monaco from "monaco-editor";
@@ -139,7 +128,6 @@ const SettingsSheet = forwardRef<SettingsSheetRef, SettingsSheetProps>(
 							Configure your Olympian coding sanctuary, Hephaestus GitHub forge, and editor preferences.
 						</SheetDescription>
 					</SheetHeader>
-					{/* biome-ignore lint/a11y/useSemanticElements: grouping settings options */}
 					<div
 						aria-label="Settings Options"
 						className="flex flex-col gap-y-4 py-4"
@@ -157,7 +145,6 @@ const SettingsSheet = forwardRef<SettingsSheetRef, SettingsSheetProps>(
 						{(() => {
 							if (isLoading) {
 								return (
-									// biome-ignore lint/a11y/useSemanticElements: status div for loading state
 									<div
 										aria-label="Loading GitHub connection status"
 										className="flex items-center justify-center py-2"
@@ -169,7 +156,6 @@ const SettingsSheet = forwardRef<SettingsSheetRef, SettingsSheetProps>(
 							}
 							if (githubUser) {
 								return (
-									// biome-ignore lint/a11y/useSemanticElements: status div for GitHub connection info
 									<div
 										aria-label={`Connected to GitHub as ${githubUser.username}`}
 										className="space-y-2"

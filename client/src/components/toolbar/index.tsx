@@ -1,14 +1,3 @@
-/**
- * Toolbar component that provides menu access and editor actions.
- * Features:
- * - Desktop/mobile responsive menus
- * - File handling actions
- * - Editor command access
- * - Dialog/sheet management
- *
- * By Kunal Das
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import type * as monaco from "monaco-editor";
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
@@ -76,7 +65,6 @@ const Toolbar = ({
   const modKey = getOS() === "Mac OS" || getOS() === "iOS" ? "⌘" : "Ctrl";
 
   useEffect(() => {
-    // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: keyboard shortcut handler requires many branches
     function handleKeyDown(event: KeyboardEvent) {
       if (event.ctrlKey || event.metaKey) {
         if (event.shiftKey) {
@@ -247,7 +235,6 @@ const Toolbar = ({
       editor.trigger("keyboard", "editor.action.smartSelect.shrink", null);
     },
     commandPalette: () => {
-      // Timeout to prevent command palette triggering before editor is focussed
       editor.focus();
       setTimeout(() => {
         editor.trigger("keyboard", "editor.action.quickCommand", null);

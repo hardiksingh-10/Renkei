@@ -1,15 +1,3 @@
-/**
- * Room page component that provides collaborative coding environment.
- * Features:
- * - Real-time code synchronization
- * - Multi-cursor support
- * - Resizable panels for editor, terminal, preview
- * - Room-based collaboration
- * - Space-themed UI matching the landing page aesthetic
- *
- * By Kunal Das
- */
-
 "use client";
 
 import type { User } from "@/types/user";
@@ -259,7 +247,6 @@ export default function Room() {
 		socket.disconnect();
 	}, [socket]);
 
-	// Memoized socket event handlers
 	const handleUsersUpdate = useCallback((usersDict: Record<string, string>) => {
 		userMap.clear();
 		userMap.addBulk(usersDict);
@@ -280,19 +267,14 @@ export default function Room() {
 
 	useEffect(() => {
 		if (!socket.connected || !storage.getUserId()) {
-			// use whatever key your join flow writes
 			router.replace(`/?room=${roomId}`);
-			return; // ← critical: prevent emitting SYNC events on a dead session
+			return;
 		}
 
-		// Full state sync on initial page load
 		socket.emit(RoomServiceMsg.SYNC_USERS);
 		socket.emit(CodeServiceMsg.SYNC_CODE);
 		socket.emit(RoomServiceMsg.SYNC_MD);
 
-		// Re-sync on reconnection only if connection state recovery fails.
-		// When socket.recovered is true, rooms and missed packets are restored
-		// automatically by the server, so no manual sync is needed.
 		const handleReconnect = () => {
 			if (!socket.recovered) {
 				socket.emit(RoomServiceMsg.SYNC_USERS);
@@ -351,7 +333,6 @@ export default function Room() {
 		[],
 	);
 
-	// Initialize Yjs + Hocuspocus Awareness session & FIFO Execution Queue for this Room
 	useEffect(() => {
 		const uid = storage.getUserId();
 		const displayName = (uid ? userMap.get(uid) : undefined) || "Zeus";
@@ -483,7 +464,6 @@ export default function Room() {
 			aria-label="Code Editor Workspace"
 			className="dark relative flex pb-5 h-full w-full min-w-0 flex-col overflow-hidden bg-[#090B10] text-[#F4EFE6]"
 		>
-			{/* Top Olympian Sanctum Command Bar */}
 			<header className="flex min-h-11 flex-wrap shrink-0 items-center justify-between gap-2 border-b border-[#D4AF37]/35 bg-[#0B0D12] px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.6)] select-none">
 				<div className="flex items-center gap-3">
 					<Link

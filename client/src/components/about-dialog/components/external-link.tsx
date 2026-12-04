@@ -1,13 +1,3 @@
-/**
- * External link component that renders navigation buttons to portfolio, GitHub, etc.
- * Features:
- * - Link buttons with icons
- * - External URL handling
- * - Accessibility support
- *
- * By Kunal Das
- */
-
 import { Send } from "lucide-react";
 import Image from "next/image";
 import { useTheme } from "next-themes";

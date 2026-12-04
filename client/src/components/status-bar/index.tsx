@@ -1,13 +1,3 @@
-/**
- * Status bar component that displays editor information.
- * Features:
- * - Current language display
- * - Cursor position tracking
- * - Selection feedback
- *
- * By Kunal Das
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import { Languages } from "lucide-react";
 import type * as monaco from "monaco-editor";
@@ -60,7 +50,6 @@ const StatusBar = memo(function StatusBar({
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: status bar is both a section and live status region
     <section
       aria-label="Editor status bar"
       className={cn(

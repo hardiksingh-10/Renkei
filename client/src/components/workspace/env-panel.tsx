@@ -78,7 +78,6 @@ export function EnvPanel({
 				)}
 			</div>
 
-			{/* Runtimes */}
 			<div className="mb-4">
 				<div className="mb-1.5 text-[11px] font-semibold text-slate-400">
 					Runtime Versions
@@ -109,7 +108,6 @@ export function EnvPanel({
 				</div>
 			</div>
 
-			{/* Environment Variables */}
 			<div className="mb-4">
 				<div className="mb-1.5 text-[11px] font-semibold text-slate-400">
 					Environment Variables
@@ -185,7 +183,6 @@ export function EnvPanel({
 				)}
 			</div>
 
-			{/* Dependencies */}
 			<div>
 				<div className="mb-1 text-[11px] font-semibold text-slate-400">
 					Dependencies ({draft.packageManager})

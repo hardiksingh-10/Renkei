@@ -1,10 +1,3 @@
-/**
- * Custom hook for managing GitHub authentication state.
- * Handles OAuth flow and user authentication checks.
- *
- * By Kunal Das
- */
-
 import { useEffect, useLayoutEffect, useState } from "react";
 
 export const useGithubAuth = (isOpen: boolean) => {

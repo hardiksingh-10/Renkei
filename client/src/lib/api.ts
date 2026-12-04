@@ -271,7 +271,6 @@ async function request<T>(
 }
 
 export const api = {
-	// Auth
 	register: (body: {
 		name: string;
 		email: string;
@@ -303,7 +302,6 @@ export const api = {
 			body: JSON.stringify(body),
 		}),
 
-	// Projects
 	listProjects: () => request<{ projects: ProjectRecord[] }>("/api/projects"),
 	createProject: (body: {
 		name: string;
@@ -339,7 +337,6 @@ export const api = {
 	deleteProject: (id: string) =>
 		request<{ ok: boolean }>(`/api/projects/${id}`, { method: "DELETE" }),
 
-	// Files
 	createFile: (
 		projectId: string,
 		body: {
@@ -385,7 +382,6 @@ export const api = {
 			{ method: "DELETE" },
 		),
 
-	// Execution (Judge0 Engine)
 	executeCode: (
 		projectId: string,
 		body: {
@@ -411,7 +407,6 @@ export const api = {
 			`/api/projects/${projectId}/executions`,
 		),
 
-	// Invites & Members
 	getInvitePreview: (token: string) =>
 		request<{
 			projectId: string;
@@ -455,7 +450,6 @@ export const api = {
 			{ method: "DELETE" },
 		),
 
-	// Git & Git Forge
 	getGit: (projectId: string) =>
 		request<{ git: GitStatus }>(`/api/projects/${projectId}/git`),
 	initGit: (projectId: string) =>
@@ -570,7 +564,6 @@ export const api = {
 			},
 		),
 
-	// Git Forge Global Auth & Repository Browsing
 	getForgeAuth: (provider: ForgeProvider = "github") =>
 		request<{ auth: ForgeAuthStatus }>(`/api/forge/auth?provider=${provider}`),
 	connectForgeAuth: (body: {
@@ -619,7 +612,6 @@ export const api = {
 			`/api/forge/branches?repo=${encodeURIComponent(repo)}${provider ? `&provider=${provider}` : ""}`,
 		),
 
-	// Env
 	getEnv: (projectId: string) =>
 		request<{ env: ProjectEnv }>(`/api/projects/${projectId}/env`),
 	updateEnv: (projectId: string, env: Partial<ProjectEnv>) =>
@@ -628,7 +620,6 @@ export const api = {
 			body: JSON.stringify(env),
 		}),
 
-	// AI Assistant (Athena AI) & Inline Suggester (Oracle)
 	askAi: (body: {
 		prompt: string;
 		code: string;

@@ -1,19 +1,3 @@
-/**
- * Create a style for a cursor.
- *
- * By Kunal Das
- */
-
-/**
- * Create a style for a cursor.
- * @param userID - User identifier for the cursor
- * @param bgColor - Background color for cursor and selection
- * @param color - Text color for cursor label
- * @param name - Display name shown in cursor label
- * @param isFirstLine - Whether cursor is on first line (affects label position)
- * @param hasSelection - Whether user has text selected (affects label visibility)
- * @returns CSS style string for cursor, label and selection
- */
 export const createCursorStyle = (
   userID: string,
   bgColor: string,

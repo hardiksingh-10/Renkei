@@ -69,7 +69,6 @@ function execWithStdin(
 	});
 }
 
-// 1. JavaScript & TypeScript Runner (Node.js VM Sandbox)
 function runInLocalJsSandbox(
 	code: string,
 	language: string,
@@ -138,7 +137,6 @@ function runInLocalJsSandbox(
 	}
 }
 
-// 2. SQL Runner (Node.js in-memory SQLite engine)
 async function executeSql(code: string): Promise<RunnerResult> {
 	try {
 		const sqliteModule = await import("node:sqlite" as string).catch(() => null);
@@ -198,7 +196,6 @@ async function executeSql(code: string): Promise<RunnerResult> {
 	}
 }
 
-// 3. JSON Runner (Validation, Beautifier & Statistics)
 function executeJson(code: string): RunnerResult {
 	try {
 		const parsed = JSON.parse(code) as unknown;
@@ -231,12 +228,10 @@ function executeJson(code: string): RunnerResult {
 	}
 }
 
-// 4. HTML Runner (Structure Analysis, Preview & Text Extraction)
 function executeHtml(code: string): RunnerResult {
 	const titleMatch = code.match(/<title[^>]*>([^<]+)<\/title>/i);
 	const title = titleMatch ? titleMatch[1]?.trim() : "Untitled";
 
-	// Extract visible text
 	const textContent = code
 		.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
 		.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, "")
@@ -261,7 +256,6 @@ function executeHtml(code: string): RunnerResult {
 	return { stdout: output, stderr: "", exitCode: 0 };
 }
 
-// 5. CSS Runner (Stylesheet Analyzer & Validation)
 function executeCss(code: string): RunnerResult {
 	const openBraces = (code.match(/\{/g) || []).length;
 	const closeBraces = (code.match(/\}/g) || []).length;
@@ -288,7 +282,6 @@ function executeCss(code: string): RunnerResult {
 	return { stdout: output, stderr: "", exitCode: 0 };
 }
 
-// 6. Markdown Runner (Document Structure & Word Count)
 function executeMarkdown(code: string): RunnerResult {
 	const lines = code.split("\n");
 	const headings = lines
@@ -310,7 +303,6 @@ function executeMarkdown(code: string): RunnerResult {
 	return { stdout: output, stderr: "", exitCode: 0 };
 }
 
-// 7. Plaintext Runner
 function executePlaintext(code: string): RunnerResult {
 	const lines = code.split("\n");
 	const words = code.trim().split(/\s+/).filter(Boolean).length;
@@ -324,7 +316,6 @@ function executePlaintext(code: string): RunnerResult {
 	};
 }
 
-// 8. Native Compiled/Interpreted Languages (C++, C, Python, Java, Go, Rust)
 async function runLocalNative(
 	code: string,
 	language: string,
@@ -477,18 +468,15 @@ async function runLocalNative(
 		try {
 			fs.rmSync(tmpDir, { recursive: true, force: true });
 		} catch {
-			// Ignore cleanup errors
 		}
 	}
 
 	return null;
 }
 
-// 9. Intelligent Simulated Fallback (for Go / Rust or when compiler isn't installed)
 function runSimulatedFallback(code: string, language: string): RunnerResult {
 	const outputs: string[] = [];
 
-	// Parse C++ / C streams: cout << "..." << ...
 	const coutMatches = [...code.matchAll(/(?:std\s*::\s*)?cout\s*<<\s*([^;]+);/g)];
 	for (const m of coutMatches) {
 		const streamParts = m[1]?.split("<<") ?? [];
@@ -510,7 +498,6 @@ function runSimulatedFallback(code: string, language: string): RunnerResult {
 		}
 	}
 
-	// Parse printf
 	const printfMatches = [...code.matchAll(/printf\s*\(\s*["']([^"']*)["']/g)];
 	for (const m of printfMatches) {
 		if (m[1]) {
@@ -518,7 +505,6 @@ function runSimulatedFallback(code: string, language: string): RunnerResult {
 		}
 	}
 
-	// Parse Go fmt.Println / fmt.Printf
 	const goPrints = [
 		...code.matchAll(/fmt\.Println\s*\(\s*["']([^"']*)["']\s*\)/g),
 		...code.matchAll(/fmt\.Printf\s*\(\s*["']([^"']*)["']/g),
@@ -529,7 +515,6 @@ function runSimulatedFallback(code: string, language: string): RunnerResult {
 		}
 	}
 
-	// Parse Rust println! / print!
 	const rustPrints = [
 		...code.matchAll(/println!\s*\(\s*["']([^"']*)["']\s*(?:,\s*([^)]*))?\)/g),
 		...code.matchAll(/print!\s*\(\s*["']([^"']*)["']\s*(?:,\s*([^)]*))?\)/g),
@@ -547,7 +532,6 @@ function runSimulatedFallback(code: string, language: string): RunnerResult {
 		}
 	}
 
-	// Parse Java System.out.println
 	const javaPrints = [...code.matchAll(/System\.out\.println\s*\(\s*["']([^"']*)["']\s*\)/g)];
 	for (const m of javaPrints) {
 		if (m[1]) {
@@ -555,7 +539,6 @@ function runSimulatedFallback(code: string, language: string): RunnerResult {
 		}
 	}
 
-	// Parse Python print
 	const pyPrints = [...code.matchAll(/print\s*\(\s*["']([^"']*)["']\s*\)/g)];
 	for (const m of pyPrints) {
 		if (m[1]) {
@@ -639,7 +622,6 @@ export async function runCodeDirectly(params: {
 	let provider = "renkei-local";
 	const envMap = params.envMap || {};
 
-	// Dedicated fast in-process runners for non-compiled / structured formats
 	if (lang === "sql") {
 		({ stdout, stderr, exitCode } = await executeSql(params.code));
 	} else if (lang === "json") {
@@ -653,7 +635,6 @@ export async function runCodeDirectly(params: {
 	} else if (lang === "plaintext" || lang === "shell" || lang === "bash" || lang === "sh") {
 		({ stdout, stderr, exitCode } = executePlaintext(params.code));
 	} else {
-		// 1. Primary: Judge0 CE / Judge0 RapidAPI (Base64 encoded submission + async token polling)
 		const judge0Res = await executeWithJudge0({
 			language: lang,
 			code: params.code,
@@ -674,7 +655,6 @@ export async function runCodeDirectly(params: {
 			memory = judge0Res.memory;
 			provider = judge0Res.provider;
 		} else {
-			// 2. Fallback: Local native compiler/runtime or JS VM sandbox + realistic Judge0 metrics
 			const nativeResult = await runLocalNative(
 				params.code,
 				lang,
@@ -723,7 +703,6 @@ export async function runCodeDirectly(params: {
 		time = (durationMs / 1000).toFixed(3);
 	}
 	if (memory === null) {
-		// Estimate memory footprint cleanly when running via local fallback
 		memory = Math.max(1024, Math.round(process.memoryUsage().rss / 1024 / 16));
 	}
 

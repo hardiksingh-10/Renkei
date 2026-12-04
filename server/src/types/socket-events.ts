@@ -15,7 +15,6 @@ import type { ExecutionResult } from "./terminal.js";
 export interface ClientToServerEvents {
 	ping: () => void;
 
-	// Room
 	[RoomServiceMsg.CREATE]: (name: string) => void;
 	[RoomServiceMsg.JOIN]: (roomID: string, name: string) => void;
 	[RoomServiceMsg.LEAVE]: () => void;
@@ -24,7 +23,6 @@ export interface ClientToServerEvents {
 	[RoomServiceMsg.SYNC_MD]: () => void;
 	[RoomServiceMsg.UPDATE_MD]: (note: string) => void;
 
-	// Code
 	[CodeServiceMsg.SYNC_CODE]: () => void;
 	[CodeServiceMsg.UPDATE_CODE]: (op: EditOp) => void;
 	[CodeServiceMsg.UPDATE_CURSOR]: (cursor: Cursor) => void;
@@ -33,10 +31,8 @@ export interface ClientToServerEvents {
 	[CodeServiceMsg.EXEC]: (isExecuting: boolean) => void;
 	[CodeServiceMsg.UPDATE_TERM]: (data: ExecutionResult) => void;
 
-	// Scroll
 	[ScrollServiceMsg.UPDATE_SCROLL]: (scroll: Scroll) => void;
 
-	// Stream (WebRTC)
 	[StreamServiceMsg.STREAM_READY]: () => void;
 	[StreamServiceMsg.SIGNAL]: (data: {
 		signal: SignalData;
@@ -47,10 +43,8 @@ export interface ClientToServerEvents {
 	[StreamServiceMsg.SPEAKER_STATE]: (speakersOn: boolean) => void;
 	[StreamServiceMsg.SPEAKING_STATE]: (speaking: boolean) => void;
 
-	// Pointer
 	[PointerServiceMsg.POINTER]: (pointer: Pointer) => void;
 
-	// Workspace (Renkei multi-file, debug, git, env, RBAC)
 	[WorkspaceServiceMsg.JOIN_PROJECT]: (data: {
 		projectId: string;
 		token: string;
@@ -89,7 +83,6 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
 	pong: () => void;
 
-	// Room
 	[RoomServiceMsg.CREATE]: (roomID: string, customId: string) => void;
 	[RoomServiceMsg.JOIN]: (customId: string) => void;
 	[RoomServiceMsg.NOT_FOUND]: (roomID: string) => void;
@@ -98,7 +91,6 @@ export interface ServerToClientEvents {
 	[RoomServiceMsg.SYNC_USERS]: (users: Record<string, string>) => void;
 	[RoomServiceMsg.UPDATE_MD]: (note: string) => void;
 
-	// Code
 	[CodeServiceMsg.SYNC_CODE]: (code: string) => void;
 	[CodeServiceMsg.UPDATE_CODE]: (op: EditOp) => void;
 	[CodeServiceMsg.UPDATE_CURSOR]: (customId: string, cursor: Cursor) => void;
@@ -106,10 +98,8 @@ export interface ServerToClientEvents {
 	[CodeServiceMsg.EXEC]: (isExecuting: boolean) => void;
 	[CodeServiceMsg.UPDATE_TERM]: (data: ExecutionResult) => void;
 
-	// Scroll
 	[ScrollServiceMsg.UPDATE_SCROLL]: (customId: string, scroll: Scroll) => void;
 
-	// Stream (WebRTC)
 	[StreamServiceMsg.USER_READY]: (customId: string) => void;
 	[StreamServiceMsg.SIGNAL]: (data: {
 		userID: string;
@@ -129,10 +119,8 @@ export interface ServerToClientEvents {
 		speaking: boolean;
 	}) => void;
 
-	// Pointer
 	[PointerServiceMsg.POINTER]: (customId: string, pointer: Pointer) => void;
 
-	// Workspace
 	[WorkspaceServiceMsg.JOIN_PROJECT]: (data: {
 		projectId: string;
 		customId: string;

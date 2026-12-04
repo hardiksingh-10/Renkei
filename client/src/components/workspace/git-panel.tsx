@@ -60,7 +60,6 @@ export function GitPanel({
 	const [selectedCommit, setSelectedCommit] = useState<GitCommit | null>(null);
 	const [busyAction, setBusyAction] = useState<string | null>(null);
 
-	// Forge connection & auth state
 	const activeProvider: ForgeProvider = git?.forge?.provider || "github";
 	const [forgeAuth, setForgeAuth] = useState<ForgeAuthStatus | null>(null);
 	const [showConnectForm, setShowConnectForm] = useState(false);
@@ -71,7 +70,6 @@ export function GitPanel({
 	const [patInput, setPatInput] = useState("");
 	const [providerSelect, setProviderSelect] = useState<ForgeProvider>(activeProvider);
 
-	// Quick diff & Pull Requests state
 	const [activeDiff, setActiveDiff] = useState<GitDiffResult | null>(null);
 	const [subView, setSubView] = useState<"changes" | "prs">("changes");
 	const [pullRequests, setPullRequests] = useState<ForgePullRequestSummary[]>([]);
@@ -85,7 +83,6 @@ export function GitPanel({
 			const res = await api.getForgeAuth(providerSelect);
 			setForgeAuth(res.auth);
 		} catch {
-			// Ignore passive auth load failures
 		}
 	}, [providerSelect]);
 
@@ -382,7 +379,6 @@ export function GitPanel({
 
 	return (
 		<div className="flex h-full min-w-0 flex-col overflow-x-hidden overflow-y-auto bg-[#121620] p-3 text-xs text-[#E6DEC8]">
-			{/* Header */}
 			<div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 border-b border-[#D4AF37]/20 pb-2">
 				<span className="flex items-center gap-1.5 font-['Cinzel',serif] text-[11px] font-bold tracking-wider text-[#F0CE68] uppercase">
 					<GitBranch className="size-3.5 text-[#F97316]" />
@@ -410,7 +406,6 @@ export function GitPanel({
 				</div>
 			</div>
 
-			{/* Remote Forge Connection Status Card */}
 			<div className="mb-3 rounded-lg border border-[#D4AF37]/25 bg-[#090B10] p-2.5 space-y-2">
 				<div className="flex items-center justify-between gap-2">
 					<div className="min-w-0">
@@ -468,7 +463,6 @@ export function GitPanel({
 					</div>
 				</div>
 
-				{/* Quick Open / Init actions when unlinked */}
 				{!(git.forge || git.githubRepo) && !showConnectForm && (
 					<div className="flex flex-wrap gap-1.5 pt-0.5">
 						{onOpenGithubImport && (
@@ -500,7 +494,6 @@ export function GitPanel({
 					</div>
 				)}
 
-				{/* Expandable Connect Remote & Auth Form */}
 				{showConnectForm && (
 					<div className="min-w-0 space-y-2 border-t border-[#D4AF37]/20 pt-2">
 						<div className="flex min-w-0 gap-1.5">
@@ -599,7 +592,6 @@ export function GitPanel({
 				)}
 			</div>
 
-			{/* Branch Switcher & Create Branch */}
 			<div className="mb-3 min-w-0 space-y-1.5">
 				<div className="flex min-w-0 gap-1.5">
 					<select
@@ -637,7 +629,6 @@ export function GitPanel({
 				)}
 			</div>
 
-			{/* Forge Remote Sync Bar (Fetch / Pull / Push) */}
 			{canManageGit && (
 				<div className="mb-3 grid grid-cols-3 gap-1">
 					<Button
@@ -675,7 +666,6 @@ export function GitPanel({
 				</div>
 			)}
 
-			{/* Sub-view Switcher: Changes vs Pull Requests */}
 			<div className="mb-2.5 flex items-center gap-1 rounded-md border border-[#D4AF37]/20 bg-[#090B10] p-0.5 font-mono text-[10px]">
 				<button
 					type="button"
@@ -774,7 +764,6 @@ export function GitPanel({
 				</div>
 			) : (
 				<>
-					{/* Commit Form */}
 					{canManageGit && (
 						<form onSubmit={handleCommit} className="mb-3 space-y-1.5">
 							<Input
@@ -803,7 +792,6 @@ export function GitPanel({
 						</form>
 					)}
 
-					{/* Working Tree Changes */}
 					<div className="mb-4">
 						<div className="mb-1.5 flex items-center justify-between">
 							<span className="text-[11px] font-semibold text-[#E6DEC8]/75">
@@ -918,7 +906,6 @@ export function GitPanel({
 						)}
 					</div>
 
-					{/* Quick Diff Preview */}
 					{activeDiff && (
 						<div className="mb-4 rounded-lg border border-[#38BDF8]/35 bg-[#090B10] p-2">
 							<div className="mb-1.5 flex items-center justify-between border-b border-[#D4AF37]/15 pb-1">
@@ -953,7 +940,6 @@ export function GitPanel({
 						</div>
 					)}
 
-					{/* Recent Commits */}
 					<div>
 						<div className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-[#E6DEC8]/75">
 							<GitCommitIcon className="size-3.5 text-[#D4AF37]" />

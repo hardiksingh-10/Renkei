@@ -51,7 +51,6 @@ export function WebsiteInviteModal({ open, onOpenChange }: WebsiteInviteModalPro
 				</DialogHeader>
 
 				<div className="space-y-4 pt-2 w-full min-w-0">
-					{/* Instant Share Link */}
 					<div className="space-y-2 w-full min-w-0">
 						<label className="font-mono text-[11px] font-semibold tracking-wider text-[#F0CE68] uppercase block">
 							Instant Sanctuary Share Link
@@ -71,7 +70,6 @@ export function WebsiteInviteModal({ open, onOpenChange }: WebsiteInviteModalPro
 						</div>
 					</div>
 
-					{/* Olympian Roles Grid */}
 					<div className="rounded-xl border border-[#D4AF37]/20 bg-[#121620]/70 p-3.5 space-y-2.5 w-full min-w-0">
 						<span className="font-mono text-[10px] uppercase tracking-wider text-[#D4AF37] font-semibold block">
 							✦ Realm Permissions Supported
@@ -96,7 +94,6 @@ export function WebsiteInviteModal({ open, onOpenChange }: WebsiteInviteModalPro
 						</div>
 					</div>
 
-					{/* Action Buttons - Perfectly Aligned, Fully Contained inside Card */}
 					<div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#D4AF37]/20 w-full">
 						<Button
 							type="button"

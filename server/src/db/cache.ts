@@ -1,10 +1,3 @@
-/**
- * Query-Minimization Primitives:
- * 1. Read-Through Cache Interface (LRU + TTL + Version/Prefix Invalidation)
- * 2. Single-Flight Request Coalescing (deduplicates concurrent cache misses)
- * 3. Microtask BatchLoader (DataLoader pattern eliminating N+1 queries)
- */
-
 export interface CacheEntry<T> {
 	value: T;
 	expiresAt: number;
@@ -56,7 +49,6 @@ export class LruTtlCache implements CacheStore {
 			this.misses += 1;
 			return undefined;
 		}
-		// Refresh LRU position in O(1)
 		this.store.delete(key);
 		this.store.set(key, entry);
 		this.hits += 1;
@@ -116,10 +108,6 @@ export class LruTtlCache implements CacheStore {
 	}
 }
 
-/**
- * Single-Flight Coalescer:
- * Ensures N concurrent requests for the same cache-missed key execute ONLY ONE DB query.
- */
 export class SingleFlight {
 	private readonly inFlight = new Map<string, Promise<unknown>>();
 
@@ -151,10 +139,6 @@ export class SingleFlight {
 	}
 }
 
-/**
- * Combines Read-Through Cache + Single-Flight Coalescing.
- * Prevents thundering herd on hot keys (e.g. 20 peers joining one room simultaneously).
- */
 export class ReadThroughCache {
 	readonly lru: LruTtlCache;
 	readonly singleFlight = new SingleFlight();
@@ -176,7 +160,6 @@ export class ReadThroughCache {
 		return this.singleFlight.run(
 			key,
 			async () => {
-				// Double-check after winning/joining flight window
 				const rechecked = this.lru.get<T>(key);
 				if (rechecked !== undefined) {
 					return rechecked;
@@ -208,11 +191,6 @@ export class ReadThroughCache {
 	}
 }
 
-/**
- * DataLoader-style Microtask Batcher:
- * Collects `.load(key)` calls within the same event loop tick and executes a single
- * batched `IN (...)` query, eliminating N+1 loops.
- */
 export class BatchLoader<K extends string | number, V> {
 	private queue: {
 		key: K;

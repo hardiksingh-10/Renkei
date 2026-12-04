@@ -27,7 +27,6 @@ export function CulravNavbar() {
 					}`}
 			>
 				<div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-					{/* Left: Brand Emblem + Title */}
 					<Link
 						href="/"
 						className="group flex items-center gap-2.5 transition shrink-0"
@@ -44,7 +43,6 @@ export function CulravNavbar() {
 						</div>
 					</Link>
 
-					{/* Center: Clean Smooth-Scroll Links */}
 					<nav className="hidden md:flex items-center gap-6 lg:gap-8 shrink-0">
 						<a
 							href="#sanctuary"
@@ -72,15 +70,12 @@ export function CulravNavbar() {
 						</Link>
 					</nav>
 
-					{/* Right: Status Pill + Invite Button + Launch Workspace */}
 					<div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-						{/* OLYMPUS-LIVE Pill */}
 						<div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/35 bg-[#34D399]/10 px-2.5 py-1 text-[10px] font-mono font-medium text-[#34D399] shadow-[0_0_10px_rgba(52,211,153,0.15)] whitespace-nowrap shrink-0">
 							<span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
 							<span>OLYMPUS-LIVE</span>
 						</div>
 
-						{/* Prominent Invite / Share Trigger */}
 						<button
 							type="button"
 							onClick={() => setInviteModalOpen(true)}
@@ -91,7 +86,6 @@ export function CulravNavbar() {
 							<span>Invite</span>
 						</button>
 
-						{/* Launch Workspace CTA Button */}
 						<Link
 							href="/workspace/proj-starter-1"
 							className="group inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D4AF37] bg-gradient-to-r from-[#D4AF37] via-[#F0CE68] to-[#D4AF37] px-3.5 sm:px-4 py-1.5 text-xs font-bold text-[#0B0D12] shadow-[0_0_18px_rgba(212,175,55,0.35)] transition-all hover:brightness-110 hover:-translate-y-0.5 whitespace-nowrap shrink-0"
@@ -103,7 +97,6 @@ export function CulravNavbar() {
 				</div>
 			</header>
 
-			{/* Website Global Invite Modal */}
 			<WebsiteInviteModal open={inviteModalOpen} onOpenChange={setInviteModalOpen} />
 		</>
 	);

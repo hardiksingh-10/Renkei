@@ -1,13 +1,3 @@
-/**
- * Utility functions for calculating latency test statistics.
- * Provides calculations for:
- * - Min/max/average values
- * - Median
- * - Standard deviation
- *
- * By Kunal Das
- */
-
 import type { Stats } from "./types";
 
 export const calculateStats = (values: number[]): Stats => {

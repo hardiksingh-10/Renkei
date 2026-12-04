@@ -67,29 +67,24 @@ export default function DashboardPage() {
 		}
 	};
 
-	// Create Project Modal
 	const [createOpen, setCreateOpen] = useState(false);
 	const [newName, setNewName] = useState("");
 	const [newDesc, setNewDesc] = useState("");
 	const [newLang, setNewLang] = useState("typescript");
 
-	// Rename/Configure Project Modal
 	const [editTarget, setEditTarget] = useState<ProjectRecord | null>(null);
 	const [editName, setEditName] = useState("");
 	const [editDesc, setEditDesc] = useState("");
 	const [editLang, setEditLang] = useState("typescript");
 
-	// Delete Confirmation
 	const [deleteTarget, setDeleteTarget] = useState<ProjectRecord | null>(null);
 
-	// Profile Modal
 	const [profileOpen, setProfileOpen] = useState(false);
 	const [profileName, setProfileName] = useState("");
 	const [profileAvatar, setProfileAvatar] = useState("");
 	const [profileFontSize, setProfileFontSize] = useState(14);
 	const [profileTabSize, setProfileTabSize] = useState(2);
 
-	// Join Invite Modal
 	const [inviteOpen, setInviteOpen] = useState(false);
 	const [inviteToken, setInviteToken] = useState("");
 
@@ -289,7 +284,6 @@ export default function DashboardPage() {
 
 	return (
 		<div className="relative min-h-screen bg-[#090B10] text-[#E6DEC8] overflow-x-clip selection:bg-[#D4AF37]/30 selection:text-[#F0CE68]">
-			{/* Ambient Obsidian Radial Depth & Starfield */}
 			<div
 				aria-hidden="true"
 				className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,#191E2B_0%,#0F131C_45%,#090B10_100%)] pointer-events-none"
@@ -300,7 +294,6 @@ export default function DashboardPage() {
 			/>
 			<StarCanvas />
 
-			{/* Top Header - Olympian Obsidian & Gold */}
 			<header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#090B10]/95 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.7)]">
 				<div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 sm:px-6 py-3">
 					<div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
@@ -373,7 +366,6 @@ export default function DashboardPage() {
 				</div>
 			</header>
 
-			{/* Main Content Area */}
 			<main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
 				<div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/15 pb-5">
 					<div>
@@ -451,7 +443,6 @@ export default function DashboardPage() {
 										</div>
 									</div>
 
-									{/* Bottom Action Row - Perfectly Aligned, No Overflow */}
 									<div className="mt-5 flex items-center justify-between gap-2 border-t border-[#D4AF37]/15 pt-3.5 w-full min-w-0">
 										<Link href={`/workspace/${project.id}`} className="flex-1 min-w-0">
 											<Button
@@ -532,11 +523,6 @@ export default function DashboardPage() {
 				)}
 			</main>
 
-			{/* =========================================================
-			    MODALS & DIALOGS (Styled in Full Olympian Obsidian & Gold)
-			========================================================= */}
-
-			{/* Create Project Modal */}
 			<Dialog open={createOpen} onOpenChange={setCreateOpen}>
 				<DialogContent className="max-w-md w-[calc(100vw-32px)] sm:w-full border border-[#D4AF37]/45 bg-[#0B0D12]/95 p-6 backdrop-blur-2xl text-[#E6DEC8] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.2)] rounded-2xl">
 					<DialogHeader>
@@ -614,7 +600,6 @@ export default function DashboardPage() {
 				</DialogContent>
 			</Dialog>
 
-			{/* Edit Project Modal */}
 			<Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
 				<DialogContent className="max-w-md w-[calc(100vw-32px)] sm:w-full border border-[#D4AF37]/45 bg-[#0B0D12]/95 p-6 backdrop-blur-2xl text-[#E6DEC8] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.2)] rounded-2xl">
 					<DialogHeader>
@@ -687,7 +672,6 @@ export default function DashboardPage() {
 				</DialogContent>
 			</Dialog>
 
-			{/* Join Invite Modal */}
 			<Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
 				<DialogContent className="max-w-md w-[calc(100vw-32px)] sm:w-full border border-[#D4AF37]/45 bg-[#0B0D12]/95 p-6 backdrop-blur-2xl text-[#E6DEC8] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.2)] rounded-2xl">
 					<DialogHeader>
@@ -733,7 +717,6 @@ export default function DashboardPage() {
 				</DialogContent>
 			</Dialog>
 
-			{/* Profile Settings Modal */}
 			<Dialog open={profileOpen} onOpenChange={setProfileOpen}>
 				<DialogContent className="max-w-md w-[calc(100vw-32px)] sm:w-full border border-[#D4AF37]/45 bg-[#0B0D12]/95 p-6 backdrop-blur-2xl text-[#E6DEC8] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(212,175,55,0.2)] rounded-2xl">
 					<DialogHeader>
@@ -818,7 +801,6 @@ export default function DashboardPage() {
 				</DialogContent>
 			</Dialog>
 
-			{/* Delete Confirmation Modal */}
 			<Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
 				<DialogContent className="max-w-md w-[calc(100vw-32px)] sm:w-full border border-red-500/40 bg-[#0B0D12]/95 p-6 backdrop-blur-2xl text-[#E6DEC8] shadow-[0_20px_60px_rgba(0,0,0,0.9)] rounded-2xl">
 					<DialogHeader>

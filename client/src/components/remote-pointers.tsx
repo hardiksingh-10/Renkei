@@ -1,14 +1,3 @@
-/**
- * Remote pointer tracking component for visualizing other users' cursors.
- * Features:
- * - Real-time pointer position updates
- * - Throttled movement tracking
- * - Smooth fade animations
- * - Viewport scaling
- *
- * By Kunal Das
- */
-
 import { PointerServiceMsg } from "@/types/message";
 import type { Pointer } from "@/types/pointer";
 import { MousePointer2 } from "lucide-react";
@@ -24,9 +13,9 @@ interface RemotePointer {
   position: Pointer;
 }
 
-const POINTER_TIMEOUT = 2700; // Hide pointer after 2.7 seconds of inactivity
-const FADE_DURATION = 200; // Duration of fade out animation in ms
-const THROTTLE_MS = 16; // Approximately 60fps for smoother updates
+const POINTER_TIMEOUT = 2700;
+const FADE_DURATION = 200;
+const THROTTLE_MS = 16;
 
 const RemotePointers = () => {
   const socket = getSocket();
@@ -39,7 +28,6 @@ const RemotePointers = () => {
     height: typeof window !== "undefined" ? window.innerHeight : 0,
   });
 
-  // Update viewport dimensions on resize
   useEffect(() => {
     const handleResize = () => {
       setViewport({
@@ -52,7 +40,6 @@ const RemotePointers = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Handle sending pointer updates
   const handlePointerMove = useCallback(
     (event: PointerEvent) => {
       const now = Date.now();
@@ -60,7 +47,6 @@ const RemotePointers = () => {
         return;
       }
 
-      // Calculate relative positions as percentages and round to 2 decimal places
       const relativeX = Number(
         ((event.clientX / window.innerWidth) * 100).toFixed(2),
       );
@@ -99,12 +85,10 @@ const RemotePointers = () => {
         for (const [id, pointer] of updated.entries()) {
           const timeSinceUpdate = now - pointer.lastUpdate;
 
-          // Start fade out animation
           if (timeSinceUpdate > POINTER_TIMEOUT && pointer.isVisible) {
             updated.set(id, { ...pointer, isVisible: false });
             hasChanges = true;
 
-            // Remove pointer after fade animation completes
             setTimeout(() => {
               setPointers((current) => {
                 const next = new Map(current);
@@ -139,7 +123,6 @@ const RemotePointers = () => {
 
         const { backgroundColor, color } = userMap.getColors(pointer.id);
 
-        // Calculate scaled position based on viewport differences
         const scaledX = (pointer.position[0] / 100) * viewport.width;
         const scaledY = (pointer.position[1] / 100) * viewport.height;
 

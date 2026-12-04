@@ -305,7 +305,6 @@ export function FileTree({
 				{renderNodes(null)}
 			</div>
 
-			{/* Create Dialog */}
 			<Dialog
 				open={Boolean(createModal)}
 				onOpenChange={(open) => !open && setCreateModal(null)}
@@ -346,7 +345,6 @@ export function FileTree({
 				</DialogContent>
 			</Dialog>
 
-			{/* Rename Dialog */}
 			<Dialog
 				open={Boolean(renameTarget)}
 				onOpenChange={(open) => !open && setRenameTarget(null)}
@@ -382,7 +380,6 @@ export function FileTree({
 				</DialogContent>
 			</Dialog>
 
-			{/* Delete Dialog */}
 			<Dialog
 				open={Boolean(deleteTarget)}
 				onOpenChange={(open) => !open && setDeleteTarget(null)}

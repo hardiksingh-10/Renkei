@@ -2,19 +2,8 @@
 
 import { useEffect } from "react";
 
-/**
- * Trig.js-compatible scroll observer.
- * Updates CSS custom properties on document.documentElement:
- * - --trig-scroll: 0 to 1 overall document scroll progress
- * - --trig-hero: 0 to 1 progress of hero section
- * - --trig-powers: 0 to 1 progress of powers section
- * - --trig-sanctuary: 0 to 1 progress of sanctuary section
- * - --trig-star-offset-y: parallax Y offset in px
- * Runs on requestAnimationFrame with zero layout thrashing.
- */
 export function TrigScrollObserver() {
 	useEffect(() => {
-		// Respect prefers-reduced-motion
 		const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 		if (mediaQuery.matches) return;
 
@@ -31,7 +20,6 @@ export function TrigScrollObserver() {
 			root.style.setProperty("--scroll-progress", `${(scrollProgress * 100).toFixed(1)}%`);
 			root.style.setProperty("--trig-star-offset-y", `${-(scrollY * 0.15).toFixed(1)}px`);
 
-			// Section-specific progress
 			const heroEl = document.getElementById("sanctuary");
 			const powersEl = document.getElementById("powers");
 			const sanctuaryEl = document.getElementById("enter-realm");
@@ -40,7 +28,6 @@ export function TrigScrollObserver() {
 				if (!el) return 0;
 				const rect = el.getBoundingClientRect();
 				const vh = window.innerHeight;
-				// 0 when section enters from bottom, 1 when it leaves top
 				const progress = (vh - rect.top) / (vh + rect.height);
 				return Math.min(1, Math.max(0, progress));
 			};

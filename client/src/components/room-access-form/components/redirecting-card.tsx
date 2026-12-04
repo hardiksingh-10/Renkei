@@ -1,20 +1,9 @@
-/**
- * Loading card shown while redirecting to room.
- * Features:
- * - Orbital ring animation
- * - Space-themed copy
- * - Accessible status message
- *
- * By Kunal Das
- */
-
 export const RedirectingCard = () => (
 	<div
 		aria-live="polite"
 		role="status"
 		className="room-card-glow relative w-full max-w-sm overflow-hidden rounded-[22px] border border-cyan-300/15 bg-[rgba(5,12,36,0.9)] px-7 py-8 backdrop-blur-[32px]"
 	>
-		{/* Top shimmer */}
 		<div
 			aria-hidden="true"
 			className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(77,244,255,0.45),rgba(153,102,255,0.25),transparent)]"

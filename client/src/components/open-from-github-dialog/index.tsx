@@ -1,9 +1,3 @@
-/**
- * Open from GitHub dialog component.
- * Supports full repository clone/import into Workspace Explorer Sanctuary (via OAuth, PAT, or public repo URL)
- * as well as legacy single-file load when used in Instant Room mode.
- */
-
 import type { Monaco } from "@monaco-editor/react";
 import type * as monaco from "monaco-editor";
 import {
@@ -72,7 +66,6 @@ const OpenFromGithubDialog = forwardRef<
 	OpenFromGithubDialogRef,
 	OpenFromGithubDialogProps
 >(({ monaco, editor, projectId, onWorkspaceImported }, ref) => {
-	// Workspace mode state
 	const [mode, setMode] = useState<"browse" | "url">("url");
 	const [forgeAuth, setForgeAuth] = useState<ForgeAuthStatus | null>(null);
 	const [loadingAuth, setLoadingAuth] = useState(false);
@@ -90,7 +83,6 @@ const OpenFromGithubDialog = forwardRef<
 	const [isImporting, setIsImporting] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-	// Legacy single-file Room mode state
 	const [selectedItem, setSelectedItem] = useState<ExtendedTreeDataItem | null>(null);
 	const [roomRepo, setRoomRepo] = useState("");
 	const [roomBranch, setRoomBranch] = useState("");
@@ -138,7 +130,6 @@ const OpenFromGithubDialog = forwardRef<
 		}
 	}, [isOpen, projectId, loadForgeSessionAndRepos]);
 
-	// Listen for OAuth popup completion inside workspace mode
 	useEffect(() => {
 		if (!projectId) return;
 		const onMsg = (event: MessageEvent) => {
@@ -166,7 +157,6 @@ const OpenFromGithubDialog = forwardRef<
 				token: patInput.trim(),
 				provider: "github",
 			});
-			// Also sync cookie on Next.js routes cleanly
 			await fetch("/api/github/auth", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -247,7 +237,6 @@ const OpenFromGithubDialog = forwardRef<
 		}
 	};
 
-	// Legacy Instant Room single-file open
 	const handleOpenSingleFile = async () => {
 		if (!(monaco && editor && roomRepo && roomBranch && fileName && selectedItem)) {
 			toast.error("Please select a file to open");
@@ -286,7 +275,6 @@ const OpenFromGithubDialog = forwardRef<
 		}
 	};
 
-	// Workspace Clone & Import Modal UI
 	if (projectId) {
 		return (
 			<Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -301,7 +289,6 @@ const OpenFromGithubDialog = forwardRef<
 						</DialogDescription>
 					</DialogHeader>
 
-					{/* GitHub Auth Bar */}
 					<div className="rounded-xl border border-[#D4AF37]/25 bg-[#121620] p-3 space-y-2">
 						<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 							<div className="flex items-center gap-2">
@@ -376,7 +363,6 @@ const OpenFromGithubDialog = forwardRef<
 						)}
 					</div>
 
-					{/* Mode Tabs */}
 					<div className="grid grid-cols-1 gap-1.5 rounded-lg border border-[#D4AF37]/20 bg-[#121620] p-1 text-xs sm:grid-cols-2">
 						<button
 							type="button"
@@ -509,7 +495,6 @@ const OpenFromGithubDialog = forwardRef<
 						</div>
 					)}
 
-					{/* Target Branch Picker */}
 					{repoInput.trim() && (
 						<div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#D4AF37]/20 bg-[#121620]/70 p-2.5 text-xs">
 							<span className="flex items-center gap-1 font-mono text-[11px] text-[#38BDF8]">
@@ -569,7 +554,6 @@ const OpenFromGithubDialog = forwardRef<
 		);
 	}
 
-	// Legacy Instant Room single-file dialog
 	const content =
 		isLoading || githubUser ? (
 			<div className="mx-4 min-h-10 flex-1 md:mx-0 md:mb-0">

@@ -1,14 +1,3 @@
-/**
- * Server status component that displays uptime monitoring from BetterStack.
- * Features:
- * - Real-time status updates
- * - Auto-refresh every 15s
- * - Color-coded status indicators
- * - Status descriptions
- *
- * By Kunal Das
- */
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";

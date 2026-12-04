@@ -1,13 +1,3 @@
-/**
- * Type definitions for GitHub repository tree data structures.
- * Includes:
- * - Item type enums
- * - Extended tree item interface
- * - Repository structure types
- *
- * By Kunal Das
- */
-
 import type { TreeDataItem } from "@/components/tree";
 
 export enum itemType {
@@ -17,9 +7,8 @@ export enum itemType {
   FILE = "file",
 }
 
-// Extended interface for GitHub-specific functionality
 export interface ExtendedTreeDataItem extends TreeDataItem {
-  children?: ExtendedTreeDataItem[]; // Override children type
+  children?: ExtendedTreeDataItem[];
   full_name?: string;
   path?: string;
   type?: itemType;

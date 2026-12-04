@@ -1,13 +1,3 @@
-/**
- * Common utility functions used across the application.
- * Features:
- * - Room management
- * - CSS class merging
- * - Error parsing
- *
- * By Kunal Das
- */
-
 import { RoomServiceMsg } from "@/types/message";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -81,9 +71,6 @@ export const loginWithGithub = () => {
 	}
 };
 
-/**
- * Color generation and text contrast calculation functions.
- */
 const colorCache = new Map();
 
 export const getBackgroundColor = (name: string): string => {
@@ -91,36 +78,29 @@ export const getBackgroundColor = (name: string): string => {
 		return colorCache.get(name);
 	}
 
-	// Simple hash function for consistent color generation
 	let hash = 0;
 	for (let i = 0; i < name.length; i++) {
 		const char = name.charCodeAt(i);
-		// biome-ignore lint/suspicious/noBitwiseOperators: intentional hash computation
 		hash = ((hash << 5) - hash + char) >>> 0;
 	}
 
-	// Golden ratio constants for color generation
 	const golden_ratio_conjugate = 0.618_033_988_749_895;
 	const golden_ratio_squared = 0.381_966_011_250_105;
 
-	// Generate primary hue using golden ratio
 	let hue = ((hash * golden_ratio_conjugate) % 1) * 360;
 
-	// Use secondary golden ratio to vary saturation within a vibrant range
-	const saturationBase = 85; // Higher base saturation for more vibrant colors
-	const saturationRange = 15; // Allow some variation
+	const saturationBase = 85;
+	const saturationRange = 15;
 	const saturation =
 		saturationBase + ((hash * golden_ratio_squared) % 1) * saturationRange;
 
-	// Vary lightness while keeping colors distinct
-	const lightnessBase = 55; // Slightly darker base
-	const lightnessRange = 20; // More variation
+	const lightnessBase = 55;
+	const lightnessRange = 20;
 	const lightness =
 		lightnessBase +
 		((hash * golden_ratio_conjugate * golden_ratio_squared) % 1) *
 			lightnessRange;
 
-	// Shift hue based on name length to add more variation
 	hue = (hue + name.length * 37) % 360;
 
 	const backgroundColor = hslToHex(hue, saturation, lightness);
@@ -128,9 +108,6 @@ export const getBackgroundColor = (name: string): string => {
 	return backgroundColor;
 };
 
-/**
- * Improved HSL to Hex conversion with gamma correction
- */
 const hslToHex = (h: number, s: number, l: number): string => {
 	const hNorm = h / 360;
 	const sNorm = s / 100;
@@ -141,7 +118,6 @@ const hslToHex = (h: number, s: number, l: number): string => {
 		const k = (n + hNorm * 12) % 12;
 		const color = lNorm - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
 
-		// Add gamma correction for better visual distribution
 		return Math.round(color ** (1 / 2.2) * 255)
 			.toString(16)
 			.padStart(2, "0");
@@ -150,13 +126,9 @@ const hslToHex = (h: number, s: number, l: number): string => {
 	return `#${f(0)}${f(8)}${f(4)}`;
 };
 
-/**
- * Enhanced luminance calculation using sRGB coefficients
- */
 const getLuminance = (hexColor: string): number => {
 	const hex = hexColor.replace("#", "");
 
-	// Convert hex to rgb with gamma correction
 	const toLinear = (v: number): number => {
 		const vNorm = v / 255;
 		return vNorm <= 0.039_28 ? vNorm / 12.92 : ((vNorm + 0.055) / 1.055) ** 2.4;
@@ -166,22 +138,14 @@ const getLuminance = (hexColor: string): number => {
 	const g = toLinear(Number.parseInt(hex.substring(2, 4), 16));
 	const b = toLinear(Number.parseInt(hex.substring(4, 6), 16));
 
-	// Use precise sRGB luminance coefficients
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-/**
- * Get text color with improved contrast ratio calculation
- */
 export const getTextColor = (backgroundColor: string): string => {
 	const luminance = getLuminance(backgroundColor);
-	// Use a more precise threshold for WCAG AA compliance
 	return luminance < 0.5 ? "#fff" : "#000";
 };
 
-/**
- * Helper function to check contrast ratio between colors
- */
 export const getContrastRatio = (color1: string, color2: string): number => {
 	const l1 = getLuminance(color1);
 	const l2 = getLuminance(color2);

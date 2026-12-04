@@ -87,7 +87,7 @@ async function callGemini(params: {
 			clearTimeout(timer);
 			if (!res.ok) {
 				if (res.status === 404 || res.status === 429 || res.status === 503) {
-					continue; // Try next available Gemini model on deprecation or transient spike
+					continue;
 				}
 				return null;
 			}
@@ -105,7 +105,6 @@ async function callGemini(params: {
 			}
 		} catch {
 			clearTimeout(timer);
-			// Try next model or fall back cleanly
 		}
 	}
 	return null;
@@ -182,9 +181,6 @@ function buildDeterministicReply(req: AssistantRequest): {
 	};
 }
 
-/**
- * Athena AI — Multi-turn Conversational AI Chatbot powered by Gemini API.
- */
 export async function askAiAssistant(req: AssistantRequest): Promise<{
 	reply: string;
 	codeSnippet: string | null;
@@ -270,7 +266,6 @@ export async function askAiAssistant(req: AssistantRequest): Promise<{
 				}
 			}
 		} catch {
-			// Fall through to deterministic fallback
 		}
 	}
 
@@ -449,9 +444,6 @@ function getFallbackOracleSuggestions(input: SuggestionRequest): SuggestionItem[
 	}
 }
 
-/**
- * Oracle — Inline Code Suggestion Engine strictly matching the active file's language.
- */
 export async function generateOracleSuggestions(input: SuggestionRequest): Promise<{
 	suggestions: SuggestionItem[];
 	language: string;
@@ -525,7 +517,6 @@ export async function generateOracleSuggestions(input: SuggestionRequest): Promi
 				}
 			}
 		} catch {
-			// Fall through to language-aware fallback
 		}
 	}
 

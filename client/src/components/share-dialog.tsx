@@ -1,14 +1,3 @@
-/**
- * Share dialog component for sharing room links.
- * Features:
- * - Room link copying
- * - QR code generation
- * - Responsive dialog/drawer
- * - Copy success feedback
- *
- * By Kunal Das
- */
-
 import { Check, Copy } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import {
@@ -49,7 +38,6 @@ interface ShareDialogRef {
   openDialog: () => void;
 }
 
-// Separate component for Room ID copy section
 const RoomIdSection = ({ roomId }: { roomId: string }) => {
   const [copied, setCopied] = useState(false);
 
@@ -98,7 +86,6 @@ const RoomIdSection = ({ roomId }: { roomId: string }) => {
   );
 };
 
-// Separate component for Invite Link copy section
 const InviteLinkSection = ({ roomId }: { roomId: string }) => {
   const [copied, setCopied] = useState(false);
 
@@ -164,7 +151,6 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
 
     const content = (
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
-        {/* QR Code Section */}
         <div
           className="flex shrink-0 justify-center md:sticky md:top-0"
           data-testid="qr-code"
@@ -185,7 +171,6 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
           />
         </div>
 
-        {/* Share Sections */}
         <div className="flex min-w-0 flex-1 flex-col space-y-4">
           <RoomIdSection roomId={roomId} />
           {typeof window !== "undefined" && (

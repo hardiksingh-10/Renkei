@@ -1,18 +1,7 @@
-/**
- * Loading skeleton component for the code editor.
- * Features:
- * - Simulated toolbar interface
- * - Animated content placeholders
- * - Responsive layout matching editor
- *
- * By Kunal Das
- */
-
 import { Skeleton } from "@/components/ui/skeleton";
 
 const EditorSkeleton = () => (
 	<div className="flex size-full flex-col bg-(--panel-background)">
-		{/* Top toolbar skeleton */}
 		<div className="flex items-center justify-between bg-(--toolbar-bg-secondary) p-2">
 			<div className="flex items-center gap-2">
 				<Skeleton className="size-8 rounded-md" />
@@ -24,7 +13,6 @@ const EditorSkeleton = () => (
 			</div>
 		</div>
 
-		{/* Editor content skeleton */}
 		<div className="flex-1 space-y-3 p-4">
 			<Skeleton className="h-4 w-3/4" />
 			<Skeleton className="h-4 w-full" />
